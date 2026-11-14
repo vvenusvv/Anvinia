@@ -1,0 +1,28 @@
+name: Scheduler
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 min (GitHub may delay runs by a few minutes)
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "tick | briefing | briefing-dry"
+        default: tick
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call Life OS
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          ACTION: ${{ github.event.inputs.action || 'tick' }}
+        run: |
+          case "$ACTION" in
+            briefing)     path="/api/cron/daily-briefing" ;;
+            briefing-dry) path="/api/cron/daily-briefing?dry=1" ;;
+            *)            path="/api/cron/tick" ;;
+          esac
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL$path" | head -c 4000

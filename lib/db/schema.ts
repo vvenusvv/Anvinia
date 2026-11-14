@@ -1,0 +1,160 @@
+import {
+  pgTable, serial, text, integer, numeric, boolean, date, timestamp, jsonb, uniqueIndex, time,
+} from "drizzle-orm/pg-core";
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
+
+// ---------- Finance ----------
+export const categories = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  kind: text("kind", { enum: ["income", "expense"] }).notNull().default("expense"),
+  fixed: boolean("fixed").notNull().default(false),
+});
+
+export const transactions = pgTable("transactions", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  type: text("type", { enum: ["income", "expense"] }).notNull(),
+  fixed: boolean("fixed").notNull().default(false),
+  description: text("description").notNull().default(""),
+  merchant: text("merchant"),
+  categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
+  source: text("source", { enum: ["manual", "shortcut", "statement"] }).notNull().default("manual"),
+  dedupeHash: text("dedupe_hash").notNull(),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("transactions_dedupe_idx").on(t.dedupeHash)]);
+
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  cycle: text("cycle", { enum: ["weekly", "monthly", "quarterly", "yearly"] }).notNull().default("monthly"),
+  nextBillDate: date("next_bill_date").notNull(),
+  status: text("status", { enum: ["active", "paused", "cancelled"] }).notNull().default("active"),
+  url: text("url"),
+  createdAt: createdAt(),
+});
+
+export const instalments = pgTable("instalments", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  principal: numeric("principal", { precision: 12, scale: 2 }).notNull(),
+  monthlyAmount: numeric("monthly_amount", { precision: 12, scale: 2 }).notNull(),
+  startDate: date("start_date").notNull(),
+  dueDay: integer("due_day").notNull().default(1),
+  monthsTotal: integer("months_total").notNull(),
+  createdAt: createdAt(),
+});
+
+export const statementImports = pgTable("statement_imports", {
+  id: serial("id").primaryKey(),
+  filename: text("filename").notNull(),
+  status: text("status", { enum: ["pending", "confirmed", "discarded"] }).notNull().default("pending"),
+  rows: jsonb("rows").$type<StatementRow[]>().notNull(),
+  createdAt: createdAt(),
+});
+
+export type StatementRow = {
+  date: string;
+  amount: number;
+  type: "income" | "expense";
+  description: string;
+  dedupeHash: string;
+  duplicate: boolean;
+};
+
+// ---------- Habits ----------
+export const habits = pgTable("habits", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  emoji: text("emoji").notNull().default("✅"),
+  // days of week the habit is due, 0=Sun..6=Sat
+  days: jsonb("days").$type<number[]>().notNull().default([0, 1, 2, 3, 4, 5, 6]),
+  reminderTime: time("reminder_time"),
+  archived: boolean("archived").notNull().default(false),
+  createdAt: createdAt(),
+});
+
+export const habitLogs = pgTable("habit_logs", {
+  id: serial("id").primaryKey(),
+  habitId: integer("habit_id").notNull().references(() => habits.id, { onDelete: "cascade" }),
+  date: date("date").notNull(),
+}, (t) => [uniqueIndex("habit_logs_unique").on(t.habitId, t.date)]);
+
+// ---------- Health (phase 2, ingest ready now) ----------
+export const healthDaily = pgTable("health_daily", {
+  date: date("date").primaryKey(),
+  steps: integer("steps"),
+  sleepMin: integer("sleep_min"),
+  restingHr: integer("resting_hr"),
+  activeKcal: integer("active_kcal"),
+});
+
+export const workouts = pgTable("workouts", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  type: text("type").notNull(),
+  durationMin: integer("duration_min").notNull(),
+  kcal: integer("kcal"),
+  notes: text("notes"),
+  createdAt: createdAt(),
+});
+
+// ---------- Insights (phase 2) ----------
+export const newsItems = pgTable("news_items", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull(),
+  title: text("title").notNull(),
+  url: text("url").notNull().unique(),
+  source: text("source").notNull(),
+  summary: text("summary"),
+});
+
+// ---------- Shared ----------
+export const reminders = pgTable("reminders", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }),
+  done: boolean("done").notNull().default(false),
+  source: text("source", { enum: ["app", "apple"] }).notNull().default("app"),
+  externalId: text("external_id").unique(),
+  createdAt: createdAt(),
+});
+
+export const briefings = pgTable("briefings", {
+  id: serial("id").primaryKey(),
+  date: date("date").notNull().unique(),
+  markdown: text("markdown").notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+});
+
+export const settings = pgTable("settings", {
+  id: integer("id").primaryKey().default(1),
+  timezone: text("timezone").notNull().default("UTC"),
+  currency: text("currency").notNull().default("USD"),
+  locale: text("locale").notNull().default("en-GB"),
+  latitude: numeric("latitude", { precision: 8, scale: 4 }).notNull().default("51.5072"),
+  longitude: numeric("longitude", { precision: 8, scale: 4 }).notNull().default("-0.1276"),
+  city: text("city").notNull().default("London"),
+  briefingTime: text("briefing_time").notNull().default("07:30"), // HH:MM local time
+  newsTopics: jsonb("news_topics").$type<string[]>().notNull().default(["technology", "finance", "world"]),
+  newsFeeds: jsonb("news_feeds").$type<string[]>().notNull().default([
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "https://feeds.bbci.co.uk/news/business/rss.xml",
+  ]),
+});
+
+/** Idempotency log for scheduled sends (e.g. "briefing:2026-11-14", "habit:3:2026-11-14"). */
+export const sentNotifications = pgTable("sent_notifications", {
+  key: text("key").primaryKey(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export type Settings = typeof settings.$inferSelect;
+export type Habit = typeof habits.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;
+export type Instalment = typeof instalments.$inferSelect;
+export type Transaction = typeof transactions.$inferSelect;

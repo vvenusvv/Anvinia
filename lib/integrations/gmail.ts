@@ -1,0 +1,36 @@
+// Gmail API via OAuth refresh token (scope: gmail.readonly). See docs/SETUP.md.
+export type UnreadMail = { count: number; top: { from: string; subject: string }[] };
+
+async function accessToken(): Promise<string> {
+  const { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN } = process.env;
+  if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) throw new Error("Gmail is not configured");
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: GMAIL_CLIENT_ID, client_secret: GMAIL_CLIENT_SECRET,
+      refresh_token: GMAIL_REFRESH_TOKEN, grant_type: "refresh_token",
+    }),
+  });
+  if (!r.ok) throw new Error(`Google OAuth ${r.status}`);
+  return (await r.json()).access_token;
+}
+
+export function gmailConfigured() {
+  return Boolean(process.env.GMAIL_REFRESH_TOKEN);
+}
+
+export async function getUnread(limit = 5): Promise<UnreadMail> {
+  const token = await accessToken();
+  const h = { Authorization: `Bearer ${token}` };
+  const base = "https://gmail.googleapis.com/gmail/v1/users/me";
+  const label = await fetch(`${base}/labels/INBOX`, { headers: h }).then((r) => r.json());
+  const list = await fetch(`${base}/messages?q=${encodeURIComponent("is:unread in:inbox")}&maxResults=${limit}`, { headers: h }).then((r) => r.json());
+  const top = await Promise.all(
+    (list.messages ?? []).map(async (m: { id: string }) => {
+      const msg = await fetch(`${base}/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`, { headers: h }).then((r) => r.json());
+      const get = (n: string) => msg.payload?.headers?.find((x: { name: string }) => x.name === n)?.value ?? "";
+      return { from: get("From").replace(/<.*>/, "").replace(/"/g, "").trim(), subject: get("Subject") || "(no subject)" };
+    }),
+  );
+  return { count: label.messagesUnread ?? top.length, top };
+}

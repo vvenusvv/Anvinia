@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { renderMarkdown } from "@/lib/briefing/render-md";
+import { renderDiscord } from "@/lib/briefing/render-discord";
+import type { Briefing } from "@/lib/briefing/types";
+import { parseIcsEvents, icsToIso } from "@/lib/integrations/caldav";
+
+const b: Briefing = {
+  date: "2026-11-14", generatedAt: "2026-11-14T07:30:00Z", timezone: "Europe/London", locale: "en-GB", currency: "GBP", city: "London",
+  weather: { summary: "Light rain", emoji: "🌦️", tempNow: 9, tempMax: 11, tempMin: 6, rainChance: 70 },
+  events: [{ date: "2026-11-14", time: "10:00", title: "Dentist", kind: "event", detail: "Home" }],
+  reminders: [{ date: "2026-11-14", title: "Call mum", kind: "reminder" }],
+  bills: [{ date: "2026-11-14", title: "Netflix", kind: "subscription", amount: 10.99 }],
+  repayment: { total: 150.5, dueToDate: 50.5, upcoming: 100 },
+  news: { highlight: "Markets calm.", items: [{ title: "A [big] story", url: "https://example.com/a", source: "BBC", summary: "Summary." }] },
+  mail: { count: 3, top: [{ from: "Bank", subject: "Statement ready" }] },
+  habits: [{ name: "Run", emoji: "🏃", streak: 4, done: false }],
+  errors: [],
+};
+
+describe("briefing renderers", () => {
+  it("renders Obsidian markdown with front-matter", () => {
+    const md = renderMarkdown(b);
+    expect(md.startsWith("---\ndate: 2026-11-14\ntype: daily-briefing")).toBe(true);
+    expect(md).toContain("repayment_due_to_date: 50.5");
+    expect(md).toMatch(/# Daily Briefing — Saturday,? 14 November 2026/);
+    expect(md).toContain("- **10:00** Dentist _(Home)_");
+    expect(md).toContain("- [ ] 💳 Netflix — £10.99");
+    expect(md).toContain("[A \\[big\\] story](https://example.com/a)");
+    expect(md).toContain("**3** unread");
+  });
+  it("renders a Discord payload within limits", () => {
+    const p = renderDiscord(b, "https://app.example.com");
+    expect(p.embeds).toHaveLength(2);
+    expect(p.embeds![0].description).toContain("Light rain");
+    expect(p.embeds![0].fields!.find((f) => f.name.includes("Repayments"))!.value).toContain("£50.50");
+    for (const f of p.embeds![0].fields!) expect(f.value.length).toBeLessThanOrEqual(1024);
+  });
+});
+
+describe("ics parsing", () => {
+  it("handles UTC, TZID and all-day events", () => {
+    const ics = [
+      "BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Standup", "DTSTART:20261114T090000Z", "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:Lunch\\, team", "DTSTART;TZID=America/New_York:20261114T120000", "END:VEVENT",
+      "BEGIN:VEVENT", "SUMMARY:Holiday", "DTSTART;VALUE=DATE:20261114", "END:VEVENT", "END:VCALENDAR",
+    ].join("\r\n");
+    const ev = parseIcsEvents(ics, "Work", "UTC");
+    expect(ev.map((e) => [e.title, e.start, e.allDay])).toEqual([
+      ["Standup", "2026-11-14T09:00:00Z", false],
+      ["Lunch, team", "2026-11-14T17:00:00.000Z", false],
+      ["Holiday", "2026-11-14", true],
+    ]);
+    expect(icsToIso("20260701T120000", "", "Europe/London").iso).toBe("2026-07-01T11:00:00.000Z");
+  });
+});

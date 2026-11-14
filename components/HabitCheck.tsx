@@ -1,0 +1,25 @@
+"use client";
+import { useOptimistic, useTransition } from "react";
+import { toggleHabit } from "@/app/actions";
+
+export function HabitCheck({ id, emoji, name, done, streak, compact = false }: {
+  id: number; emoji: string; name: string; done: boolean; streak: number; compact?: boolean;
+}) {
+  const [optimistic, setOptimistic] = useOptimistic(done);
+  const [, start] = useTransition();
+  const shownStreak = streak + (optimistic && !done ? 1 : 0) - (!optimistic && done ? 1 : 0);
+  return (
+    <button
+      type="button"
+      aria-pressed={optimistic}
+      onClick={() => start(async () => { setOptimistic(!optimistic); await toggleHabit(id); })}
+      className={`flex w-full items-center gap-3 text-left ${compact ? "py-1.5" : "py-2"}`}
+    >
+      <span className="check" data-on={optimistic}>{optimistic ? "✓" : emoji}</span>
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate font-medium ${optimistic ? "muted line-through" : ""}`}>{name}</span>
+        <span className="muted text-xs">🔥 {Math.max(0, shownStreak)} day streak</span>
+      </span>
+    </button>
+  );
+}

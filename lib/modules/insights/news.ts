@@ -1,0 +1,40 @@
+import "server-only";
+import { desc, eq } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import type { ISODate } from "@/lib/dates";
+import { fetchFeeds } from "@/lib/integrations/rss";
+import { claudeConfigured, summariseNews } from "@/lib/integrations/claude";
+
+/** Pulls RSS feeds, has Claude pick + summarise stories, stores them for `date`. */
+export async function refreshNews(date: ISODate, feeds: string[], topics: string[]) {
+  const items = await fetchFeeds(feeds);
+  if (!items.length) return { highlight: null, count: 0 };
+  let picked: { title: string; url: string; source: string; summary?: string }[];
+  let highlight: string | null = null;
+  if (claudeConfigured()) {
+    const digest = await summariseNews(items, topics);
+    picked = digest.items;
+    highlight = digest.highlight;
+  } else {
+    picked = items.slice(0, 8).map((i) => ({ ...i, summary: i.snippet }));
+  }
+  const db = await getDb();
+  for (const it of picked) {
+    await db.insert(schema.newsItems)
+      .values({ date, title: it.title, url: it.url, source: it.source, summary: it.summary ?? null })
+      .onConflictDoUpdate({ target: schema.newsItems.url, set: { date, summary: it.summary ?? null } });
+  }
+  if (highlight) {
+    await db.insert(schema.newsItems)
+      .values({ date, title: "__highlight__", url: `highlight:${date}`, source: "Life OS", summary: highlight })
+      .onConflictDoUpdate({ target: schema.newsItems.url, set: { summary: highlight } });
+  }
+  return { highlight, count: picked.length };
+}
+
+export async function newsFor(date: ISODate) {
+  const db = await getDb();
+  const rows = await db.select().from(schema.newsItems).where(eq(schema.newsItems.date, date)).orderBy(desc(schema.newsItems.id));
+  const h = rows.find((r) => r.title === "__highlight__");
+  return { highlight: h?.summary ?? null, items: rows.filter((r) => r.title !== "__highlight__").reverse() };
+}
