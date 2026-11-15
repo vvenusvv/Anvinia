@@ -21,7 +21,7 @@ export async function getWeather(lat: number, lon: number, tz: string): Promise<
     daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
     forecast_days: "1",
   }).toString();
-  const r = await fetch(u, { next: { revalidate: 1800 } });
+  const r = await fetch(u, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(6000) });
   if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
   const j = await r.json();
   const [summary, emoji] = describeCode(j.daily.weather_code[0]);

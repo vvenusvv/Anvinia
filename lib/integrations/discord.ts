@@ -10,6 +10,7 @@ export async function sendDiscord(payload: DiscordPayload, webhook = process.env
   if (!webhook) throw new Error("DISCORD_WEBHOOK_URL is not set");
   const r = await fetch(webhook, {
     method: "POST",
+    signal: AbortSignal.timeout(10_000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: "Life OS", ...payload }),
   });

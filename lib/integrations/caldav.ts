@@ -61,6 +61,13 @@ export function parseIcsEvents(ics: string, calendar: string, tz: string): CalEv
 
 export async function getEvents(fromIso: string, toIso: string, tz: string): Promise<CalEvent[]> {
   if (!caldavConfigured()) return [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("iCloud Calendar timed out")), 10_000); });
+  try { return await Promise.race([fetchEvents(fromIso, toIso, tz), timeout]); }
+  finally { clearTimeout(timer); }
+}
+
+async function fetchEvents(fromIso: string, toIso: string, tz: string): Promise<CalEvent[]> {
   const { createDAVClient } = await import("tsdav");
   const client = await createDAVClient({
     serverUrl: "https://caldav.icloud.com",

@@ -11,8 +11,16 @@ async function create(): Promise<DB> {
   if (url && !url.startsWith("pglite:")) {
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const postgres = (await import("postgres")).default;
-    // prepare:false is required for Supabase's transaction pooler (port 6543)
-    const client = postgres(url, { prepare: false, max: 5 });
+    const client = postgres(url, {
+      prepare: false,      // required for Supabase's transaction pooler (port 6543)
+      max: 3,
+      // Serverless instances are frozen between requests. Supabase silently drops idle
+      // connections, and reusing a dead one hangs the request. Close idle sockets
+      // ourselves and time out instead of waiting forever.
+      idle_timeout: 20,    // seconds
+      max_lifetime: 60 * 5,
+      connect_timeout: 10,
+    });
     return drizzle(client, { schema }) as unknown as DB;
   }
   // Local dev / tests: embedded Postgres (PGlite), stored on disk.
@@ -28,7 +36,8 @@ async function create(): Promise<DB> {
 }
 
 export function getDb(): Promise<DB> {
-  g.__db ??= create();
+  // Don't cache a failed connection attempt; retry on the next call.
+  g.__db ??= create().catch((e) => { g.__db = undefined; throw e; });
   return g.__db;
 }
 
