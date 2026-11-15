@@ -1,8 +1,11 @@
 name: Scheduler
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"   # every 15 min (GitHub may delay runs by a few minutes)
+  # Automatic schedule is OFF until the app is deployed (otherwise GitHub emails
+  # about every empty run). After deploying and adding the APP_URL and CRON_SECRET
+  # secrets, uncomment the two lines below:
+  # schedule:
+  #   - cron: "*/15 * * * *"   # every 15 min (GitHub may delay runs by a few minutes)
   workflow_dispatch:
     inputs:
       action:
