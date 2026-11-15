@@ -4,12 +4,12 @@ import * as schema from "../lib/db/schema";
 export async function scriptDb() {
   const url = process.env.DATABASE_URL;
   if (url && !url.startsWith("pglite:")) {
-    const { drizzle } = await import("drizzle-orm/postgres-js");
-    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const postgres = (await import("postgres")).default;
-    const client = postgres(url, { prepare: false, max: 1 });
-    const db = drizzle(client, { schema });
-    return { db, migrate: () => migrate(db, { migrationsFolder: "drizzle" }), close: () => client.end() };
+    const { drizzle } = await import("drizzle-orm/node-postgres");
+    const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+    const { Pool } = await import("pg");
+    const pool = new Pool({ connectionString: url, max: 1, ssl: url.includes("supabase") ? { rejectUnauthorized: false } : undefined });
+    const db = drizzle(pool, { schema });
+    return { db, migrate: () => migrate(db, { migrationsFolder: "drizzle" }), close: () => pool.end() };
   }
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");

@@ -9,19 +9,14 @@ const g = globalThis as unknown as { __db?: Promise<DB> };
 async function create(): Promise<DB> {
   const url = process.env.DATABASE_URL;
   if (url && !url.startsWith("pglite:")) {
-    const { drizzle } = await import("drizzle-orm/postgres-js");
-    const postgres = (await import("postgres")).default;
-    const client = postgres(url, {
-      prepare: false,      // required for Supabase's transaction pooler (port 6543)
-      max: 3,
-      // Serverless instances are frozen between requests. Supabase silently drops idle
-      // connections, and reusing a dead one hangs the request. Close idle sockets
-      // ourselves and time out instead of waiting forever.
-      idle_timeout: 20,    // seconds
-      max_lifetime: 60 * 5,
-      connect_timeout: 10,
-    });
-    return drizzle(client, { schema }) as unknown as DB;
+    const { drizzle } = await import("drizzle-orm/node-postgres");
+    const { attachDatabasePool } = await import("@vercel/functions");
+    const { createPool } = await import("./pool");
+    const pool = createPool(url);
+    // Keeps the function alive just long enough to close idle connections cleanly
+    // before Vercel suspends it (otherwise a later request can reuse a dead socket).
+    attachDatabasePool(pool);
+    return drizzle(pool, { schema }) as unknown as DB;
   }
   // Local dev / tests: embedded Postgres (PGlite), stored on disk.
   const { PGlite } = await import("@electric-sql/pglite");
