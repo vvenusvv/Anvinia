@@ -46,6 +46,6 @@ export async function GET() {
     return rows.length ? `found (timezone ${rows[0].timezone})` : "table exists, no row yet";
   }));
   results.push(await step("db: count transactions", async () => (await (await getDb()).select().from(schema.transactions)).length));
-  results.push(await step("weather", () => getWeather(51.5, -0.12, "UTC").then((w) => w.summary)));
+  results.push(await step("weather", () => getWeather(51.5, -0.12, "UTC").then((w) => w.summary), 12_000));
   return Response.json({ allOk: results.every((r) => r.ok), results }, { headers: { "cache-control": "no-store" } });
 }

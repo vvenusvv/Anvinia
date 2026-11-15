@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { CalendarDays, Newspaper, Repeat, Wallet, HeartPulse, BookOpen, CloudSun, Bell, Settings } from "lucide-react";
 import { Card, Empty, Badge } from "@/components/ui";
 import { Clock } from "@/components/Clock";
@@ -47,12 +48,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const s = await getSettings();
   const today = todayIn(s.timezone);
   const days = range === "month" ? 30 : 7;
-  const [ag, habits, fin, news, weather] = await Promise.all([
+  const [ag, habits, fin, news] = await Promise.all([
     agenda(today, days, s.timezone),
     habitsWithStats(today),
     financeOverview(today),
     newsFor(today),
-    getWeather(Number(s.latitude), Number(s.longitude), s.timezone).catch(() => null),
   ]);
   const money = (v: number) => formatMoney(v, s.currency, s.locale);
   const dueHabits = habits.filter((h) => h.dueToday);
@@ -66,15 +66,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Link href="/settings" aria-label="Settings" className="muted absolute -top-1 right-0 z-10 p-1 lg:hidden"><Settings size={18} /></Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Clock timezone={s.timezone} locale={s.locale} />
-          {weather && (
-            <div className="text-right">
-              <div className="text-4xl">{weather.emoji}</div>
-              <div className="tabular text-2xl font-bold">{weather.tempNow}°</div>
-              <div className="muted text-xs">{weather.summary} · {weather.tempMin}–{weather.tempMax}° · 🌧️ {weather.rainChance}%</div>
-              <div className="muted text-xs">{s.city}</div>
-            </div>
-          )}
-          {!weather && <div className="muted flex items-center gap-1 text-sm"><CloudSun size={16} /> Weather unavailable</div>}
+          <Suspense fallback={<div className="muted text-sm">Loading weather…</div>}>
+            <WeatherBlock lat={Number(s.latitude)} lon={Number(s.longitude)} tz={s.timezone} city={s.city} />
+          </Suspense>
         </div>
       </Card>
 
@@ -162,6 +156,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Link>
         ))}
       </div>
+    </div>
+  );
+}
+
+async function WeatherBlock({ lat, lon, tz, city }: { lat: number; lon: number; tz: string; city: string }) {
+  const weather = await getWeather(lat, lon, tz).catch(() => null);
+  if (!weather) return <div className="muted flex items-center gap-1 text-sm"><CloudSun size={16} /> Weather unavailable</div>;
+  return (
+    <div className="text-right">
+      <div className="text-4xl">{weather.emoji}</div>
+      <div className="tabular text-2xl font-bold">{weather.tempNow}°</div>
+      <div className="muted text-xs">{weather.summary} · {weather.tempMin}–{weather.tempMax}° · 🌧️ {weather.rainChance}%</div>
+      <div className="muted text-xs">{city}</div>
     </div>
   );
 }
