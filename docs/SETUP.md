@@ -25,11 +25,10 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 2. Add two secrets:
    - `APP_URL`
    - `CRON_SECRET` (the same value as in Vercel)
-3. Turn on the schedule: in `.github/workflows/cron.yml`, uncomment the `schedule:` lines and commit. It's off by default so GitHub doesn't email you about empty runs before the app is deployed.
-4. The `Scheduler` workflow then runs every 15 minutes. It sends the briefing once a day after the **briefing time set in the app's Settings page**, and sends habit reminders at each habit's reminder time.
-5. **Test it:** Actions → Scheduler → *Run workflow* → `briefing-dry` returns the briefing without sending it, and `briefing` sends it now.
+3. The `Scheduler` workflow runs every 30 minutes, at :03 and :33 past each hour (~1,490 runs/month, within the 2,000 free Actions minutes for private repos). It sends the briefing once a day after the **briefing time set in the app's Settings page**, and sends habit reminders at each habit's reminder time.
+4. **Test it:** Actions → Scheduler → *Run workflow* → `briefing-dry` returns the briefing without sending it, and `briefing` sends it now.
 
-> GitHub may delay scheduled runs by a few minutes, so the briefing can arrive up to ~15–20 minutes after the time you set.
+> Set the briefing time (and habit reminder times) on :00 or :30. The run just after it sends them, usually within ~5–15 minutes, since GitHub sometimes delays scheduled runs.
 
 ## 4. Discord
 1. In your server, go to Server Settings → Integrations → Webhooks → New Webhook.

@@ -1,11 +1,11 @@
 name: Scheduler
 
 on:
-  # Automatic schedule is OFF until the app is deployed (otherwise GitHub emails
-  # about every empty run). After deploying and adding the APP_URL and CRON_SECRET
-  # secrets, uncomment the two lines below:
-  # schedule:
-  #   - cron: "*/15 * * * *"   # every 15 min (GitHub may delay runs by a few minutes)
+  schedule:
+    # Every 30 min at :03 and :33 (just past the busy top of the hour, so GitHub
+    # delays less). ~1,490 runs/month, within the 2,000 free Actions minutes for
+    # private repos. Set briefing times on :00 or :30 to match.
+    - cron: "3,33 * * * *"
   workflow_dispatch:
     inputs:
       action:

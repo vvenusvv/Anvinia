@@ -25,7 +25,7 @@ async function release(key: string) {
   await db.delete(schema.sentNotifications).where(eq(schema.sentNotifications.key, key));
 }
 
-/** Called every ~15 minutes by GitHub Actions. Everything it does is idempotent per day. */
+/** Called every ~30 minutes by GitHub Actions. Everything it does is idempotent per day. */
 export async function tick(now = new Date()) {
   const s = await getSettings();
   const today = todayIn(s.timezone, now);
