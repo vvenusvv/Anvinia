@@ -3,7 +3,7 @@ import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { todayIn } from "@/lib/dates";
 import { runDailyBriefing } from "@/lib/briefing/run";
-import { refreshNews } from "@/lib/modules/insights/news";
+import { ensureTodayNews } from "@/lib/modules/insights/news";
 import { habitsWithStats } from "@/lib/modules/habits/queries";
 import { rollSubscriptions } from "@/lib/modules/finance/queries";
 import { sendDiscord } from "@/lib/integrations/discord";
@@ -34,9 +34,18 @@ export async function tick(now = new Date()) {
 
   await rollSubscriptions(today);
 
+  // News: fetched on the first tick of the day, so the dashboard has it all day.
+  if (await claim(`news:${today}`)) {
+    try {
+      log.news = (await ensureTodayNews(today, s.newsFeeds, s.newsTopics)) ?? "already fetched";
+    } catch (e) {
+      await release(`news:${today}`); // retry on the next tick
+      log.news = { error: (e as Error).message };
+    }
+  }
+
   if (hhmm >= s.briefingTime && (await claim(`briefing:${today}`))) {
     try {
-      log.news = await refreshNews(today, s.newsFeeds, s.newsTopics).catch((e) => ({ error: (e as Error).message }));
       log.briefing = await runDailyBriefing();
     } catch (e) {
       await release(`briefing:${today}`); // retry on next tick

@@ -38,3 +38,12 @@ export async function newsFor(date: ISODate) {
   const h = rows.find((r) => r.title === "__highlight__");
   return { highlight: h?.summary ?? null, items: rows.filter((r) => r.title !== "__highlight__").reverse() };
 }
+
+/** Fetches today's news if none has been stored yet. Returns null when news already exists. */
+export async function ensureTodayNews(date: ISODate, feeds: string[], topics: string[]) {
+  const existing = await newsFor(date);
+  if (existing.items.length) return null;
+  const r = await refreshNews(date, feeds, topics);
+  if (!r.count) throw new Error("No stories could be fetched from the news feeds");
+  return r;
+}
