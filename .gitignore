@@ -6,3 +6,6 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+# Impeccable skill: engine binary is downloaded on first use; local caches
+.claude/skills/impeccable/scripts/bin/
+**/.impeccable/
