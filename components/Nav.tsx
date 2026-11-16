@@ -26,7 +26,7 @@ export function Nav() {
         <div className="px-5 pt-6 pb-5 text-xl font-extrabold tracking-tight">Life OS</div>
         {MODULES.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 px-5 text-sm font-semibold -outline-offset-2 ${active(href) ? on : "hover:bg-[color-mix(in_oklab,var(--shell-ink)_12%,transparent)]"}`}>
+            className={`flex min-h-11 items-center gap-3 px-5 text-sm font-semibold -outline-offset-2 ${active(href) ? on : "outline-[var(--shell-ink)] hover:bg-[color-mix(in_oklab,var(--shell-ink)_12%,transparent)]"}`}>
             <Icon size={18} /> {label}
           </Link>
         ))}
@@ -35,7 +35,7 @@ export function Nav() {
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--shell-ink)] bg-[var(--shell)] text-[var(--shell-ink)] lg:hidden" aria-label="Modules">
         {MODULES.filter((m) => m.href !== "/settings").map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-            className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold -outline-offset-2 ${active(href) ? on : ""}`}>
+            className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold -outline-offset-2 ${active(href) ? on : "outline-[var(--shell-ink)]"}`}>
             <Icon size={20} />
             <span className="max-w-full truncate px-0.5">{label}</span>
           </Link>
