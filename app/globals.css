@@ -59,7 +59,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 ::selection { background: var(--signal); color: var(--signal-ink); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@layer base { :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } } /* layered so utilities can recolour the ring */
 a { text-underline-offset: 0.18em; }
 
 .skip { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 50; padding: 0.6rem 1rem; background: var(--ink); color: var(--paper); font-weight: 600; transform: translateY(-200%); }
@@ -121,6 +121,7 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .check:active { transform: scale(0.94); }
 button:hover > .check:not([data-on="true"]), button.check:hover:not([data-on="true"]) { background: var(--signal); color: var(--signal-ink); }
 .check-sm { width: 28px; height: 28px; font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .check, .btn { transition: none; } }
 }
 
 details > summary { list-style: none; cursor: pointer; }

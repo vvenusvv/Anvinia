@@ -1,6 +1,6 @@
 ---
 name: Life OS
-description: A personal dashboard set as a printed timetable: yellow shell, black ink, ruled rows.
+description: "A personal dashboard set as a printed timetable: yellow shell, black ink, ruled rows."
 colors:
   signal: "#ffd100"
   signal-ink: "#14140f"
@@ -228,7 +228,7 @@ Square, with a 2px radius on controls, panels, badges and check boxes so corners
 ### Navigation
 - **Desktop rail:** yellow, full height, 208px wide, hairline right edge. Wordmark at top, then 44px rows with an 18px icon and a 0.875rem weight 600 label. Hover darkens the yellow by mixing in 12% ink. The current item is an ink block with yellow text.
 - **Mobile tab bar:** yellow, fixed bottom, 1px ink top edge, six equal tabs at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. Settings is not in the bar.
-- **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row.
+- **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row. On yellow it is drawn in Signal Ink in both themes; on the current item it is yellow.
 
 ### Segmented Switch
 A 1px ink frame holding two or more 44px links at 0.8rem weight 600. The current one is filled ink with paper text; the others turn yellow on hover.
@@ -251,7 +251,7 @@ One row per measure, the whole row a link to its module: bold module name, measu
 - **Do** use yellow with Signal Ink for hover on any interactive row or control, and switch any secondary text inside it to Signal Ink.
 - **Do** show state by shape as well as colour: filled box with tick, strikethrough, inverted segment.
 - **Do** keep the shell yellow in dark mode; only ink and paper swap.
-- **Do** inset the focus outline (-2px) on full-bleed rows and nav items.
+- **Do** inset the focus outline (-2px) on full-bleed rows and nav items, and draw it in Signal Ink on yellow.
 
 ### Don't:
 - **Don't** add shadows, blur, gradients or translucent surfaces; the build has none.
