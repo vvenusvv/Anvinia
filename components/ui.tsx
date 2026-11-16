@@ -54,5 +54,5 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
     warn: "bg-[var(--warn)] text-paper",
     accent: "bg-[var(--signal)] text-[var(--signal-ink)]",
   }[tone];
-  return <span className={`inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold ${styles}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-[2px] px-2 py-0.5 text-xs font-semibold ${styles}`}>{children}</span>;
 }

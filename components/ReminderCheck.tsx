@@ -9,7 +9,7 @@ export function ReminderCheck({ id, title }: { id: number; title: string }) {
   return (
     <button type="button" disabled={done} aria-label={`Mark "${title}" done`}
       onClick={() => start(async () => { setDone(true); await completeReminder(id); })}
-      className="-my-1 grid size-11 place-items-center">
+      className="-my-1 -mr-2 grid size-11 place-items-center">
       <span className="check check-sm" data-on={done}>{done && <Check size={16} strokeWidth={3} />}</span>
     </button>
   );

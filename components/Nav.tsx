@@ -13,7 +13,7 @@ export const MODULES = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-const on = "bg-[var(--shell-on)] text-[var(--shell-on-ink)]";
+const on = "bg-[var(--shell-on)] text-[var(--shell-on-ink)] outline-[var(--shell-on-ink)]";
 
 export function Nav() {
   const path = usePathname();
@@ -32,7 +32,7 @@ export function Nav() {
         ))}
       </nav>
       {/* Mobile tab bar */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--ink)] bg-[var(--shell)] text-[var(--shell-ink)] lg:hidden" aria-label="Modules">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--shell-ink)] bg-[var(--shell)] text-[var(--shell-ink)] lg:hidden" aria-label="Modules">
         {MODULES.filter((m) => m.href !== "/settings").map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
             className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold -outline-offset-2 ${active(href) ? on : ""}`}>

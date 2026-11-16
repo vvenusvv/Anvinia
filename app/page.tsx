@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { desc } from "drizzle-orm";
-import { Settings } from "lucide-react";
+import { ChevronRight, Settings } from "lucide-react";
 import { Card, Empty, Badge } from "@/components/ui";
 import { Clock } from "@/components/Clock";
 import { HabitCheck } from "@/components/HabitCheck";
@@ -24,10 +24,11 @@ const KIND: Record<AgendaItem["kind"], string> = { event: "Event", reminder: "Re
 function StatusRow({ href, module, measure, value, note }: { href: string; module?: string; measure: string; value: ReactNode; note?: ReactNode }) {
   return (
     <li>
-      <Link href={href} className="grid min-h-11 grid-cols-[5.5rem_1fr_auto] items-center gap-x-3 px-2 py-1.5 text-sm -outline-offset-2 hover:bg-[var(--signal)] hover:text-[var(--signal-ink)] sm:grid-cols-[7rem_13rem_9rem_1fr]">
+      <Link href={href} className="grid min-h-11 grid-cols-[5.5rem_1fr_auto_auto] items-center gap-x-3 px-2 py-1.5 text-sm -outline-offset-2 hover:bg-[var(--signal)] hover:text-[var(--signal-ink)] sm:grid-cols-[7rem_13rem_9rem_1fr_auto]">
         <span className="font-bold">{module}</span>
         <span>{measure}</span>
         <span className="tabular text-right text-base font-bold">{value}</span>
+        <ChevronRight size={16} aria-hidden className="sm:order-last" />
         {note && <span className="col-span-2 col-start-2 text-xs text-ink-2 sm:col-span-1 sm:col-start-auto sm:pl-4 sm:text-sm [a:hover_&]:text-[var(--signal-ink)]">{note}</span>}
       </Link>
     </li>
@@ -49,10 +50,10 @@ function Timetable({ items, locale, currency, today }: { items: AgendaItem[]; lo
             {list.map((i, k) => (
               <li key={k} className="grid min-h-11 grid-cols-[3rem_1fr_auto] items-center gap-x-3 px-2 py-1.5 text-sm sm:grid-cols-[3rem_6.5rem_1fr_auto]">
                 <span className="tabular font-semibold">{i.time ?? <span className="sr-only">No set time</span>}</span>
-                <span className="hidden text-ink-2 sm:block">{KIND[i.kind]}</span>
+                <span className="hidden truncate text-ink-2 sm:block">{i.detail ?? KIND[i.kind]}</span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{i.title}</span>
-                  <span className="block text-xs text-ink-2 sm:hidden">{KIND[i.kind]}</span>
+                  <span className="block text-xs text-ink-2 sm:hidden">{i.detail ?? KIND[i.kind]}</span>
                 </span>
                 {i.amount != null && <span className="tabular text-expense font-semibold">{formatMoney(i.amount, currency, locale)}</span>}
                 {i.reminderId != null && <ReminderCheck id={i.reminderId} title={i.title} />}
@@ -100,7 +101,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Card title="Status">
         <ul className="divide-hair -mt-3">
           <StatusRow href="/finance" module="Finance" measure="Spent this month" value={money(fin.summary.expense)} note={`${money(fin.summary.income)} income`} />
-          <StatusRow href="/finance" measure="Repayments still to come" value={money(fin.repayment.upcoming)} note={`${money(fin.repayment.dueToDate)} already due this month`} />
+          <StatusRow href="/finance" measure="Repayments to come" value={money(fin.repayment.upcoming)} note={`${money(fin.repayment.dueToDate)} already due this month`} />
           <StatusRow href="/habits" module="Habits" measure="Done today" value={dueHabits.length ? `${doneCount} of ${dueHabits.length}` : "–"}
             note={dueHabits.length ? (doneCount === dueHabits.length ? "All done" : `${dueHabits.length - doneCount} left`) : "None due today"} />
           <StatusRow href="/health" module="Health" measure="Latest sleep"
@@ -125,9 +126,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </p>
           )}
           <Timetable items={ag.items} locale={s.locale} currency={s.currency} today={today} />
-          <form action={addReminder} className="mt-5 flex flex-wrap gap-2 border-t border-hairline pt-4">
-            <input name="title" aria-label="New reminder" placeholder="New reminder" className="field min-w-40 flex-1" required />
-            <input name="due" type="datetime-local" aria-label="Due (optional)" className="field w-auto flex-1 sm:flex-none" />
+          <form action={addReminder} className="mt-5 flex flex-wrap items-end gap-2 border-t border-hairline pt-4">
+            <label className="min-w-40 flex-1"><span className="label">New reminder</span><input name="title" className="field" required /></label>
+            <label className="flex-1 sm:flex-none"><span className="label">Due (optional)</span><input name="due" type="datetime-local" className="field" /></label>
             <button className="btn">Add reminder</button>
           </form>
         </Card>
@@ -149,9 +150,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {news.items.slice(0, 6).map((n) => (
               <li key={n.id} className="border-t border-hairline">
                 <a href={n.url} target="_blank" rel="noreferrer" className="group block py-3">
-                  <div className="text-xs font-semibold text-ink-2">{n.source}</div>
-                  <div className="mt-1 text-sm leading-snug font-semibold group-hover:underline">{n.title}</div>
+                  <div className="text-sm leading-snug font-semibold group-hover:underline">{n.title}</div>
                   {n.summary && <div className="mt-1 line-clamp-2 text-xs text-ink-2">{n.summary}</div>}
+                  <div className="mt-1 text-xs text-ink-2">{n.source}</div>
                 </a>
               </li>
             ))}

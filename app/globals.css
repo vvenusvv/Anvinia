@@ -29,8 +29,6 @@
     --paper: #121210; --paper-2: #1e1d19;
     --ink: #f2f0e6; --ink-2: #cfccbd; --ink-3: #a8a595;
     --hairline: rgba(242, 240, 230, 0.18);
-    --shell: #1e1d19; --shell-ink: #f2f0e6;
-    --shell-on: #ffd100; --shell-on-ink: #14140f;
     --accent: #ffd100; --accent-ink: #14140f;
     --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
     --income: #6fd49a; --expense: #ff8a80;
