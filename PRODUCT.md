@@ -1,0 +1,48 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+One person: the owner. They use it on a phone (installed PWA) for check-offs through the day and on a desktop for review, about equally.
+
+## Product Purpose
+
+A personal assistant dashboard that gathers money, habits, health, news and the calendar in one place, and sends a daily briefing to Discord and Obsidian. The home dashboard's job is a status overview: one glance at where things stand. Detailed work happens inside each module.
+
+## Positioning
+
+It merges the owner's own sources (bank statements, subscriptions, instalments, CalDAV calendar, iOS reminders and health data, chosen news feeds) into one timeline and one briefing, on infrastructure they control.
+
+## Operating Context
+
+- Modules: Finance, Habits, Health, Insights, Knowledge, Settings.
+- Phone data arrives through iOS Shortcuts calling `/api/ingest/*`.
+- A scheduler tick every 30 minutes decides what is due; the daily briefing goes to Discord and is saved as Markdown.
+- Sign-in is a Supabase magic link limited to allowed emails.
+
+## Capabilities and Constraints
+
+- Stack: Next.js 15, Tailwind 4, Drizzle ORM, Supabase, Vercel; PGlite locally.
+- Built: dashboard, Finance, Habits, daily briefing, Health ingest, basic news.
+- Planned: Insights digests and Health charts (phase 2), Knowledge notes and quizzes (phase 3).
+- Sections without credentials show "not connected".
+
+## Brand Commitments
+
+None binding. The name, icon, themes and current look are all open to change; data and functions must stay.
+
+## Evidence on Hand
+
+Seeded demo data (`npm run db:seed`) and screenshots in `docs/screenshots/`. No external users, testimonials or metrics exist.
+
+## Product Principles
+
+1. Status first: the dashboard answers "where do things stand" before offering actions.
+2. One timeline: money events and calendar events belong together.
+3. Works equally on phone and desktop.
+4. Honest about gaps: an unconnected source says so.

@@ -37,7 +37,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Finance" subtitle={monthLabel} action={
-        <div className="glass glass-pill flex items-center gap-1 p-1 text-sm">
+        <div className="panel flex items-center gap-1 p-1 text-sm">
           <Link className="btn btn-ghost btn-sm" href={`/finance?month=${addMonths(viewDay, -1).slice(0, 7)}`}>‹</Link>
           {!isCurrent && <Link className="btn btn-ghost btn-sm" href="/finance">This month</Link>}
           <Link className="btn btn-ghost btn-sm" href={`/finance?month=${addMonths(viewDay, 1).slice(0, 7)}`}>›</Link>
@@ -91,8 +91,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 {sum.byCategory.map((c) => (
                   <li key={c.name}>
                     <div className="flex justify-between"><span>{c.name}</span><span className="tabular font-semibold">{money(c.total)}</span></div>
-                    <div className="mt-1 h-2 rounded-full bg-[var(--hairline)]">
-                      <div className="h-2 rounded-full bg-accent" style={{ width: `${(c.total / maxCat) * 100}%` }} />
+                    <div className="mt-1 h-2 bg-[var(--hairline)]">
+                      <div className="h-2 bg-accent" style={{ width: `${(c.total / maxCat) * 100}%` }} />
                     </div>
                   </li>
                 ))}
@@ -188,8 +188,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     {st.done ? <Badge tone="good">paid off</Badge> : <span className="tabular text-xs">{money(st.monthly)}/mo</span>}
                     <form action={deleteInstalment.bind(null, p.id)}><button className="muted p-1 hover:text-expense" aria-label="Delete"><Trash2 size={14} /></button></form>
                   </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-[var(--hairline)]">
-                    <div className="h-2 rounded-full bg-income" style={{ width: `${(st.paid / p.monthsTotal) * 100}%` }} />
+                  <div className="mt-1.5 h-2 bg-[var(--hairline)]">
+                    <div className="h-2 bg-income" style={{ width: `${(st.paid / p.monthsTotal) * 100}%` }} />
                   </div>
                   <div className="muted mt-1 flex justify-between text-xs">
                     <span>{st.paid}/{p.monthsTotal} paid · {money(st.remainingBalance)} left</span>

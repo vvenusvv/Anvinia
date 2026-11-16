@@ -1,10 +1,9 @@
 // Shown instantly while a page loads, so taps on the navigation feel responsive.
-const BLOCKS = ["md:col-span-4", "md:col-span-2", "md:col-span-4", "md:col-span-2", "md:col-span-6"];
-
 export default function Loading() {
   return (
-    <div className="grid gap-4 md:grid-cols-6" aria-busy="true" aria-label="Loading">
-      {BLOCKS.map((span, i) => <div key={i} className={`glass h-36 animate-pulse ${span}`} />)}
+    <div className="animate-pulse space-y-8" aria-busy="true" aria-label="Loading">
+      <div className="h-9 w-64 bg-paper-2" />
+      {[40, 72, 40].map((h, i) => <div key={i} className="border-t-2 border-ink bg-paper-2" style={{ height: `${h * 4}px` }} />)}
     </div>
   );
 }

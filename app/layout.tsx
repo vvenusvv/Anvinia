@@ -1,28 +1,31 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
+
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
   title: "Life OS",
   description: "Personal dashboard: finance, habits, health, insights and knowledge.",
-  appleWebApp: { capable: true, title: "Life OS", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Life OS", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e6ecff" }, { media: "(prefers-color-scheme: dark)", color: "#070a18" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#121210" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={archivo.variable}>
       <body>
-        <div className="backdrop" aria-hidden><i /><i /><i /></div>
+        <a href="#main" className="skip">Skip to content</a>
         <Nav />
-        <main className="mx-auto max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 sm:px-6 lg:pb-10 lg:pl-[16.5rem]">
-          {children}
+        <main id="main" className="pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:ml-52 lg:pb-12">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{children}</div>
         </main>
       </body>
     </html>

@@ -29,9 +29,9 @@ export default async function HabitsPage() {
                     : <div className="flex items-center gap-3 py-2"><span className="check opacity-50">{h.emoji}</span><span><span className="block font-medium">{h.name}</span><span className="muted text-xs">Rest day</span></span></div>}
                 </div>
                 <div className="flex gap-2 text-center text-xs">
-                  <div className="glass glass-strong px-3 py-1.5"><div className="tabular text-base font-bold">🔥 {h.current}</div><div className="muted">current</div></div>
-                  <div className="glass glass-strong px-3 py-1.5"><div className="tabular text-base font-bold">🏆 {h.best}</div><div className="muted">best</div></div>
-                  <div className="glass glass-strong px-3 py-1.5"><div className="tabular text-base font-bold">{h.rate30}%</div><div className="muted">30 days</div></div>
+                  <div className="panel panel-2 px-3 py-1.5"><div className="tabular text-base font-bold">🔥 {h.current}</div><div className="muted">current</div></div>
+                  <div className="panel panel-2 px-3 py-1.5"><div className="tabular text-base font-bold">🏆 {h.best}</div><div className="muted">best</div></div>
+                  <div className="panel panel-2 px-3 py-1.5"><div className="tabular text-base font-bold">{h.rate30}%</div><div className="muted">30 days</div></div>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2">
@@ -39,7 +39,7 @@ export default async function HabitsPage() {
                   {h.last7.map((d) => (
                     <form key={d.date} action={toggleHabit.bind(null, h.id, d.date)}>
                       <button title={formatDay(d.date, s.locale)}
-                        className={`grid size-8 place-items-center rounded-xl text-[0.65rem] font-semibold ${d.done ? "bg-accent text-[var(--accent-ink)]" : "bg-[var(--hairline)] muted"} ${d.date === today ? "ring-2 ring-accent/50" : ""}`}>
+                        className={`grid size-8 place-items-center rounded-sm text-[0.65rem] font-semibold ${d.done ? "bg-accent text-[var(--accent-ink)]" : "bg-[var(--hairline)] muted"} ${d.date === today ? "ring-2 ring-accent/50" : ""}`}>
                         {formatDay(d.date, s.locale, { weekday: "narrow" })}
                       </button>
                     </form>
@@ -68,7 +68,7 @@ export default async function HabitsPage() {
                 {DOW.map((d, i) => (
                   <label key={i} className="relative">
                     <input type="checkbox" name="days" value={i} defaultChecked className="peer sr-only" />
-                    <span className="grid size-9 cursor-pointer place-items-center rounded-xl bg-[var(--hairline)] text-sm font-semibold peer-checked:bg-accent peer-checked:text-[var(--accent-ink)]">{d}</span>
+                    <span className="grid size-9 cursor-pointer place-items-center rounded-sm bg-[var(--hairline)] text-sm font-semibold peer-checked:bg-accent peer-checked:text-[var(--accent-ink)]">{d}</span>
                   </label>
                 ))}
               </div>

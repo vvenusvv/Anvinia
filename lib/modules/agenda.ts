@@ -8,6 +8,7 @@ import { upcomingBills } from "./finance/queries";
 export type AgendaItem = {
   date: ISODate; time?: string; title: string;
   kind: "event" | "reminder" | "subscription" | "instalment"; amount?: number; detail?: string;
+  reminderId?: number; // set for reminders created in the app, which can be completed here
 };
 
 function localParts(iso: string, tz: string): { date: ISODate; time?: string } {
@@ -40,7 +41,7 @@ export async function agenda(today: ISODate, days: number, tz: string): Promise<
     ...rems.map((r) => {
       // Overdue/undated reminders show on today.
       const p = r.dueAt ? localParts(r.dueAt.toISOString(), tz) : { date: today };
-      return { ...(p.date < today ? { date: today, time: undefined } : p), title: r.title, kind: "reminder" as const, detail: r.source === "apple" ? "Apple Reminders" : undefined };
+      return { ...(p.date < today ? { date: today, time: undefined } : p), title: r.title, kind: "reminder" as const, detail: r.source === "apple" ? "Apple Reminders" : undefined, reminderId: r.source === "app" ? r.id : undefined };
     }),
     ...bills.map((b) => ({ date: b.date, title: b.title, kind: b.kind, amount: b.amount })),
   ].filter((i) => i.date >= today && i.date <= to);
