@@ -1,4 +1,4 @@
-# Life OS
+# Anvinia
 
 A personal assistant dashboard with a daily briefing sent to Discord and saved to Obsidian.
 

@@ -34,7 +34,7 @@ export default async function HabitsPage() {
                   <div className="panel panel-2 px-3 py-1.5"><div className="tabular text-base font-bold">{h.rate30}%</div><div className="muted">30 days</div></div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex gap-1.5" aria-label="Last 7 days">
                   {h.last7.map((d) => (
                     <form key={d.date} action={toggleHabit.bind(null, h.id, d.date)}>

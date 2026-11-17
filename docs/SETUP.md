@@ -13,6 +13,8 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 5. **Keys:** copy the project URL and the `anon` key into `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 6. **Allowed users:** set `ALLOWED_EMAILS` to your email. Only these addresses can sign in.
 
+> **Later database changes** live in `docs/migrations/` as dated `.sql` files. Run each new one in the Supabase SQL Editor before deploying the code that needs it. They are safe to run twice.
+
 ## 2. Vercel
 1. Push this repo to GitHub and import it in Vercel.
 2. Add every variable from `.env.example` that you're using, and set `APP_URL` to the deployed URL.

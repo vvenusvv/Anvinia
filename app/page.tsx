@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { ChevronRight, Settings } from "lucide-react";
 import { Card, Empty, Badge } from "@/components/ui";
 import { Clock } from "@/components/Clock";
@@ -8,6 +8,7 @@ import { HabitCheck } from "@/components/HabitCheck";
 import { ReminderCheck } from "@/components/ReminderCheck";
 import { getSettings } from "@/lib/settings";
 import { getDb, schema } from "@/lib/db";
+import { localHHMM } from "@/lib/scheduler";
 import { addDays, todayIn } from "@/lib/dates";
 import { agenda, type AgendaItem } from "@/lib/modules/agenda";
 import { habitsWithStats } from "@/lib/modules/habits/queries";
@@ -19,7 +20,7 @@ import { addReminder } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const KIND: Record<AgendaItem["kind"], string> = { event: "Event", reminder: "Reminder", subscription: "Subscription", instalment: "Instalment" };
+const KIND: Record<AgendaItem["kind"], string> = { event: "Event", reminder: "Reminder", subscription: "Subscription", instalment: "Instalment", card: "Card payment" };
 
 function StatusRow({ href, module, measure, value, note }: { href: string; module?: string; measure: string; value: ReactNode; note?: ReactNode }) {
   return (
@@ -53,6 +54,7 @@ function Timetable({ items, locale, currency, today }: { items: AgendaItem[]; lo
                 <span className="hidden truncate text-ink-2 sm:block">{i.detail ?? KIND[i.kind]}</span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{i.title}</span>
+                  {i.overdueSince && <span className="block text-xs font-semibold text-[var(--bad)]">Overdue · was due {formatDay(i.overdueSince, locale)}</span>}
                   <span className="block text-xs text-ink-2 sm:hidden">{i.detail ?? KIND[i.kind]}</span>
                 </span>
                 {i.amount != null && <span className="tabular text-expense font-semibold">{formatMoney(i.amount, currency, locale)}</span>}
@@ -72,16 +74,27 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = todayIn(s.timezone);
   const days = range === "month" ? 30 : 7;
   const db = await getDb();
-  const [ag, habits, fin, news, [health]] = await Promise.all([
+  const [ag, habits, fin, news, [health], [briefing]] = await Promise.all([
     agenda(today, days, s.timezone),
     habitsWithStats(today),
     financeOverview(today),
     newsFor(today),
     db.select().from(schema.healthDaily).orderBy(desc(schema.healthDaily.date)).limit(1),
+    db.select().from(schema.briefings).where(eq(schema.briefings.date, today)),
   ]);
   const money = (v: number) => formatMoney(v, s.currency, s.locale);
   const dueHabits = habits.filter((h) => h.dueToday);
   const doneCount = dueHabits.filter((h) => h.doneToday).length;
+  const remindersToday = ag.items.filter((i) => i.kind === "reminder" && i.date === today).length;
+  const allDone = doneCount === dueHabits.length && remindersToday === 0;
+  const time = (d: Date) => new Intl.DateTimeFormat(s.locale, { timeZone: s.timezone, hour: "2-digit", minute: "2-digit" }).format(d);
+  const briefingStatus = briefing?.sentAt
+    ? { value: "Sent", note: `at ${time(briefing.sentAt)} to Discord` }
+    : briefing
+      ? { value: "Not sent", note: `Saved, but Discord failed: ${briefing.deliveryError ?? "unknown error"}` }
+      : localHHMM(s.timezone) < s.briefingTime
+        ? { value: "Due", note: `at ${s.briefingTime}` }
+        : { value: "Waiting", note: `Due at ${s.briefingTime}; sends on the next run (every 30 minutes)` };
 
   return (
     <div className="space-y-8">
@@ -98,6 +111,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
       </header>
 
+      {allDone && (
+        <p role="status" className="border-l-4 border-[var(--good)] pl-3 text-base font-semibold">
+          Nothing left today. {dueHabits.length ? "All habits done and n" : "N"}o reminders due.
+        </p>
+      )}
+
       <Card title="Status">
         <ul className="divide-hair -mt-3">
           <StatusRow href="/finance" module="Finance" measure="Spent this month" value={money(fin.summary.expense)} note={`${money(fin.summary.income)} income`} />
@@ -109,6 +128,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             note={health ? `${health.steps != null ? `${health.steps.toLocaleString(s.locale)} steps · ` : ""}${health.date === today ? "today" : formatDay(health.date, s.locale)}` : "No data received yet"} />
           <StatusRow href="/insights" module="Insights" measure="Stories today" value={news.items.length}
             note={news.items.length ? news.items[0].title : "Collected with the daily briefing"} />
+          <StatusRow href="/settings" module="Briefing" measure="Today's briefing" value={briefingStatus.value} note={briefingStatus.note} />
         </ul>
       </Card>
 

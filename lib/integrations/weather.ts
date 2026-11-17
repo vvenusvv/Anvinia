@@ -83,7 +83,7 @@ export function summariseMet(series: MetEntry[], tz: string, now = new Date()): 
 async function metNorway(lat: number, lon: number, tz: string): Promise<Weather> {
   const u = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}`;
   // MET Norway requires an identifying User-Agent.
-  const r = await fetch(u, { headers: { "User-Agent": "life-os-dashboard/1.0" }, next: { revalidate: 1800 }, signal: AbortSignal.timeout(5000) });
+  const r = await fetch(u, { headers: { "User-Agent": "anvinia-dashboard/1.0" }, next: { revalidate: 1800 }, signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error(`MET Norway ${r.status}`);
   const j = await r.json();
   return summariseMet(j.properties.timeseries, tz);

@@ -23,7 +23,7 @@ It merges the owner's own sources (bank statements, subscriptions, instalments, 
 - Modules: Finance, Habits, Health, Insights, Knowledge, Settings.
 - Phone data arrives through iOS Shortcuts calling `/api/ingest/*`.
 - A scheduler tick every 30 minutes decides what is due; the daily briefing goes to Discord and is saved as Markdown.
-- Sign-in is a Supabase magic link limited to allowed emails.
+- Sign-in is a 6-digit email code (Supabase), limited to allowed emails.
 
 ## Capabilities and Constraints
 

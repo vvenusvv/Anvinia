@@ -33,9 +33,9 @@ export async function runDailyBriefing({ dry = false } = {}) {
     catch (e) { results.obsidian = (e as Error).message; }
   } else results.obsidian = "skipped (OBSIDIAN_REPO not set)";
 
-  if (results.discord === "sent") {
-    const { eq } = await import("drizzle-orm");
-    await db.update(schema.briefings).set({ sentAt: new Date() }).where(eq(schema.briefings.date, b.date));
-  }
+  const { eq } = await import("drizzle-orm");
+  await db.update(schema.briefings)
+    .set(results.discord === "sent" ? { sentAt: new Date(), deliveryError: null } : { deliveryError: results.discord })
+    .where(eq(schema.briefings.date, b.date));
   return { dry: false, date: b.date, results };
 }

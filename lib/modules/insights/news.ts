@@ -26,7 +26,7 @@ export async function refreshNews(date: ISODate, feeds: string[], topics: string
   }
   if (highlight) {
     await db.insert(schema.newsItems)
-      .values({ date, title: "__highlight__", url: `highlight:${date}`, source: "Life OS", summary: highlight })
+      .values({ date, title: "__highlight__", url: `highlight:${date}`, source: "Anvinia", summary: highlight })
       .onConflictDoUpdate({ target: schema.newsItems.url, set: { summary: highlight } });
   }
   return { highlight, count: picked.length };

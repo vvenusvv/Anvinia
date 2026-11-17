@@ -7,8 +7,9 @@ import { upcomingBills } from "./finance/queries";
 
 export type AgendaItem = {
   date: ISODate; time?: string; title: string;
-  kind: "event" | "reminder" | "subscription" | "instalment"; amount?: number; detail?: string;
+  kind: "event" | "reminder" | "subscription" | "instalment" | "card"; amount?: number; detail?: string;
   reminderId?: number; // set for reminders created in the app, which can be completed here
+  overdueSince?: ISODate; // original due date of an overdue reminder (shown under today)
 };
 
 function localParts(iso: string, tz: string): { date: ISODate; time?: string } {
@@ -39,9 +40,9 @@ export async function agenda(today: ISODate, days: number, tz: string): Promise<
   const items: AgendaItem[] = [
     ...events.map((e) => ({ ...localParts(e.start, tz), ...(e.allDay ? { time: undefined } : {}), title: e.title, kind: "event" as const, detail: e.location || e.calendar })),
     ...rems.map((r) => {
-      // Overdue/undated reminders show on today.
+      // Overdue/undated reminders show on today; overdue ones keep their original date.
       const p = r.dueAt ? localParts(r.dueAt.toISOString(), tz) : { date: today };
-      return { ...(p.date < today ? { date: today, time: undefined } : p), title: r.title, kind: "reminder" as const, detail: r.source === "apple" ? "Apple Reminders" : undefined, reminderId: r.source === "app" ? r.id : undefined };
+      return { ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p), title: r.title, kind: "reminder" as const, detail: r.source === "apple" ? "Apple Reminders" : undefined, reminderId: r.source === "app" ? r.id : undefined };
     }),
     ...bills.map((b) => ({ date: b.date, title: b.title, kind: b.kind, amount: b.amount })),
   ].filter((i) => i.date >= today && i.date <= to);

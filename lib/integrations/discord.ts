@@ -12,7 +12,7 @@ export async function sendDiscord(payload: DiscordPayload, webhook = process.env
     method: "POST",
     signal: AbortSignal.timeout(10_000),
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: "Life OS", ...payload }),
+    body: JSON.stringify({ username: "Anvinia", ...payload }),
   });
   if (!r.ok) throw new Error(`Discord ${r.status}: ${await r.text()}`);
 }

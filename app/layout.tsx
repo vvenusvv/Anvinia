@@ -6,9 +6,9 @@ import { Nav } from "@/components/Nav";
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
-  title: "Life OS",
+  title: "Anvinia",
   description: "Personal dashboard: finance, habits, health, insights and knowledge.",
-  appleWebApp: { capable: true, title: "Life OS", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Anvinia", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

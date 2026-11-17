@@ -12,7 +12,7 @@ export function renderDiscord(b: Briefing, dashboardUrl?: string): DiscordPayloa
   const fields = [
     field("📅 Today", b.events.map((e) => `\`${e.time ?? "all-day"}\` ${e.title}`), "No events"),
     field("⏰ Reminders", [
-      ...b.reminders.map((r) => `• ${r.time ? `\`${r.time}\` ` : ""}${r.title}`),
+      ...b.reminders.map((r) => `• ${r.time ? `\`${r.time}\` ` : ""}${r.title}${r.overdueSince ? ` (overdue since ${r.overdueSince})` : ""}`),
       ...b.bills.map((x) => `• 💳 ${x.title} — ${money(b, x.amount ?? 0)}`),
     ], "Nothing due"),
     field("💰 Repayments this month", b.repayment ? [

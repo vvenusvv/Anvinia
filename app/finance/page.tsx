@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { Trash2, Upload, Repeat2, CreditCard, Plus, ListOrdered } from "lucide-react";
+import { Trash2, Upload, Repeat2, CreditCard, Plus, ListOrdered, Wallet } from "lucide-react";
 import { Card, PageHeader, Stat, Empty, Badge } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
 import { addMonths, todayIn } from "@/lib/dates";
@@ -11,10 +11,80 @@ import { formatDay, formatMoney } from "@/lib/format";
 import {
   addTransaction, deleteTransaction, addSubscription, setSubscriptionStatus, deleteSubscription,
   addInstalment, deleteInstalment, addCategory, confirmStatement, discardStatement,
+  updateTransaction, updateInstalment, addCard, updateCard, deleteCard,
 } from "@/app/actions";
 import { StatementUpload } from "./StatementUpload";
 
 export const dynamic = "force-dynamic";
+
+type Option = { id: number; name: string };
+
+function Pick({ name, label, options, value, none }: { name: string; label: string; options: Option[]; value?: number | null; none: string }) {
+  return (
+    <label className="min-w-0"><span className="label">{label}</span>
+      <select name={name} className="field" defaultValue={value ?? ""}>
+        <option value="">{none}</option>
+        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Same fields for adding and editing a transaction. */
+function TransactionFields({ t, cats, cards, today }: {
+  t?: { type: string; amount: string; date: string; description: string; categoryId: number | null; cardId: number | null; fixed: boolean };
+  cats: Option[]; cards: Option[]; today: string;
+}) {
+  return (
+    <>
+      <label className="min-w-0"><span className="label">Type</span>
+        <select name="type" className="field" defaultValue={t?.type ?? "expense"}><option value="expense">Expense</option><option value="income">Income</option></select>
+      </label>
+      <label className="min-w-0"><span className="label">Amount</span>
+        <input name="amount" type="number" step="0.01" min="0" inputMode="decimal" defaultValue={t?.amount} className="field" required />
+      </label>
+      <label className="col-span-2 min-w-0"><span className="label">Date</span>
+        <input name="date" type="date" defaultValue={t?.date ?? today} className="field" required />
+      </label>
+      <label className="col-span-2 min-w-0"><span className="label">Description</span>
+        <input name="description" defaultValue={t?.description} className="field" />
+      </label>
+      <Pick name="categoryId" label="Category" options={cats} value={t?.categoryId} none="No category" />
+      <Pick name="cardId" label="Paid with" options={cards} value={t?.cardId} none="No card" />
+      <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="fixed" defaultChecked={t?.fixed} /> Fixed cost</label>
+    </>
+  );
+}
+
+function InstalmentFields({ p, cards, today }: {
+  p?: { name: string; principal: string; monthlyAmount: string; startDate: string; dueDay: number; monthsTotal: number; cardId: number | null };
+  cards: Option[]; today: string;
+}) {
+  return (
+    <>
+      <label className="col-span-2 min-w-0"><span className="label">Name</span><input name="name" defaultValue={p?.name} placeholder="e.g. iPhone 17" className="field" required /></label>
+      <label className="min-w-0"><span className="label">Total amount</span><input name="principal" type="number" step="0.01" min="0" defaultValue={p?.principal} className="field" required /></label>
+      <label className="min-w-0"><span className="label">Monthly payment</span><input name="monthlyAmount" type="number" step="0.01" min="0" defaultValue={p?.monthlyAmount} className="field" required /></label>
+      <label className="min-w-0"><span className="label">Start date</span><input name="startDate" type="date" defaultValue={p?.startDate ?? today} className="field" required /></label>
+      <label className="min-w-0"><span className="label">Number of months</span><input name="monthsTotal" type="number" min="1" max="600" defaultValue={p?.monthsTotal ?? 12} className="field" required /></label>
+      <Pick name="cardId" label="Billed to card" options={cards} value={p?.cardId} none="Not on a card" />
+      <label className="min-w-0"><span className="label">Due day (if not on a card)</span>
+        <input name="dueDay" type="number" min="1" max="31" defaultValue={p?.dueDay ?? Number(today.slice(8))} className="field" required />
+      </label>
+    </>
+  );
+}
+
+function CardFields({ c }: { c?: { name: string; last4: string | null; statementDay: number; dueDay: number } }) {
+  return (
+    <>
+      <label className="min-w-0"><span className="label">Card name</span><input name="name" defaultValue={c?.name} placeholder="e.g. HSBC Visa" className="field" required /></label>
+      <label className="min-w-0"><span className="label">Last 4 digits (optional)</span><input name="last4" defaultValue={c?.last4 ?? ""} inputMode="numeric" pattern="\d{4}" maxLength={4} className="field" /></label>
+      <label className="min-w-0"><span className="label">Statement day</span><input name="statementDay" type="number" min="1" max="31" defaultValue={c?.statementDay} className="field" required /></label>
+      <label className="min-w-0"><span className="label">Payment due day</span><input name="dueDay" type="number" min="1" max="31" defaultValue={c?.dueDay} className="field" required /></label>
+    </>
+  );
+}
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const s = await getSettings();
@@ -33,6 +103,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const money = (v: number | string) => formatMoney(v, s.currency, s.locale);
   const monthLabel = new Intl.DateTimeFormat(s.locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${viewDay}T00:00:00Z`));
   const maxCat = Math.max(1, ...sum.byCategory.map((c) => c.total));
+  const cardOptions = ov.cards.map((c) => ({ id: c.id, name: c.last4 ? `${c.name} ·${c.last4}` : c.name }));
 
   return (
     <>
@@ -53,31 +124,30 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3" title="Transactions" icon={<ListOrdered size={16} />}>
-          <form action={addTransaction} className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <select name="type" className="field" defaultValue="expense">
-              <option value="expense">Expense</option><option value="income">Income</option>
-            </select>
-            <input name="amount" type="number" step="0.01" min="0" inputMode="decimal" placeholder="Amount" className="field" required />
-            <input name="date" type="date" defaultValue={isCurrent ? today : viewDay} className="field col-span-2" />
-            <input name="description" placeholder="Description" className="field col-span-2" />
-            <select name="categoryId" className="field col-span-2" defaultValue="">
-              <option value="">No category</option>
-              {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="fixed" /> Fixed cost</label>
-            <button className="btn sm:col-span-3"><Plus size={16} /> Add</button>
+          <form action={addTransaction} className="mb-4 grid grid-cols-2 gap-2">
+            <TransactionFields cats={cats} cards={cardOptions} today={isCurrent ? today : viewDay} />
+            <button className="btn col-span-2"><Plus size={16} /> Add</button>
           </form>
           {txs.length ? (
             <ul className="divide-hair max-h-[28rem] overflow-y-auto text-sm">
               {txs.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 py-2">
-                  <span className="muted w-14 shrink-0 text-xs">{formatDay(t.date, s.locale, { day: "numeric", month: "short" })}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{t.description || "—"}</span>
-                    <span className="muted text-xs">{t.category ?? "Uncategorised"}{t.fixed ? " · fixed" : ""}{t.source !== "manual" ? ` · ${t.source}` : ""}</span>
-                  </span>
-                  <span className={`tabular font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>{t.type === "income" ? "+" : "−"}{money(t.amount)}</span>
-                  <form action={deleteTransaction.bind(null, t.id)}><button className="muted p-1 hover:text-expense" aria-label="Delete"><Trash2 size={14} /></button></form>
+                <li key={t.id} className="py-2">
+                  <div className="flex items-center gap-3">
+                    <span className="muted w-14 shrink-0 text-xs">{formatDay(t.date, s.locale, { day: "numeric", month: "short" })}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{t.description || "—"}</span>
+                      <span className="muted text-xs">{t.category ?? "Uncategorised"}{t.card ? ` · ${t.card}` : ""}{t.fixed ? " · fixed" : ""}{t.source !== "manual" ? ` · ${t.source}` : ""}</span>
+                    </span>
+                    <span className={`tabular font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>{t.type === "income" ? "+" : "−"}{money(t.amount)}</span>
+                    <form action={deleteTransaction.bind(null, t.id)}><button className="muted grid size-9 place-items-center hover:text-expense" aria-label={`Delete ${t.description || "transaction"}`}><Trash2 size={14} /></button></form>
+                  </div>
+                  <details className="ml-[4.25rem]">
+                    <summary className="muted inline-flex min-h-9 items-center text-xs underline">Edit</summary>
+                    <form action={updateTransaction.bind(null, t.id)} className="mt-2 mb-2 grid grid-cols-2 gap-2">
+                      <TransactionFields t={t} cats={cats} cards={cardOptions} today={today} />
+                      <button className="btn btn-sm col-span-2">Save changes</button>
+                    </form>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -133,12 +203,10 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <select name="categoryId" className="field max-w-60" defaultValue="">
-                <option value="">No category</option>
-                {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-              <button className="btn">Add selected</button>
+            <div className="mt-3 grid grid-cols-2 items-end gap-2 sm:grid-cols-3">
+              <Pick name="categoryId" label="Category" options={cats} none="No category" />
+              <Pick name="cardId" label="Card" options={cardOptions} none="No card" />
+              <button className="btn col-span-2 sm:col-span-1">Add selected</button>
             </div>
           </form>
         </Card>
@@ -184,7 +252,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               return (
                 <li key={p.id} className="py-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{p.name}{p.card && <span className="muted font-normal"> · on {p.card.name}</span>}</span>
                     {st.done ? <Badge tone="good">paid off</Badge> : <span className="tabular text-xs">{money(st.monthly)}/mo</span>}
                     <form action={deleteInstalment.bind(null, p.id)}><button className="muted p-1 hover:text-expense" aria-label="Delete"><Trash2 size={14} /></button></form>
                   </div>
@@ -195,6 +263,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     <span>{st.paid}/{p.monthsTotal} paid · {money(st.remainingBalance)} left</span>
                     {st.nextDue && <span>next {formatDay(st.nextDue, s.locale)}</span>}
                   </div>
+                  <details>
+                    <summary className="muted inline-flex min-h-9 items-center text-xs underline">Edit</summary>
+                    <form action={updateInstalment.bind(null, p.id)} className="mt-2 grid grid-cols-2 gap-2">
+                      <InstalmentFields p={p} cards={cardOptions} today={today} />
+                      <button className="btn btn-sm col-span-2">Save changes</button>
+                    </form>
+                  </details>
                 </li>
               );
             })}
@@ -203,17 +278,53 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <details className="mt-2">
             <summary className="btn btn-ghost btn-sm"><Plus size={14} /> Add instalment plan</summary>
             <form action={addInstalment} className="mt-3 grid grid-cols-2 gap-2">
-              <input name="name" placeholder="Name (e.g. iPhone 17)" className="field col-span-2" required />
-              <div><label className="label">Total amount</label><input name="principal" type="number" step="0.01" min="0" className="field" required /></div>
-              <div><label className="label">Monthly payment</label><input name="monthlyAmount" type="number" step="0.01" min="0" className="field" required /></div>
-              <div><label className="label">Start date</label><input name="startDate" type="date" defaultValue={today} className="field" required /></div>
-              <div><label className="label">Due day of month</label><input name="dueDay" type="number" min="1" max="31" defaultValue={Number(today.slice(8))} className="field" required /></div>
-              <div className="col-span-2"><label className="label">Number of months</label><input name="monthsTotal" type="number" min="1" max="600" defaultValue={12} className="field" required /></div>
+              <InstalmentFields cards={cardOptions} today={today} />
               <button className="btn col-span-2">Save</button>
             </form>
           </details>
         </Card>
       </div>
+      <Card className="mt-4" title="Credit cards" icon={<Wallet size={16} />}>
+        <ul className="divide-hair text-sm">
+          {ov.cards.map((c) => (
+            <li key={c.id} className="py-2.5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="min-w-0 flex-1 font-medium">{c.name}{c.last4 && <span className="muted font-normal"> ·{c.last4}</span>}</span>
+                <span className="muted text-xs">Statement on day {c.statementDay} · due day {c.dueDay}</span>
+              </div>
+              <dl className="mt-1.5 grid grid-cols-2 gap-x-4 text-xs">
+                <div>
+                  <dt className="muted">This cycle (closes {formatDay(c.current.end, s.locale)})</dt>
+                  <dd className="tabular text-sm font-semibold">{money(c.current.total)}</dd>
+                </div>
+                <div>
+                  <dt className="muted">Last statement · due {formatDay(c.last.due, s.locale)}</dt>
+                  <dd className="tabular text-sm font-semibold">{money(c.last.total)}</dd>
+                </div>
+              </dl>
+              <details className="mt-1">
+                <summary className="muted inline-flex min-h-9 items-center text-xs underline">Edit</summary>
+                <form action={updateCard.bind(null, c.id)} className="mt-2 grid grid-cols-2 gap-2">
+                  <CardFields c={c} />
+                  <button className="btn btn-sm">Save changes</button>
+                </form>
+                <form action={deleteCard.bind(null, c.id)} className="mt-2">
+                  <button className="btn btn-ghost btn-sm">Delete card (keeps its transactions)</button>
+                </form>
+              </details>
+            </li>
+          ))}
+          {!ov.cards.length && <Empty>No cards yet</Empty>}
+        </ul>
+        <details className="mt-2">
+          <summary className="btn btn-ghost btn-sm"><Plus size={14} /> Add card</summary>
+          <form action={addCard} className="mt-3 grid grid-cols-2 gap-2">
+            <CardFields />
+            <button className="btn col-span-2">Save</button>
+          </form>
+        </details>
+        <p className="muted mt-3 text-xs">Payments due show in the timetable and daily briefing. Apple Pay purchases are linked automatically when the Wallet card name contains the card name or last 4 digits.</p>
+      </Card>
     </>
   );
 }

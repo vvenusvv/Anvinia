@@ -60,21 +60,40 @@ export async function archiveHabit(id: number) {
 }
 
 // ───────────── Finance ─────────────
+const optionalId = (f: FormData, k: string) => Number(str(f, k)) || null;
+
+/** Fields shared by the add and edit transaction forms; null if the amount or date is invalid. */
+async function transactionFields(form: FormData) {
+  const amount = Math.abs(num(form, "amount"));
+  const date = str(form, "date") || (await today());
+  if (!amount || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  return {
+    date, amount: amount.toFixed(2), type: str(form, "type") === "income" ? "income" as const : "expense" as const,
+    description: str(form, "description"), categoryId: optionalId(form, "categoryId"), cardId: optionalId(form, "cardId"),
+    fixed: form.get("fixed") === "on",
+  };
+}
+
 export async function addTransaction(form: FormData) {
   await guard();
-  const amount = Math.abs(num(form, "amount"));
-  if (!amount) return;
-  const type = str(form, "type") === "income" ? "income" : "expense";
-  const date = str(form, "date") || (await today());
-  const description = str(form, "description");
-  const categoryId = Number(str(form, "categoryId")) || null;
+  const t = await transactionFields(form);
+  if (!t) return;
   const db = await getDb();
   await db.insert(schema.transactions).values({
-    date, amount: amount.toFixed(2), type, description, categoryId, fixed: form.get("fixed") === "on",
-    source: "manual",
+    ...t, source: "manual",
     // manual entries may legitimately repeat, so salt the hash
-    dedupeHash: dedupeHash({ date, amount, type, description: `${description}|manual|${Date.now()}` }),
+    dedupeHash: dedupeHash({ ...t, description: `${t.description}|manual|${Date.now()}` }),
   });
+  refresh("/finance");
+}
+
+export async function updateTransaction(id: number, form: FormData) {
+  await guard();
+  const t = await transactionFields(form);
+  if (!t) return;
+  const db = await getDb();
+  // The dedupe hash is kept so a re-imported statement still recognises this row.
+  await db.update(schema.transactions).set(t).where(eq(schema.transactions.id, id));
   refresh("/finance");
 }
 
@@ -129,14 +148,69 @@ const InstForm = z.object({
   name: z.string().min(1), principal: z.coerce.number().positive(), monthlyAmount: z.coerce.number().positive(),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), dueDay: z.coerce.number().int().min(1).max(31),
   monthsTotal: z.coerce.number().int().min(1).max(600),
+  cardId: z.coerce.number().int().positive().optional().catch(undefined),
 });
+
+function instalmentValues(form: FormData) {
+  const p = InstForm.safeParse(Object.fromEntries(form));
+  if (!p.success) return null;
+  return { ...p.data, principal: p.data.principal.toFixed(2), monthlyAmount: p.data.monthlyAmount.toFixed(2), cardId: p.data.cardId ?? null };
+}
 
 export async function addInstalment(form: FormData) {
   await guard();
-  const p = InstForm.safeParse(Object.fromEntries(form));
-  if (!p.success) return;
+  const v = instalmentValues(form);
+  if (!v) return;
   const db = await getDb();
-  await db.insert(schema.instalments).values({ ...p.data, principal: p.data.principal.toFixed(2), monthlyAmount: p.data.monthlyAmount.toFixed(2) });
+  await db.insert(schema.instalments).values(v);
+  refresh("/finance");
+}
+
+export async function updateInstalment(id: number, form: FormData) {
+  await guard();
+  const v = instalmentValues(form);
+  if (!v) return;
+  const db = await getDb();
+  await db.update(schema.instalments).set(v).where(eq(schema.instalments.id, id));
+  refresh("/finance");
+}
+
+// ───────────── Credit cards ─────────────
+const CardForm = z.object({
+  name: z.string().trim().min(1),
+  last4: z.string().trim().regex(/^\d{4}$/).optional().or(z.literal("")),
+  statementDay: z.coerce.number().int().min(1).max(31),
+  dueDay: z.coerce.number().int().min(1).max(31),
+});
+
+function cardValues(form: FormData) {
+  const p = CardForm.safeParse(Object.fromEntries(form));
+  return p.success ? { ...p.data, last4: p.data.last4 || null } : null;
+}
+
+export async function addCard(form: FormData) {
+  await guard();
+  const v = cardValues(form);
+  if (!v) return;
+  const db = await getDb();
+  await db.insert(schema.cards).values(v);
+  refresh("/finance");
+}
+
+export async function updateCard(id: number, form: FormData) {
+  await guard();
+  const v = cardValues(form);
+  if (!v) return;
+  const db = await getDb();
+  await db.update(schema.cards).set(v).where(eq(schema.cards.id, id));
+  refresh("/finance");
+}
+
+/** Linked transactions and plans are kept and simply unlinked (FK on delete set null). */
+export async function deleteCard(id: number) {
+  await guard();
+  const db = await getDb();
+  await db.delete(schema.cards).where(eq(schema.cards.id, id));
   refresh("/finance");
 }
 
@@ -197,12 +271,13 @@ export async function confirmStatement(form: FormData) {
   const db = await getDb();
   const [imp] = await db.select().from(schema.statementImports).where(eq(schema.statementImports.id, id));
   if (!imp || imp.status !== "pending") return;
-  const categoryId = Number(str(form, "categoryId")) || null;
+  const categoryId = optionalId(form, "categoryId");
+  const cardId = optionalId(form, "cardId");
   for (const [i, r] of imp.rows.entries()) {
     if (!selected.has(i)) continue;
     await db.insert(schema.transactions).values({
       date: r.date, amount: r.amount.toFixed(2), type: r.type, description: r.description,
-      categoryId, source: "statement", dedupeHash: r.dedupeHash,
+      categoryId, cardId, source: "statement", dedupeHash: r.dedupeHash,
     }).onConflictDoNothing();
   }
   await db.update(schema.statementImports).set({ status: "confirmed" }).where(eq(schema.statementImports.id, id));
@@ -233,11 +308,17 @@ export async function addReminder(form: FormData) {
   refresh();
 }
 
+/** Doesn't refresh the page, so the ticked row stays visible with an Undo button until the next load. */
 export async function completeReminder(id: number) {
   await guard();
   const db = await getDb();
   await db.update(schema.reminders).set({ done: true }).where(eq(schema.reminders.id, id));
-  refresh();
+}
+
+export async function reopenReminder(id: number) {
+  await guard();
+  const db = await getDb();
+  await db.update(schema.reminders).set({ done: false }).where(eq(schema.reminders.id, id));
 }
 
 // ───────────── Settings & manual triggers ─────────────

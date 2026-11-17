@@ -12,7 +12,7 @@ export type InstalmentLike = {
   startDate: ISODate; dueDay: number; monthsTotal: number;
 };
 
-export type DueItem = { date: ISODate; title: string; amount: number; kind: "subscription" | "instalment"; refId: number };
+export type DueItem = { date: ISODate; title: string; amount: number; kind: "subscription" | "instalment" | "card"; refId: number };
 
 const n = (v: string | number) => (typeof v === "number" ? v : Number(v));
 

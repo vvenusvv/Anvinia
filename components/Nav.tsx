@@ -23,7 +23,7 @@ export function Nav() {
     <>
       {/* Desktop rail */}
       <nav className="fixed inset-y-0 left-0 z-20 hidden w-52 flex-col border-r border-hairline bg-[var(--shell)] text-[var(--shell-ink)] lg:flex" aria-label="Modules">
-        <div className="px-5 pt-6 pb-5 text-xl font-extrabold tracking-tight">Life OS</div>
+        <div className="px-5 pt-6 pb-5 text-xl font-extrabold tracking-tight">Anvinia</div>
         {MODULES.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
             className={`flex min-h-11 items-center gap-3 px-5 text-sm font-semibold -outline-offset-2 ${active(href) ? on : "outline-[var(--shell-ink)] hover:bg-[color-mix(in_oklab,var(--shell-ink)_12%,transparent)]"}`}>

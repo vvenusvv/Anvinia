@@ -34,7 +34,9 @@ export async function POST(req: Request) {
     const [c] = await db.select().from(schema.categories).where(eq(schema.categories.name, b.category));
     categoryId = c?.id ?? null;
   }
-  const row = { date, amount: amount.toFixed(2), type, description, merchant: b.merchant || null, categoryId, source: "shortcut" as const, fixed: false, dedupeHash: dedupeHash({ date, amount, type, description }) };
+  const wallet = (b.name ?? "").toLowerCase();
+  const card = wallet ? (await db.select().from(schema.cards)).find((c) => wallet.includes(c.name.toLowerCase()) || (c.last4 && wallet.includes(c.last4))) : undefined;
+  const row = { date, amount: amount.toFixed(2), type, description, merchant: b.merchant || null, categoryId, cardId: card?.id ?? null, source: "shortcut" as const, fixed: false, dedupeHash: dedupeHash({ date, amount, type, description }) };
   const [ins] = await db.insert(schema.transactions).values(row).onConflictDoNothing().returning({ id: schema.transactions.id });
   return Response.json({ ok: true, id: ins?.id ?? null, duplicate: !ins });
 }

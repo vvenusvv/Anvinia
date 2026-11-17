@@ -28,6 +28,8 @@ Replace `https://YOUR-APP` with your `APP_URL` in each recipe.
 - `"type": "income"` for refunds
 - `"category": "Dining"`, which must match an existing category name
 
+If the Wallet card name contains one of your cards' names or last 4 digits (Finance → Credit cards), the purchase is linked to that card.
+
 Duplicates are ignored. If a statement upload later contains the same purchase, it is shown as "recorded" so it isn't counted twice.
 
 ---

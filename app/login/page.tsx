@@ -9,7 +9,7 @@ export default function LoginPage() {
     <div className="grid min-h-[70vh] place-items-center">
       <div className="panel w-full max-w-sm space-y-4 p-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Life OS</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Anvinia</h1>
           <p className="muted text-sm">{codeStep ? `Enter the code sent to ${state?.email}` : "Sign in with a code sent to your email."}</p>
         </div>
 

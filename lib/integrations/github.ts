@@ -4,7 +4,7 @@ const API = "https://api.github.com";
 function headers() {
   const token = process.env.GITHUB_TOKEN;
   if (!token) throw new Error("GITHUB_TOKEN is not set");
-  return { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "life-os" };
+  return { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "anvinia" };
 }
 
 export async function upsertFile(path: string, content: string, message: string) {

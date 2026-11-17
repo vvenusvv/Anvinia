@@ -39,7 +39,7 @@ export async function composeBriefing(now = new Date()): Promise<Briefing> {
     weather,
     events: items.filter((i) => i.kind === "event"),
     reminders: items.filter((i) => i.kind === "reminder"),
-    bills: items.filter((i) => i.kind === "subscription" || i.kind === "instalment"),
+    bills: items.filter((i) => i.kind === "subscription" || i.kind === "instalment" || i.kind === "card"),
     repayment: finance ? { total: finance.repayment.total, dueToDate: finance.repayment.dueToDate, upcoming: finance.repayment.upcoming } : null,
     news: news ? { highlight: news.highlight, items: news.items.slice(0, 6).map((n) => ({ title: n.title, url: n.url, source: n.source, summary: n.summary })) } : null,
     mail,

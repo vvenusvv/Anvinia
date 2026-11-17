@@ -12,6 +12,15 @@ export const categories = pgTable("categories", {
   fixed: boolean("fixed").notNull().default(false),
 });
 
+export const cards = pgTable("cards", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  last4: text("last4"),
+  statementDay: integer("statement_day").notNull(), // day of month the statement closes
+  dueDay: integer("due_day").notNull(),             // day of month the payment is due
+  createdAt: createdAt(),
+});
+
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
   date: date("date").notNull(),
@@ -21,6 +30,7 @@ export const transactions = pgTable("transactions", {
   description: text("description").notNull().default(""),
   merchant: text("merchant"),
   categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
+  cardId: integer("card_id").references(() => cards.id, { onDelete: "set null" }),
   source: text("source", { enum: ["manual", "shortcut", "statement"] }).notNull().default("manual"),
   dedupeHash: text("dedupe_hash").notNull(),
   createdAt: createdAt(),
@@ -45,6 +55,7 @@ export const instalments = pgTable("instalments", {
   startDate: date("start_date").notNull(),
   dueDay: integer("due_day").notNull().default(1),
   monthsTotal: integer("months_total").notNull(),
+  cardId: integer("card_id").references(() => cards.id, { onDelete: "set null" }), // billed on this card's statement date
   createdAt: createdAt(),
 });
 
@@ -128,6 +139,7 @@ export const briefings = pgTable("briefings", {
   date: date("date").notNull().unique(),
   markdown: text("markdown").notNull(),
   sentAt: timestamp("sent_at", { withTimezone: true }),
+  deliveryError: text("delivery_error"), // why the Discord send failed, if it did
 });
 
 export const settings = pgTable("settings", {
@@ -156,5 +168,6 @@ export const sentNotifications = pgTable("sent_notifications", {
 export type Settings = typeof settings.$inferSelect;
 export type Habit = typeof habits.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
+export type Card = typeof cards.$inferSelect;
 export type Instalment = typeof instalments.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;

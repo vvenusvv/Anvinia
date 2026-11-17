@@ -1,9 +1,10 @@
 ---
-name: Life OS
+name: Anvinia
 description: "A personal dashboard set as a printed timetable: yellow shell, black ink, ruled rows."
 colors:
   signal: "#ffd100"
   signal-ink: "#14140f"
+  signal-dark: "#d9b300"
   ink: "#14140f"
   ink-2: "#3a3a33"
   ink-3: "#5c5b52"
@@ -118,7 +119,7 @@ components:
     padding: "2px 8px"
 ---
 
-# Design System: Life OS
+# Design System: Anvinia
 
 ## Overview
 
@@ -174,7 +175,7 @@ Three inks on paper plus one signal colour; red and green carry meaning only.
 **Character:** One grotesque set slightly condensed (font-stretch 90% on the body), the way timetable columns are. Hierarchy comes from weight, not from size jumps or a second family.
 
 ### Hierarchy
-- **Display** (800, 1.5rem on phones and 1.875rem from 640px, tight tracking -0.025em): the page h1. On the dashboard it is the date. The "Life OS" wordmark in the rail uses the same weight at 1.25rem.
+- **Display** (800, 1.5rem on phones and 1.875rem from 640px, tight tracking -0.025em): the page h1. On the dashboard it is the date. The "Anvinia" wordmark in the rail uses the same weight at 1.25rem.
 - **Title** (700, 1rem): section titles above the 2px rule. When a section links to its module the title is underlined (1px, 2px on hover).
 - **Figure** (700, 1rem, tabular): the value column in status rows. The clock and current temperature use the same style at 1.125rem.
 - **Body** (400 to 600, 0.875rem): row text. Row titles are 500 to 600; module names in the status table are 700. Running prose is capped at 70ch.

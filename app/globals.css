@@ -29,7 +29,9 @@
     --paper: #121210; --paper-2: #1e1d19;
     --ink: #f2f0e6; --ink-2: #cfccbd; --ink-3: #a8a595;
     --hairline: rgba(242, 240, 230, 0.18);
-    --accent: #ffd100; --accent-ink: #14140f;
+    --signal: #d9b300;  /* dimmer yellow at night */
+    --shell-on-ink: #d9b300;
+    --accent: var(--signal); --accent-ink: #14140f;
     --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
     --income: #6fd49a; --expense: #ff8a80;
     color-scheme: dark;
@@ -87,7 +89,13 @@ a { text-underline-offset: 0.18em; }
   width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 2px;
   background: var(--paper); color: var(--ink); border: 1px solid var(--ink-3);
   font-size: 16px; /* avoid iOS zoom */
+  min-width: 0; max-width: 100%; /* let grid/flex cells shrink below the input's intrinsic width */
 }
+/* iOS Safari gives date/time inputs a fixed intrinsic width that overflows narrow columns */
+input.field[type="date"], input.field[type="time"], input.field[type="datetime-local"] {
+  -webkit-appearance: none; appearance: none; display: block;
+}
+input.field::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 .field::placeholder { color: var(--ink-3); opacity: 1; }
 .field:focus-visible { border-color: var(--ink); outline-offset: 0; }
 select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2rem; }
