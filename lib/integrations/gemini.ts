@@ -1,8 +1,10 @@
 import type { FeedItem } from "./rss";
 import { NEWS_SYSTEM, NewsDigest, newsPrompt, pickStories } from "./claude";
 
+// Lite: picking and summarising headlines needs speed, not depth (full Flash took over 40 s).
 // "latest" alias so the app keeps working when Google retires a model version.
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+const TIMEOUT_S = 40; // under the 60 s function limit of the scheduled tick, which also fetches the feeds
 
 export function geminiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY);
@@ -41,8 +43,9 @@ export async function summariseNewsGemini(items: FeedItem[], topics: string[], m
         ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
       },
     }),
-    // Under the 60 s function limit of the scheduled tick, which also fetches the feeds.
-    signal: AbortSignal.timeout(40_000),
+    signal: AbortSignal.timeout(TIMEOUT_S * 1000),
+  }).catch((e: Error) => {
+    throw new Error(e.name === "TimeoutError" ? `Gemini (${MODEL}) didn't answer within ${TIMEOUT_S}s` : `Gemini request failed: ${e.message}`);
   });
   let res = await call(true);
   if (res.status === 400) res = await call(false); // model without thinkingLevel "minimal": retry with its default

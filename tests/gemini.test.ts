@@ -25,3 +25,10 @@ describe("Gemini news summary", () => {
     await expect(summariseNewsGemini(items, [])).rejects.toThrow("Gemini 400: API key not valid");
   });
 });
+
+describe("Gemini timeout", () => {
+  it("names the model and the wait", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Object.assign(new Error("aborted"), { name: "TimeoutError" })));
+    await expect(summariseNewsGemini(items, [])).rejects.toThrow(/Gemini \(gemini-flash-lite-latest\) didn't answer within 40s/);
+  });
+});
