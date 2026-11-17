@@ -123,9 +123,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <StatusRow href="/finance" measure="Repayments to come" value={money(fin.repayment.upcoming)} note={`${money(fin.repayment.dueToDate)} already due this month`} />
           <StatusRow href="/habits" module="Habits" measure="Done today" value={dueHabits.length ? `${doneCount} of ${dueHabits.length}` : "–"}
             note={dueHabits.length ? (doneCount === dueHabits.length ? "All done" : `${dueHabits.length - doneCount} left`) : "None due today"} />
-          <StatusRow href="/health" module="Health" measure="Latest sleep"
-            value={health?.sleepMin != null ? `${Math.floor(health.sleepMin / 60)}h ${health.sleepMin % 60}m` : "–"}
-            note={health ? `${health.steps != null ? `${health.steps.toLocaleString(s.locale)} steps · ` : ""}${health.date === today ? "today" : formatDay(health.date, s.locale)}` : "No data received yet"} />
+          <StatusRow href="/health" module="Health" measure="Latest steps"
+            value={health?.steps != null ? health.steps.toLocaleString(s.locale) : "–"}
+            note={health ? `${health.weightKg != null ? `${Number(health.weightKg).toFixed(1)} kg · ` : ""}${health.date === today ? "today" : formatDay(health.date, s.locale)}` : "No data received yet"} />
           <StatusRow href="/insights" module="Insights" measure="Stories today" value={news.items.length}
             note={news.items.length ? news.items[0].title : "Collected with the daily briefing"} />
           <StatusRow href="/settings" module="Briefing" measure="Today's briefing" value={briefingStatus.value} note={briefingStatus.note} />

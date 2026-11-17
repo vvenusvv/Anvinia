@@ -31,30 +31,26 @@ export default async function HealthPage() {
   };
   const thisWeek = days.filter((d) => d.date > addDays(today, -7));
   const lastWeek = days.filter((d) => d.date <= addDays(today, -7));
-  const delta = (k: "steps" | "sleepMin" | "restingHr" | "activeKcal") => {
+  const delta = (k: "steps") => {
     const a = avg(thisWeek.map((d) => d[k])), b = avg(lastWeek.map((d) => d[k]));
     return a != null && b ? `${a >= b ? "▲" : "▼"} ${Math.abs(Math.round(((a - b) / b) * 100))}% vs last week` : undefined;
   };
-  const sleep = avg(thisWeek.map((d) => d.sleepMin));
   return (
     <>
       <PageHeader title="Health" subtitle="Weekly statistics from Apple Health (Xiaomi data syncs in via Mi Fitness → Apple Health)." />
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3">
         <Stat label="Avg steps" value={avg(thisWeek.map((d) => d.steps))?.toLocaleString(s.locale) ?? "—"} hint={delta("steps")} />
-        <Stat label="Avg sleep" value={sleep != null ? `${Math.floor(sleep / 60)}h ${sleep % 60}m` : "—"} hint={delta("sleepMin")} />
-        <Stat label="Resting HR" value={avg(thisWeek.map((d) => d.restingHr)) ?? "—"} hint={delta("restingHr")} />
         <Stat label="Workouts (7d)" value={workouts.filter((w) => w.date > addDays(today, -7)).length} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Last 14 days">
           {days.length ? (
             <table className="tabular w-full text-sm">
-              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Sleep</th><th>RHR</th><th>kcal</th></tr></thead>
+              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Active kcal</th></tr></thead>
               <tbody>{days.map((d) => (
                 <tr key={d.date} className="border-t border-hairline">
                   <td className="py-1.5">{formatDay(d.date, s.locale)}</td><td>{d.steps ?? "—"}</td>
-                  <td>{d.sleepMin != null ? `${Math.floor(d.sleepMin / 60)}:${String(d.sleepMin % 60).padStart(2, "0")}` : "—"}</td>
-                  <td>{d.restingHr ?? "—"}</td><td>{d.activeKcal ?? "—"}</td>
+                  <td>{d.activeKcal ?? "—"}</td>
                 </tr>))}
               </tbody>
             </table>
