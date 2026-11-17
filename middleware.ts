@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC = [/^\/login/, /^\/auth\//, /^\/api\/ingest\//, /^\/api\/cron\//, /^\/manifest\.webmanifest$/, /^\/icon/];
+const PUBLIC = [/^\/login/, /^\/auth\//, /^\/api\/ingest\//, /^\/api\/cron\//, /^\/manifest\.webmanifest$/, /^\/icon/, /^\/apple-touch-icon\.png$/];
 
 export async function middleware(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

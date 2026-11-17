@@ -28,7 +28,7 @@ Recorded 2026-11-16, after the timetable redesign of the dashboard. Based on the
 3. **Empty right third on desktop.** At 1440px the status notes end about two-thirds across. Cap the table width or use the space for a small trend per row.
 4. **Module pages only inherited colours.** Finance, Habits and Health still use the old card-and-tile layouts with emoji (🔥, 🏆, ⏰). They need their own pass to match the timetable structure.
 5. ✅ ~~Dark-mode yellow.~~ **Done 2026-11-17.** The full yellow rail is bright at night on a desktop. A dimmer yellow for dark mode is a one-token change in `app/globals.css`.
-6. **App icon and manifest.** `public/icon.svg` and the PWA manifest still belong to the old look.
+6. ✅ ~~App icon and manifest.~~ **Done 2026-11-17.** `public/icon.svg` and the PWA manifest still belong to the old look.
 
 ## Size
 
