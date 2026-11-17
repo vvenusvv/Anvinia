@@ -375,7 +375,9 @@ export async function sendBriefingNow(): Promise<string> {
 export async function refreshNewsNow(): Promise<string> {
   await guard();
   const s = await getSettings();
-  const r = await refreshNews(todayIn(s.timezone), s.newsFeeds, s.newsTopics);
+  // Return the error as text: production hides thrown server-action messages.
+  const r = await refreshNews(todayIn(s.timezone), s.newsFeeds, s.newsTopics).catch((e: Error) => e);
+  if (r instanceof Error) return `News refresh failed: ${r.message}`;
   refresh("/insights");
-  return `Stored ${r.count} stories`;
+  return `Stored ${r.count} stories${r.highlight ? " with AI summaries" : " (headlines only: no AI key set)"}`;
 }

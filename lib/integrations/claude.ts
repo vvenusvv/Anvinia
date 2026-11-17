@@ -34,7 +34,7 @@ async function parse<T extends z.ZodType>(opts: {
   return res.parsed_output as z.infer<T>;
 }
 
-const NewsDigest = z.object({
+export const NewsDigest = z.object({
   highlight: z.string().describe("2-3 sentence overview of the most important stories today"),
   items: z.array(z.object({
     index: z.number().int().describe("index of the story in the input list"),
@@ -43,16 +43,16 @@ const NewsDigest = z.object({
 });
 
 /** Picks the most relevant stories for the user's topics and summarises them. */
-export async function summariseNews(items: FeedItem[], topics: string[], max = 8) {
-  const list = items.map((it, i) => `[${i}] (${it.source}) ${it.title}\n${it.snippet ?? ""}`).join("\n\n");
-  const out = await parse({
-    schema: NewsDigest,
-    effort: "low",
-    system:
-      "You are a news editor writing a personal morning briefing. Choose the most important, non-duplicate stories, " +
-      "favouring the reader's topics. Summaries are factual and based only on the provided headline and snippet.",
-    content: [{ type: "text", text: `Reader topics: ${topics.join(", ")}\nPick at most ${max} stories.\n\n${list}` }],
-  });
+export const NEWS_SYSTEM =
+  "You are a news editor writing a personal morning briefing. Choose the most important, non-duplicate stories, " +
+  "favouring the reader's topics. Summaries are factual and based only on the provided headline and snippet.";
+
+export const newsPrompt = (items: FeedItem[], topics: string[], max: number) =>
+  `Reader topics: ${topics.join(", ")}\nPick at most ${max} stories.\n\n` +
+  items.map((it, i) => `[${i}] (${it.source}) ${it.title}\n${it.snippet ?? ""}`).join("\n\n");
+
+/** Maps the model's picks back onto the feed items. */
+export function pickStories(items: FeedItem[], out: z.infer<typeof NewsDigest>, max: number) {
   return {
     highlight: out.highlight,
     items: out.items
@@ -60,6 +60,16 @@ export async function summariseNews(items: FeedItem[], topics: string[], max = 8
       .slice(0, max)
       .map((x) => ({ ...items[x.index], summary: x.summary })),
   };
+}
+
+export async function summariseNews(items: FeedItem[], topics: string[], max = 8) {
+  const out = await parse({
+    schema: NewsDigest,
+    effort: "low",
+    system: NEWS_SYSTEM,
+    content: [{ type: "text", text: newsPrompt(items, topics, max) }],
+  });
+  return pickStories(items, out, max);
 }
 
 const StatementSchema = z.object({

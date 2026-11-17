@@ -7,7 +7,7 @@ Apple doesn't offer a web API for Wallet, Health or Reminders, so your iPhone se
 - **Headers:** `Authorization` = `Bearer <INGEST_TOKEN>`
 - **Request Body:** JSON
 
-Replace `https://YOUR-APP` with your `APP_URL` in each recipe.
+The URLs below use `https://anvinia.vercel.app`. Change them if your `APP_URL` is different.
 
 ---
 
@@ -16,7 +16,7 @@ Replace `https://YOUR-APP` with your `APP_URL` in each recipe.
 **Trigger:** Shortcuts → Automation → New → **Transaction**. Pick your cards, choose *Run Immediately*, and turn off *Notify When Run* if you prefer.
 
 **Actions:**
-1. **Get Contents of URL** `https://YOUR-APP/api/ingest/transaction` with this JSON body:
+1. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/transaction` with this JSON body:
 
    | Key | Type | Value |
    |---|---|---|
@@ -27,6 +27,7 @@ Replace `https://YOUR-APP` with your `APP_URL` in each recipe.
 `date` is optional and defaults to today in your timezone. You can also send:
 - `"type": "income"` for refunds
 - `"category": "Dining"`, which must match an existing category name
+- `"currency": "JPY"` for a purchase in another currency (defaults to your Settings currency)
 
 If the Wallet card name contains one of your cards' names or last 4 digits (Finance → Credit cards), the purchase is linked to that card.
 
@@ -45,7 +46,7 @@ Duplicates are ignored. If a statement upload later contains the same purchase, 
 2. **Find Health Samples** where *Type* is *Sleep Analysis*, the value is *Asleep (any)* and the start is in the last 1 day. Sum the *Duration* in minutes, saved as `sleep`.
 3. **Find Health Samples** where *Type* is *Resting Heart Rate*, today, limit 1, saved as `rhr`.
 4. **Find Health Samples** where *Type* is *Active Energy*, today. Sum them, saved as `kcal`.
-5. **Get Contents of URL** `https://YOUR-APP/api/ingest/health` with this JSON body:
+5. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/health` with this JSON body:
    ```json
    { "steps": steps, "sleepMin": sleep, "restingHr": rhr, "activeKcal": kcal }
    ```
@@ -73,7 +74,7 @@ Numbers may be sent as text, and commas and units are stripped.
      - `due` = *Repeat Item → Due Date* (Format Date → ISO 8601)
      - `list` = *Repeat Item → List*
    - **Add to Variable** `list`
-3. **Get Contents of URL** `https://YOUR-APP/api/ingest/reminders` with JSON body `{ "reminders": list }`. Set the key type to *Array* and the value to the variable `list`.
+3. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/reminders` with JSON body `{ "reminders": list }`. Set the key type to *Array* and the value to the variable `list`.
 
 The app treats this as a snapshot: Apple reminders missing from the list are marked done.
 
@@ -81,7 +82,7 @@ The app treats this as a snapshot: Apple reminders missing from the list are mar
 
 ### Testing from a terminal
 ```bash
-curl -X POST https://YOUR-APP/api/ingest/transaction \
+curl -X POST https://anvinia.vercel.app/api/ingest/transaction \
   -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/json" \
   -d '{"amount":"4.50","merchant":"Coffee"}'
 ```
