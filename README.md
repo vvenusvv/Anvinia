@@ -10,7 +10,7 @@ A personal assistant dashboard with a daily briefing sent to Discord and saved t
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
 | Scheduling | GitHub Actions calls `/api/cron/tick` every 30 min; the app decides what is due |
-| AI | Claude API: news selection/summaries, PDF statement extraction |
+| AI | Gemini (or Claude) API: news selection and summaries |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 
 ## Run locally
@@ -24,7 +24,7 @@ npm run dev          # http://localhost:3000
 Without Supabase variables, sign-in is skipped in development. Without other keys, those sections show "not connected".
 
 ```bash
-npm test             # unit tests (finance maths, streaks, statement parsing, renderers)
+npm test             # unit tests (finance maths, streaks, cards, currency, renderers)
 npm run lint         # type-check
 ```
 

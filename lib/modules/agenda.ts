@@ -42,7 +42,7 @@ export async function agenda(today: ISODate, days: number, tz: string): Promise<
     ...rems.map((r) => {
       // Overdue/undated reminders show on today; overdue ones keep their original date.
       const p = r.dueAt ? localParts(r.dueAt.toISOString(), tz) : { date: today };
-      return { ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p), title: r.title, kind: "reminder" as const, detail: r.source === "apple" ? "Apple Reminders" : undefined, reminderId: r.source === "app" ? r.id : undefined };
+      return { ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p), title: r.title, kind: "reminder" as const, reminderId: r.id };
     }),
     ...bills.map((b) => ({ date: b.date, title: b.title, kind: b.kind, amount: b.amount })),
   ].filter((i) => i.date >= today && i.date <= to);

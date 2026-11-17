@@ -1,6 +1,6 @@
 # iOS Shortcuts recipes
 
-Apple doesn't offer a web API for Wallet, Health or Reminders, so your iPhone sends the data to the app instead.
+Apple doesn't offer a web API for Wallet or Health, so your iPhone sends the data to the app instead.
 
 **Every recipe uses the same request.** The **Get Contents of URL** action is set up as:
 - **Method:** POST
@@ -33,7 +33,7 @@ The URLs below use `https://anvinia.vercel.app`. Change them if your `APP_URL` i
 
 If the Wallet card name contains one of your cards' names or last 4 digits (Finance → Credit cards), the purchase is linked to that card.
 
-Duplicates are ignored. If a statement upload later contains the same purchase, it is shown as "recorded" so it isn't counted twice.
+Duplicates (the same purchase sent twice) are ignored.
 
 ---
 
@@ -61,24 +61,6 @@ Duplicates are ignored. If a statement upload later contains the same purchase, 
 Numbers may be sent as text, and commas and units are stripped.
 
 **Easier option:** the *Health Auto Export* app can POST JSON on a schedule. Its format is different, so it would need a small adapter route. Ask if you want one.
-
----
-
-## 3. Apple Reminders → dashboard + briefing
-
-**Trigger:** Automation → **Time of Day** every morning before your briefing time (e.g. 07:00). You can also add a second automation for midday.
-
-**Actions:**
-1. **Find Reminders** where *Is Not Completed*, saved as `items`.
-2. **Repeat with Each** `items`:
-   - **Dictionary** with:
-     - `title` = *Repeat Item → Title*
-     - `due` = *Repeat Item → Due Date* (Format Date → ISO 8601)
-     - `list` = *Repeat Item → List*
-   - **Add to Variable** `list`
-3. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/reminders` with JSON body `{ "reminders": list }`. Set the key type to *Array* and the value to the variable `list`.
-
-The app treats this as a snapshot: Apple reminders missing from the list are marked done.
 
 ---
 

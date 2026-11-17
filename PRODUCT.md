@@ -16,7 +16,7 @@ A personal assistant dashboard that gathers money, habits, health, news and the 
 
 ## Positioning
 
-It merges the owner's own sources (bank statements, subscriptions, instalments, CalDAV calendar, iOS reminders and health data, chosen news feeds) into one timeline and one briefing, on infrastructure they control.
+It merges the owner's own sources (Apple Pay purchases, subscriptions, instalments, credit cards, CalDAV calendar, health data, chosen news feeds) into one timeline and one briefing, on infrastructure they control.
 
 ## Operating Context
 

@@ -1,14 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, gte, lte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { addDays, todayIn } from "@/lib/dates";
-import { dedupeHash, looselyMatches } from "@/lib/modules/finance/logic";
-import { parseStatementCsv, type ParsedRow } from "@/lib/modules/finance/statement";
+import { todayIn } from "@/lib/dates";
+import { dedupeHash } from "@/lib/modules/finance/logic";
 import { toggleHabitLog } from "@/lib/modules/habits/queries";
-import { extractStatementPdf, claudeConfigured } from "@/lib/integrations/claude";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
 import { authEnabled, supabaseServer, isAllowedEmail } from "@/lib/auth/supabase";
@@ -97,7 +95,7 @@ export async function updateTransaction(id: number, form: FormData) {
   const t = await transactionFields(form);
   if (!t) return;
   const db = await getDb();
-  // The dedupe hash is kept so a re-imported statement still recognises this row.
+  // The dedupe hash is kept so a re-sent Shortcut purchase is still recognised as a duplicate.
   await db.update(schema.transactions).set(t).where(eq(schema.transactions.id, id));
   refresh("/finance");
 }
@@ -239,77 +237,6 @@ export async function deleteInstalment(id: number) {
   await guard();
   const db = await getDb();
   await db.delete(schema.instalments).where(eq(schema.instalments.id, id));
-  refresh("/finance");
-}
-
-// ───────────── Statements ─────────────
-export async function uploadStatement(_: unknown, form: FormData): Promise<{ ok: boolean; message: string; id?: number }> {
-  await guard();
-  const file = form.get("file");
-  if (!(file instanceof File) || !file.size) return { ok: false, message: "Choose a CSV or PDF file." };
-  let rows: ParsedRow[];
-  try {
-    if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
-      if (!claudeConfigured()) return { ok: false, message: "PDF import needs ANTHROPIC_API_KEY. Upload a CSV export instead." };
-      rows = await extractStatementPdf(Buffer.from(await file.arrayBuffer()));
-    } else {
-      rows = parseStatementCsv(await file.text(), {
-        monthFirst: form.get("monthFirst") === "on",
-        positiveIsExpense: form.get("positiveIsExpense") === "on",
-      });
-    }
-  } catch (e) {
-    return { ok: false, message: (e as Error).message };
-  }
-  if (!rows.length) return { ok: false, message: "No transactions found in that file." };
-
-  // Flag rows that already exist (exact hash or same amount within ±1 day).
-  const dates = rows.map((r) => r.date).sort();
-  const db = await getDb();
-  const existing = await db.select().from(schema.transactions)
-    .where(and(gte(schema.transactions.date, addDays(dates[0], -1)), lte(schema.transactions.date, addDays(dates.at(-1)!, 1))));
-  const hashes = new Set(existing.map((e) => e.dedupeHash));
-  const used = new Set<number>();
-  const out = rows.map((r) => {
-    const h = dedupeHash(r);
-    let duplicate = hashes.has(h);
-    if (!duplicate) {
-      const match = existing.find((e) => !used.has(e.id) && e.type === r.type && looselyMatches({ date: e.date, amount: Number(e.amount) }, r));
-      if (match) { used.add(match.id); duplicate = true; }
-    }
-    return { ...r, dedupeHash: h, duplicate };
-  });
-  const [imp] = await db.insert(schema.statementImports).values({ filename: file.name, rows: out }).returning();
-  refresh("/finance");
-  const fresh = out.filter((r) => !r.duplicate).length;
-  return { ok: true, id: imp.id, message: `Found ${out.length} transactions, ${fresh} not yet recorded. Review them below.` };
-}
-
-export async function confirmStatement(form: FormData) {
-  await guard();
-  const id = num(form, "importId");
-  const selected = new Set(form.getAll("row").map(Number));
-  const db = await getDb();
-  const [imp] = await db.select().from(schema.statementImports).where(eq(schema.statementImports.id, id));
-  if (!imp || imp.status !== "pending") return;
-  const categoryId = optionalId(form, "categoryId");
-  const cardId = optionalId(form, "cardId");
-  const currency = await currencyOf(form);
-  for (const [i, r] of imp.rows.entries()) {
-    if (!selected.has(i)) continue;
-    await db.insert(schema.transactions).values({
-      date: r.date, amount: r.amount.toFixed(2), type: r.type, description: r.description,
-      categoryId, cardId, currency, source: "statement", dedupeHash: r.dedupeHash,
-    }).onConflictDoNothing();
-  }
-  await db.update(schema.statementImports).set({ status: "confirmed" }).where(eq(schema.statementImports.id, id));
-  refresh("/finance");
-}
-
-export async function discardStatement(id: number) {
-  await guard();
-  const db = await getDb();
-  await db.update(schema.statementImports).set({ status: "discarded" }).where(eq(schema.statementImports.id, id));
   refresh("/finance");
 }
 

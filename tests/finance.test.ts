@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  dedupeHash, instalmentDueDate, instalmentStatus, looselyMatches, monthSummary, monthlyCost, monthlyRepayment,
+  dedupeHash, instalmentDueDate, instalmentStatus, monthSummary, monthlyCost, monthlyRepayment,
   rollForward, subscriptionOccurrences,
 } from "@/lib/modules/finance/logic";
 import { addMonths } from "@/lib/dates";
@@ -76,7 +76,5 @@ describe("summary & dedupe", () => {
     const a = dedupeHash({ date: "2026-11-01", amount: 12, type: "expense", description: "STARBUCKS #123" });
     const b = dedupeHash({ date: "2026-11-01", amount: "12.00", type: "expense", description: "starbucks 123" });
     expect(a).toBe(b);
-    expect(looselyMatches({ date: "2026-11-01", amount: 12 }, { date: "2026-11-02", amount: 12 })).toBe(true);
-    expect(looselyMatches({ date: "2026-11-01", amount: 12 }, { date: "2026-11-03", amount: 12 })).toBe(false);
   });
 });

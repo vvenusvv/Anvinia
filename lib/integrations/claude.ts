@@ -2,7 +2,6 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { FeedItem } from "./rss";
-import type { ParsedRow } from "@/lib/modules/finance/statement";
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 
@@ -70,29 +69,4 @@ export async function summariseNews(items: FeedItem[], topics: string[], max = 8
     content: [{ type: "text", text: newsPrompt(items, topics, max) }],
   });
   return pickStories(items, out, max);
-}
-
-const StatementSchema = z.object({
-  transactions: z.array(z.object({
-    date: z.string().describe("YYYY-MM-DD"),
-    description: z.string(),
-    amount: z.number().describe("absolute value, always positive"),
-    type: z.enum(["income", "expense"]).describe("expense = money out / purchase; income = money in / refund / salary"),
-  })),
-});
-
-/** Extracts transactions from a bank or credit-card statement PDF. */
-export async function extractStatementPdf(pdf: Buffer): Promise<ParsedRow[]> {
-  const out = await parse({
-    schema: StatementSchema,
-    effort: "medium",
-    system:
-      "Extract every individual transaction line from this bank or credit card statement. " +
-      "Skip opening/closing balances, subtotals and summary rows. Use the transaction date, not the posting date, when both exist.",
-    content: [
-      { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf.toString("base64") } },
-      { type: "text", text: "Extract the transactions." },
-    ],
-  });
-  return out.transactions.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.date) && t.amount > 0);
 }

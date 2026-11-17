@@ -9,12 +9,11 @@ export const dynamic = "force-dynamic";
 
 const INTEGRATIONS: { name: string; env: string[]; note: string }[] = [
   { name: "Discord", env: ["DISCORD_WEBHOOK_URL"], note: "Daily briefing + habit reminders" },
-  { name: "Claude", env: ["ANTHROPIC_API_KEY"], note: "News summaries, PDF statements" },
-  { name: "Gemini", env: ["GEMINI_API_KEY"], note: "News summaries (used if Claude isn't set)" },
+  { name: "Gemini", env: ["GEMINI_API_KEY"], note: "News summaries" },
   { name: "Gmail", env: ["GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN"], note: "Unread emails" },
   { name: "Apple Calendar", env: ["ICLOUD_USER", "ICLOUD_APP_PASSWORD"], note: "iCloud CalDAV" },
   { name: "Obsidian (GitHub)", env: ["GITHUB_TOKEN", "OBSIDIAN_REPO"], note: "Markdown copy of each briefing" },
-  { name: "iOS Shortcuts", env: ["INGEST_TOKEN"], note: "Wallet, Health, Reminders" },
+  { name: "iOS Shortcuts", env: ["INGEST_TOKEN"], note: "Wallet, Health" },
   { name: "Scheduler", env: ["CRON_SECRET"], note: "GitHub Actions tick" },
 ];
 

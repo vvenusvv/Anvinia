@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { addDays, addMonths, monthEnd, monthStart, type ISODate } from "@/lib/dates";
+import { addMonths, monthEnd, monthStart, type ISODate } from "@/lib/dates";
 import { getSettings } from "@/lib/settings";
 import { converterFor } from "@/lib/integrations/fx";
 import { formatMoney } from "@/lib/format";

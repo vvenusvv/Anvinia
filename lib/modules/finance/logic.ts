@@ -130,16 +130,10 @@ export function monthSummary(txs: TxLike[]) {
   };
 }
 
-/** Stable hash used to detect duplicate transactions across manual, Shortcut and statement sources. */
+/** Stable hash used to detect duplicate transactions across manual and Shortcut entries. */
 export function dedupeHash(t: { date: ISODate; amount: number | string; type: string; description: string }): string {
   const desc = t.description.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
   return createHash("sha256").update(`${t.date}|${n(t.amount).toFixed(2)}|${t.type}|${desc}`).digest("hex").slice(0, 32);
-}
-
-/** Loose match: same date (±1 day) and same amount — used to flag statement rows already recorded. */
-export function looselyMatches(a: { date: ISODate; amount: number }, b: { date: ISODate; amount: number }): boolean {
-  if (Math.abs(a.amount - b.amount) > 0.005) return false;
-  return a.date === b.date || addDays(a.date, 1) === b.date || addDays(b.date, 1) === a.date;
 }
 
 export function round(x: number): number {

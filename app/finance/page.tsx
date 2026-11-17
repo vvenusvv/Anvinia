@@ -1,19 +1,16 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
-import { Trash2, Upload, Repeat2, CreditCard, Plus, ListOrdered, Wallet } from "lucide-react";
+import { Trash2, Repeat2, CreditCard, Plus, ListOrdered, Wallet } from "lucide-react";
 import { Card, PageHeader, Stat, Empty, Badge } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
 import { addMonths, todayIn } from "@/lib/dates";
-import { getDb, schema } from "@/lib/db";
 import { financeOverview, listCategories, monthTransactions } from "@/lib/modules/finance/queries";
 import { monthSummary } from "@/lib/modules/finance/logic";
 import { formatDay, formatMoney } from "@/lib/format";
 import {
   addTransaction, deleteTransaction, addSubscription, setSubscriptionStatus, deleteSubscription,
-  addInstalment, deleteInstalment, addCategory, confirmStatement, discardStatement,
+  addInstalment, deleteInstalment, addCategory,
   updateTransaction, updateInstalment, updateSubscription, addCard, updateCard, deleteCard,
 } from "@/app/actions";
-import { StatementUpload } from "./StatementUpload";
 
 export const dynamic = "force-dynamic";
 
@@ -127,11 +124,10 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const viewDay = month && /^\d{4}-\d{2}$/.test(month) ? `${month}-01` : today;
   const isCurrent = viewDay.slice(0, 7) === today.slice(0, 7);
   // Instalment/subscription status is always "as of today"; transactions follow the selected month.
-  const [ov, txs, cats, pending] = await Promise.all([
+  const [ov, txs, cats] = await Promise.all([
     financeOverview(today),
     monthTransactions(viewDay),
     listCategories(),
-    getDb().then((db) => db.select().from(schema.statementImports).where(eq(schema.statementImports.status, "pending")).orderBy(desc(schema.statementImports.id))),
   ]);
   const sum = monthSummary(txs);
   const money = (v: number | string) => formatMoney(v, s.currency, s.locale);
@@ -217,39 +213,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               <p className="muted mt-2 text-xs">{cats.map((c) => c.name).join(" · ") || "No categories yet"}</p>
             </details>
           </Card>
-
-          <Card title="Import statement" icon={<Upload size={16} />}>
-            <p className="muted mb-3 text-xs">Upload a CSV export (or a PDF statement, read by Claude). Rows already recorded are detected and left unticked.</p>
-            <StatementUpload />
-          </Card>
         </div>
       </div>
-
-      {pending.map((imp) => (
-        <Card key={imp.id} className="mt-4" title={`Review: ${imp.filename}`} icon={<Upload size={16} />}
-          action={<form action={discardStatement.bind(null, imp.id)}><button className="btn btn-ghost btn-sm">Discard</button></form>}>
-          <form action={confirmStatement}>
-            <input type="hidden" name="importId" value={imp.id} />
-            <ul className="divide-hair max-h-96 overflow-y-auto text-sm">
-              {imp.rows.map((r, i) => (
-                <li key={i} className={`flex items-center gap-3 py-1.5 ${r.duplicate ? "opacity-55" : ""}`}>
-                  <input type="checkbox" name="row" value={i} defaultChecked={!r.duplicate} className="size-4" />
-                  <span className="muted w-20 shrink-0 text-xs">{r.date}</span>
-                  <span className="min-w-0 flex-1 truncate">{r.description}</span>
-                  {r.duplicate && <Badge>recorded</Badge>}
-                  <span className={`tabular font-semibold ${r.type === "income" ? "text-income" : "text-expense"}`}>{r.type === "income" ? "+" : "−"}{money(r.amount)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 grid grid-cols-2 items-end gap-2 sm:grid-cols-4">
-              <Pick name="categoryId" label="Category" options={cats} none="No category" />
-              <Pick name="cardId" label="Card" options={cardOptions} none="No card" />
-              <CurrencyField value={s.currency} />
-              <button className="btn">Add selected</button>
-            </div>
-          </form>
-        </Card>
-      ))}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Subscriptions" icon={<Repeat2 size={16} />} action={<Badge tone="accent">{money(ov.subscriptionMonthly)}/mo</Badge>}>

@@ -49,9 +49,9 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 
 Each briefing lands at `Daily Briefings/YYYY-MM-DD.md` with YAML front-matter (`date`, `weather`, `repayment_due_to_date`, `unread_emails`…), so you can query it with Dataview.
 
-## 6. Claude (news summaries, PDF statements)
-Create an API key at platform.claude.com and set it as `ANTHROPIC_API_KEY`.
-- **Without it:** news falls back to the raw RSS snippets, and statement import accepts CSV only.
+## 6. AI news summaries (Gemini or Claude)
+Create a Gemini API key at aistudio.google.com and set it as `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`). `ANTHROPIC_API_KEY` also works and is used first if both are set.
+- **Without either:** news falls back to the raw RSS snippets.
 
 ## 7. Gmail (unread emails)
 1. In Google Cloud Console, create a project and enable the **Gmail API**.
@@ -75,7 +75,7 @@ Create an API key at platform.claude.com and set it as `ANTHROPIC_API_KEY`.
 3. Optionally set `ICLOUD_CALENDARS=Home,Work` to read only some calendars.
 
 ## 9. iPhone automations
-See [`../shortcuts/README.md`](../shortcuts/README.md). These cover Wallet transactions, Health data and Reminders.
+See [`../shortcuts/README.md`](../shortcuts/README.md). These cover Wallet transactions and Health data.
 
 ## 10. Preferences
 In the app, open **Settings** and set:
