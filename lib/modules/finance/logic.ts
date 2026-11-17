@@ -38,8 +38,10 @@ export function rollForward(next: ISODate, cycle: Cycle, today: ISODate): ISODat
 export function subscriptionOccurrences(s: SubscriptionLike, from: ISODate, to: ISODate): DueItem[] {
   if (s.status !== "active") return [];
   const out: DueItem[] = [];
+  // Earlier bills (before nextBillDate) that fall in the window, e.g. for a card statement.
   let k = 0;
-  let d = s.nextBillDate;
+  while (k > -500 && step(s.nextBillDate, s.cycle, k - 1) >= from) k--;
+  let d = step(s.nextBillDate, s.cycle, k);
   while (d <= to && k < 500) {
     if (d >= from) out.push({ date: d, title: s.name, amount: n(s.amount), kind: "subscription", refId: s.id });
     k++;

@@ -15,6 +15,13 @@
       "when": 1794885394258,
       "tag": "0001_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794895386579,
+      "tag": "0002_currency",
+      "breakpoints": true
     }
   ]
 }

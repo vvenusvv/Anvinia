@@ -2,11 +2,34 @@ import "server-only";
 import { and, asc, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { addDays, addMonths, monthEnd, monthStart, type ISODate } from "@/lib/dates";
+import { getSettings } from "@/lib/settings";
+import { converterFor } from "@/lib/integrations/fx";
+import { formatMoney } from "@/lib/format";
 import { billedPlan, cardPaymentsDue, cardSummary } from "./cards";
 import {
   instalmentOccurrences, instalmentStatus, monthSummary, monthlyCost, monthlyRepayment, rollForward,
   subscriptionOccurrences, type DueItem,
 } from "./logic";
+
+/**
+ * Rewrites the money fields of foreign-currency rows into the home currency so every total adds up.
+ * `orig` keeps the entered amounts (for edit forms and display); `fxMissing` marks rows with no rate (counted as 0).
+ */
+async function toHome<T extends { currency: string | null }, K extends keyof T & string>(rows: T[], keys: K[]) {
+  const s = await getSettings();
+  const conv = await converterFor(s.currency, rows.map((r) => r.currency));
+  return rows.map((r) => {
+    const orig = {} as Pick<T, K>;
+    const out = { ...r, orig, foreign: !!r.currency && r.currency !== s.currency, fxMissing: false };
+    for (const k of keys) {
+      orig[k] = r[k];
+      const v = conv(r[k] as string, r.currency);
+      if (v === null) out.fxMissing = true;
+      (out as Record<string, unknown>)[k] = (v ?? 0).toFixed(2);
+    }
+    return out;
+  });
+}
 
 export async function listCategories() {
   const db = await getDb();
@@ -15,23 +38,25 @@ export async function listCategories() {
 
 export async function monthTransactions(month: ISODate) {
   const db = await getDb();
-  return db
+  const rows = await db
     .select({
       id: schema.transactions.id, date: schema.transactions.date, amount: schema.transactions.amount,
       type: schema.transactions.type, fixed: schema.transactions.fixed, description: schema.transactions.description,
       source: schema.transactions.source, category: schema.categories.name,
       categoryId: schema.transactions.categoryId, cardId: schema.transactions.cardId, card: schema.cards.name,
+      currency: schema.transactions.currency,
     })
     .from(schema.transactions)
     .leftJoin(schema.categories, eq(schema.transactions.categoryId, schema.categories.id))
     .leftJoin(schema.cards, eq(schema.transactions.cardId, schema.cards.id))
     .where(and(gte(schema.transactions.date, monthStart(month)), lte(schema.transactions.date, monthEnd(month))))
     .orderBy(desc(schema.transactions.date), desc(schema.transactions.id));
+  return toHome(rows, ["amount"]);
 }
 
 export async function listSubscriptions() {
   const db = await getDb();
-  return db.select().from(schema.subscriptions).orderBy(asc(schema.subscriptions.nextBillDate));
+  return toHome(await db.select().from(schema.subscriptions).orderBy(asc(schema.subscriptions.nextBillDate)), ["amount"]);
 }
 
 export async function listCards() {
@@ -42,14 +67,26 @@ export async function listCards() {
 /** Card transactions in a window, for statement totals. */
 async function cardTransactions(from: ISODate, to: ISODate) {
   const db = await getDb();
-  return db.select({ date: schema.transactions.date, amount: schema.transactions.amount, type: schema.transactions.type, cardId: schema.transactions.cardId })
+  const rows = await db.select({ date: schema.transactions.date, amount: schema.transactions.amount, type: schema.transactions.type, cardId: schema.transactions.cardId, currency: schema.transactions.currency })
     .from(schema.transactions)
     .where(and(isNotNull(schema.transactions.cardId), gte(schema.transactions.date, from), lte(schema.transactions.date, to)));
+  return toHome(rows, ["amount"]);
+}
+
+type Sub = Awaited<ReturnType<typeof listSubscriptions>>[number];
+
+/** Subscription bills charged to a card, as card transactions (never before the subscription was added). */
+function subscriptionCharges(subs: Sub[], from: ISODate, to: ISODate) {
+  return subs.filter((s) => s.cardId != null).flatMap((s) => {
+    const added = s.createdAt.toISOString().slice(0, 10);
+    return subscriptionOccurrences(s, added > from ? added : from, to)
+      .map((o) => ({ date: o.date, amount: o.amount, type: "expense" as const, cardId: s.cardId }));
+  });
 }
 
 export async function listInstalments() {
   const db = await getDb();
-  return db.select().from(schema.instalments).orderBy(asc(schema.instalments.startDate));
+  return toHome(await db.select().from(schema.instalments).orderBy(asc(schema.instalments.startDate)), ["principal", "monthlyAmount"]);
 }
 
 /** Moves past-due subscription bill dates forward. Run daily by cron and on page loads. */
@@ -66,15 +103,16 @@ export async function rollSubscriptions(today: ISODate) {
 
 export async function financeOverview(today: ISODate) {
   await rollSubscriptions(today);
-  const [txs, subs, rawPlans, cards, cardTxs] = await Promise.all([
+  const [txs, subs, rawPlans, cards, realCardTxs] = await Promise.all([
     monthTransactions(today), listSubscriptions(), listInstalments(), listCards(),
     cardTransactions(addMonths(today, -3), today),
   ]);
+  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(today, -3), addMonths(today, 2))];
   const plans = rawPlans.map((p) => billedPlan(p, cards));
   return {
     summary: monthSummary(txs),
     transactions: txs,
-    subscriptions: subs.map((s) => ({ ...s, monthly: monthlyCost(s) })),
+    subscriptions: subs.map((s) => ({ ...s, monthly: monthlyCost(s), card: cards.find((c) => c.id === s.cardId) })),
     subscriptionMonthly: subs.reduce((t, s) => t + monthlyCost(s), 0),
     instalments: plans.map((p) => ({ ...p, status: instalmentStatus(p, today), card: cards.find((c) => c.id === p.cardId) })),
     repayment: monthlyRepayment(plans, today),
@@ -84,13 +122,19 @@ export async function financeOverview(today: ISODate) {
 
 /** Bills (subscriptions + instalments) falling due between from..to. */
 export async function upcomingBills(from: ISODate, to: ISODate): Promise<DueItem[]> {
-  const [subs, plans, cards, cardTxs] = await Promise.all([
-    listSubscriptions(), listInstalments(), listCards(), cardTransactions(addMonths(from, -4), to),
+  const [subs, plans, cards, realCardTxs, s] = await Promise.all([
+    listSubscriptions(), listInstalments(), listCards(), cardTransactions(addMonths(from, -4), to), getSettings(),
   ]);
+  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(from, -4), to)];
+  // "· on HSBC Visa" for card-billed items, "(¥1,500)" for foreign-currency ones.
+  const label = (title: string, x: { cardId: number | null; foreign: boolean; currency: string | null }, orig: string) =>
+    title + (x.foreign && x.currency ? ` (${formatMoney(orig, x.currency, s.locale)})` : "")
+      + (x.cardId != null ? ` · on ${cards.find((c) => c.id === x.cardId)?.name ?? "card"}` : "");
   return [
-    ...subs.flatMap((s) => subscriptionOccurrences({ ...s, nextBillDate: rollForward(s.nextBillDate, s.cycle, from) }, from, to)),
+    ...subs.flatMap((x) => subscriptionOccurrences({ ...x, nextBillDate: rollForward(x.nextBillDate, x.cycle, from) }, from, to)
+      .map((o) => ({ ...o, title: label(o.title, x, x.orig.amount) }))),
     ...plans.flatMap((p) => instalmentOccurrences(billedPlan(p, cards), from, to)
-      .map((o) => p.cardId != null ? { ...o, title: `${o.title} · on ${cards.find((c) => c.id === p.cardId)?.name ?? "card"}` } : o)),
+      .map((o) => ({ ...o, title: label(o.title, p, p.orig.monthlyAmount) }))),
     ...cardPaymentsDue(cards, from, to, from, cardTxs, plans),
   ].sort((a, b) => a.date.localeCompare(b.date));
 }

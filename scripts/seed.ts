@@ -1,4 +1,5 @@
 // Demo data so the dashboard isn't empty. Safe to run once on a fresh database.
+import { eq } from "drizzle-orm";
 import { scriptDb, schema } from "./db";
 import { addDays, todayIn } from "../lib/dates";
 import { dedupeHash } from "../lib/modules/finance/logic";
@@ -27,18 +28,21 @@ for (const t of tx) {
 }
 await db.insert(schema.subscriptions).values([
   { name: "Netflix", amount: "15.99", cycle: "monthly", nextBillDate: addDays(today, 3), url: "https://www.netflix.com/account" },
+  { name: "Japanese lessons", amount: "3000", currency: "JPY", cycle: "monthly", nextBillDate: addDays(today, 12) },
   { name: "iCloud+", amount: "2.99", cycle: "monthly", nextBillDate: addDays(today, 9) },
   { name: "Domain renewal", amount: "12.00", cycle: "yearly", nextBillDate: addDays(today, 20) },
 ]);
 const [visa] = await db.insert(schema.cards).values({ name: "Visa", last4: "4242", statementDay: 5, dueDay: 25 }).returning();
 await db.insert(schema.transactions).values([
   { date: addDays(today, -2), amount: "58.20", type: "expense", description: "Bookshop", cardId: visa.id, source: "manual", dedupeHash: dedupeHash({ date: addDays(today, -2), amount: 58.2, type: "expense", description: "Bookshop card" }) },
+  { date: addDays(today, -1), amount: "2400.00", currency: "JPY", type: "expense", description: "Tokyo bookshop", cardId: visa.id, source: "manual", dedupeHash: dedupeHash({ date: addDays(today, -1), amount: 2400, type: "expense", description: "Tokyo bookshop card" }) },
   { date: addDays(today, -15), amount: "120.00", type: "expense", description: "Electronics", cardId: visa.id, source: "manual", dedupeHash: dedupeHash({ date: addDays(today, -15), amount: 120, type: "expense", description: "Electronics card" }) },
 ]).onConflictDoNothing();
 await db.insert(schema.instalments).values([
   { name: "iPhone", principal: "1199.00", monthlyAmount: "99.92", startDate: addDays(today, -200), dueDay: 5, monthsTotal: 12 },
   { name: "Sofa", principal: "900.00", monthlyAmount: "150.00", startDate: addDays(today, -40), dueDay: 25, monthsTotal: 6, cardId: visa.id },
 ]);
+await db.update(schema.subscriptions).set({ cardId: visa.id }).where(eq(schema.subscriptions.name, "Netflix"));
 const habits = await db.insert(schema.habits).values([
   { name: "Drink 2L water", emoji: "💧" },
   { name: "Run 5k", emoji: "🏃", days: [1, 3, 5], reminderTime: "18:00" },

@@ -28,6 +28,8 @@ describe("subscriptions", () => {
     const s = { id: 1, name: "Gym", amount: "10", cycle: "weekly" as const, nextBillDate: "2026-11-02", status: "active" };
     expect(subscriptionOccurrences(s, "2026-11-01", "2026-11-30").map((o) => o.date)).toEqual(["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"]);
     expect(subscriptionOccurrences({ ...s, status: "paused" }, "2026-11-01", "2026-11-30")).toEqual([]);
+    // earlier bills before nextBillDate are included when the window starts before it
+    expect(subscriptionOccurrences({ ...s, cycle: "monthly", nextBillDate: "2026-11-20" }, "2026-09-25", "2026-12-31").map((o) => o.date)).toEqual(["2026-10-20", "2026-11-20", "2026-12-20"]);
   });
   it("normalises cost to monthly", () => {
     expect(monthlyCost({ id: 1, name: "x", amount: "120", cycle: "yearly", nextBillDate: "2026-01-01", status: "active" })).toBe(10);

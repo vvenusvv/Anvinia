@@ -61,6 +61,11 @@ export async function archiveHabit(id: number) {
 
 // ───────────── Finance ─────────────
 const optionalId = (f: FormData, k: string) => Number(str(f, k)) || null;
+/** Entered ISO currency code, defaulting to the home currency. */
+const currencyOf = async (f: FormData) => {
+  const c = str(f, "currency").toUpperCase();
+  return /^[A-Z]{3}$/.test(c) ? c : (await getSettings()).currency;
+};
 
 /** Fields shared by the add and edit transaction forms; null if the amount or date is invalid. */
 async function transactionFields(form: FormData) {
@@ -70,7 +75,7 @@ async function transactionFields(form: FormData) {
   return {
     date, amount: amount.toFixed(2), type: str(form, "type") === "income" ? "income" as const : "expense" as const,
     description: str(form, "description"), categoryId: optionalId(form, "categoryId"), cardId: optionalId(form, "cardId"),
-    fixed: form.get("fixed") === "on",
+    fixed: form.get("fixed") === "on", currency: await currencyOf(form),
   };
 }
 
@@ -119,14 +124,30 @@ const SubForm = z.object({
   name: z.string().min(1), amount: z.coerce.number().positive(),
   cycle: z.enum(["weekly", "monthly", "quarterly", "yearly"]),
   nextBillDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), url: z.string().optional(),
+  cardId: z.coerce.number().int().positive().optional().catch(undefined),
 });
+
+async function subscriptionValues(form: FormData) {
+  const p = SubForm.safeParse(Object.fromEntries(form));
+  if (!p.success) return null;
+  return { ...p.data, amount: p.data.amount.toFixed(2), url: p.data.url || null, cardId: p.data.cardId ?? null, currency: await currencyOf(form) };
+}
 
 export async function addSubscription(form: FormData) {
   await guard();
-  const p = SubForm.safeParse(Object.fromEntries(form));
-  if (!p.success) return;
+  const v = await subscriptionValues(form);
+  if (!v) return;
   const db = await getDb();
-  await db.insert(schema.subscriptions).values({ ...p.data, amount: p.data.amount.toFixed(2), url: p.data.url || null });
+  await db.insert(schema.subscriptions).values(v);
+  refresh("/finance");
+}
+
+export async function updateSubscription(id: number, form: FormData) {
+  await guard();
+  const v = await subscriptionValues(form);
+  if (!v) return;
+  const db = await getDb();
+  await db.update(schema.subscriptions).set(v).where(eq(schema.subscriptions.id, id));
   refresh("/finance");
 }
 
@@ -151,15 +172,15 @@ const InstForm = z.object({
   cardId: z.coerce.number().int().positive().optional().catch(undefined),
 });
 
-function instalmentValues(form: FormData) {
+async function instalmentValues(form: FormData) {
   const p = InstForm.safeParse(Object.fromEntries(form));
   if (!p.success) return null;
-  return { ...p.data, principal: p.data.principal.toFixed(2), monthlyAmount: p.data.monthlyAmount.toFixed(2), cardId: p.data.cardId ?? null };
+  return { ...p.data, principal: p.data.principal.toFixed(2), monthlyAmount: p.data.monthlyAmount.toFixed(2), cardId: p.data.cardId ?? null, currency: await currencyOf(form) };
 }
 
 export async function addInstalment(form: FormData) {
   await guard();
-  const v = instalmentValues(form);
+  const v = await instalmentValues(form);
   if (!v) return;
   const db = await getDb();
   await db.insert(schema.instalments).values(v);
@@ -168,7 +189,7 @@ export async function addInstalment(form: FormData) {
 
 export async function updateInstalment(id: number, form: FormData) {
   await guard();
-  const v = instalmentValues(form);
+  const v = await instalmentValues(form);
   if (!v) return;
   const db = await getDb();
   await db.update(schema.instalments).set(v).where(eq(schema.instalments.id, id));
@@ -273,11 +294,12 @@ export async function confirmStatement(form: FormData) {
   if (!imp || imp.status !== "pending") return;
   const categoryId = optionalId(form, "categoryId");
   const cardId = optionalId(form, "cardId");
+  const currency = await currencyOf(form);
   for (const [i, r] of imp.rows.entries()) {
     if (!selected.has(i)) continue;
     await db.insert(schema.transactions).values({
       date: r.date, amount: r.amount.toFixed(2), type: r.type, description: r.description,
-      categoryId, cardId, source: "statement", dedupeHash: r.dedupeHash,
+      categoryId, cardId, currency, source: "statement", dedupeHash: r.dedupeHash,
     }).onConflictDoNothing();
   }
   await db.update(schema.statementImports).set({ status: "confirmed" }).where(eq(schema.statementImports.id, id));

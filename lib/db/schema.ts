@@ -31,6 +31,7 @@ export const transactions = pgTable("transactions", {
   merchant: text("merchant"),
   categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
   cardId: integer("card_id").references(() => cards.id, { onDelete: "set null" }),
+  currency: text("currency"), // ISO code; null = the home currency in settings
   source: text("source", { enum: ["manual", "shortcut", "statement"] }).notNull().default("manual"),
   dedupeHash: text("dedupe_hash").notNull(),
   createdAt: createdAt(),
@@ -44,6 +45,8 @@ export const subscriptions = pgTable("subscriptions", {
   nextBillDate: date("next_bill_date").notNull(),
   status: text("status", { enum: ["active", "paused", "cancelled"] }).notNull().default("active"),
   url: text("url"),
+  cardId: integer("card_id").references(() => cards.id, { onDelete: "set null" }), // charged to this card
+  currency: text("currency"),
   createdAt: createdAt(),
 });
 
@@ -56,6 +59,7 @@ export const instalments = pgTable("instalments", {
   dueDay: integer("due_day").notNull().default(1),
   monthsTotal: integer("months_total").notNull(),
   cardId: integer("card_id").references(() => cards.id, { onDelete: "set null" }), // billed on this card's statement date
+  currency: text("currency"),
   createdAt: createdAt(),
 });
 
