@@ -110,21 +110,20 @@ export function monthlyCost(s: SubscriptionLike): number {
   return round({ weekly: (a * 52) / 12, monthly: a, quarterly: a / 3, yearly: a / 12 }[s.cycle]);
 }
 
-export type TxLike = { date: ISODate; amount: string | number; type: "income" | "expense"; fixed: boolean; category?: string | null };
+export type TxLike = { date: ISODate; amount: string | number; type: "income" | "expense"; category?: string | null };
 
 export function monthSummary(txs: TxLike[]) {
-  let income = 0, fixed = 0, variable = 0;
+  let income = 0, expense = 0;
   const byCategory = new Map<string, number>();
   for (const t of txs) {
     const a = n(t.amount);
     if (t.type === "income") { income += a; continue; }
-    if (t.fixed) fixed += a; else variable += a;
+    expense += a;
     const c = t.category || "Uncategorised";
     byCategory.set(c, (byCategory.get(c) ?? 0) + a);
   }
-  const expense = fixed + variable;
   return {
-    income: round(income), fixed: round(fixed), variable: round(variable), expense: round(expense),
+    income: round(income), expense: round(expense),
     net: round(income - expense),
     byCategory: [...byCategory.entries()].map(([name, total]) => ({ name, total: round(total) })).sort((a, b) => b.total - a.total),
   };

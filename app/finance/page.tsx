@@ -40,7 +40,7 @@ function Pick({ name, label, options, value, none }: { name: string; label: stri
 
 /** Same fields for adding and editing a transaction. */
 function TransactionFields({ t, cats, cards, today, home }: {
-  t?: { type: string; amount: string; date: string; description: string; categoryId: number | null; cardId: number | null; fixed: boolean; currency: string | null };
+  t?: { type: string; amount: string; date: string; description: string; categoryId: number | null; cardId: number | null; currency: string | null };
   cats: Option[]; cards: Option[]; today: string; home: string;
 }) {
   return (
@@ -60,7 +60,6 @@ function TransactionFields({ t, cats, cards, today, home }: {
       </label>
       <Pick name="categoryId" label="Category" options={cats} value={t?.categoryId} none="No category" />
       <Pick name="cardId" label="Paid with" options={cards} value={t?.cardId} none="No card" />
-      <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="fixed" defaultChecked={t?.fixed} /> Fixed cost</label>
     </>
   );
 }
@@ -151,7 +150,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Income" value={money(sum.income)} tone="income" />
-        <Stat label="Expenditure" value={money(sum.expense)} tone="expense" hint={`Fixed ${money(sum.fixed)} · Variable ${money(sum.variable)}`} />
+        <Stat label="Expenditure" value={money(sum.expense)} tone="expense" />
         <Stat label="Net" value={money(sum.net)} tone={sum.net >= 0 ? "income" : "expense"} />
         <Stat label="Repayments (as of today)" value={money(ov.repayment.dueToDate)} hint={`${money(ov.repayment.total)} this month · ${money(ov.repayment.upcoming)} to come`} />
       </div>
@@ -170,7 +169,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                     <span className="muted w-14 shrink-0 text-xs">{formatDay(t.date, s.locale, { day: "numeric", month: "short" })}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{t.description || "—"}</span>
-                      <span className="muted text-xs">{t.category ?? "Uncategorised"}{t.card ? ` · ${t.card}` : ""}{t.fixed ? " · fixed" : ""}{t.source !== "manual" ? ` · ${t.source}` : ""}</span>
+                      <span className="muted text-xs">{t.category ?? "Uncategorised"}{t.card ? ` · ${t.card}` : ""}{t.source !== "manual" ? ` · ${t.source}` : ""}</span>
                     </span>
                     <span className={`tabular font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>{t.type === "income" ? "+" : "−"}{shown(t, t.amount, t.orig.amount)}</span>
                     <form action={deleteTransaction.bind(null, t.id)}><button className="muted grid size-9 place-items-center hover:text-expense" aria-label={`Delete ${t.description || "transaction"}`}><Trash2 size={14} /></button></form>
@@ -206,8 +205,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               <summary className="muted text-xs">Manage categories</summary>
               <form action={addCategory} className="mt-2 grid grid-cols-2 gap-2">
                 <input name="name" placeholder="New category" className="field col-span-2" required />
-                <select name="kind" className="field"><option value="expense">Expense</option><option value="income">Income</option></select>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="fixed" /> Fixed</label>
+                <select name="kind" className="field col-span-2"><option value="expense">Expense</option><option value="income">Income</option></select>
                 <button className="btn btn-ghost btn-sm col-span-2">Add category</button>
               </form>
               <p className="muted mt-2 text-xs">{cats.map((c) => c.name).join(" · ") || "No categories yet"}</p>

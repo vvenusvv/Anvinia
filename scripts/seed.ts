@@ -11,14 +11,14 @@ const month = today.slice(0, 8);
 
 await db.insert(schema.settings).values({ id: 1 }).onConflictDoNothing();
 const cats = await db.insert(schema.categories).values([
-  { name: "Salary", kind: "income" }, { name: "Rent", kind: "expense", fixed: true },
+  { name: "Salary", kind: "income" }, { name: "Rent", kind: "expense" },
   { name: "Groceries", kind: "expense" }, { name: "Dining", kind: "expense" }, { name: "Transport", kind: "expense" },
 ]).onConflictDoNothing().returning();
 const cat = (n: string) => cats.find((c) => c.name === n)?.id ?? null;
 
 const tx = [
   { date: `${month}01`, amount: 4200, type: "income" as const, description: "Salary", categoryId: cat("Salary") },
-  { date: `${month}01`, amount: 1500, type: "expense" as const, description: "Rent", categoryId: cat("Rent"), fixed: true },
+  { date: `${month}01`, amount: 1500, type: "expense" as const, description: "Rent", categoryId: cat("Rent") },
   { date: `${month}03`, amount: 86.4, type: "expense" as const, description: "Supermarket", categoryId: cat("Groceries") },
   { date: `${month}05`, amount: 32.5, type: "expense" as const, description: "Ramen bar", categoryId: cat("Dining") },
   { date: `${month}07`, amount: 45, type: "expense" as const, description: "Transit top-up", categoryId: cat("Transport") },

@@ -73,7 +73,7 @@ async function transactionFields(form: FormData) {
   return {
     date, amount: amount.toFixed(2), type: str(form, "type") === "income" ? "income" as const : "expense" as const,
     description: str(form, "description"), categoryId: optionalId(form, "categoryId"), cardId: optionalId(form, "cardId"),
-    fixed: form.get("fixed") === "on", currency: await currencyOf(form),
+    currency: await currencyOf(form),
   };
 }
 
@@ -113,7 +113,7 @@ export async function addCategory(form: FormData) {
   if (!name) return;
   const db = await getDb();
   await db.insert(schema.categories).values({
-    name, kind: str(form, "kind") === "income" ? "income" : "expense", fixed: form.get("fixed") === "on",
+    name, kind: str(form, "kind") === "income" ? "income" : "expense",
   }).onConflictDoNothing();
   refresh("/finance");
 }

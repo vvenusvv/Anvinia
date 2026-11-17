@@ -62,14 +62,14 @@ describe("instalments", () => {
 });
 
 describe("summary & dedupe", () => {
-  it("splits fixed and variable", () => {
+  it("totals income, spending and categories", () => {
     const s = monthSummary([
-      { date: "2026-11-01", amount: "3000", type: "income", fixed: false },
-      { date: "2026-11-02", amount: "1000", type: "expense", fixed: true, category: "Rent" },
-      { date: "2026-11-03", amount: "25.5", type: "expense", fixed: false, category: "Food" },
-      { date: "2026-11-04", amount: "14.5", type: "expense", fixed: false, category: "Food" },
+      { date: "2026-11-01", amount: "3000", type: "income" },
+      { date: "2026-11-02", amount: "1000", type: "expense", category: "Rent" },
+      { date: "2026-11-03", amount: "25.5", type: "expense", category: "Food" },
+      { date: "2026-11-04", amount: "14.5", type: "expense", category: "Food" },
     ]);
-    expect(s).toMatchObject({ income: 3000, fixed: 1000, variable: 40, expense: 1040, net: 1960 });
+    expect(s).toMatchObject({ income: 3000, expense: 1040, net: 1960 });
     expect(s.byCategory[1]).toEqual({ name: "Food", total: 40 });
   });
   it("hash ignores punctuation/case; loose match tolerates a day", () => {

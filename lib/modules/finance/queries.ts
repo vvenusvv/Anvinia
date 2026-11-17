@@ -41,7 +41,7 @@ export async function monthTransactions(month: ISODate) {
   const rows = await db
     .select({
       id: schema.transactions.id, date: schema.transactions.date, amount: schema.transactions.amount,
-      type: schema.transactions.type, fixed: schema.transactions.fixed, description: schema.transactions.description,
+      type: schema.transactions.type, description: schema.transactions.description,
       source: schema.transactions.source, category: schema.categories.name,
       categoryId: schema.transactions.categoryId, cardId: schema.transactions.cardId, card: schema.cards.name,
       currency: schema.transactions.currency,
