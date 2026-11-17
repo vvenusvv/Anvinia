@@ -4,8 +4,10 @@ Apple doesn't offer a web API for Wallet, Health or Reminders, so your iPhone se
 
 **Every recipe uses the same request.** The **Get Contents of URL** action is set up as:
 - **Method:** POST
-- **Headers:** `Authorization` = `Bearer <INGEST_TOKEN>`
-- **Request Body:** JSON
+- **Headers:** none
+- **Request Body:** JSON, with a Text field `token` = your `INGEST_TOKEN`, plus the fields below
+
+An `Authorization: Bearer <INGEST_TOKEN>` header also works. But a token pasted into a Shortcuts header can carry an invisible line break, and iOS then fails with "The network connection was lost". The `token` field doesn't have that problem.
 
 The URLs below use `https://anvinia.vercel.app`. Change them if your `APP_URL` is different.
 

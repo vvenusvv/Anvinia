@@ -19,8 +19,9 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!checkBearer(req, "INGEST_TOKEN")) return unauthorized();
-  const parsed = Body.safeParse(await readJson(req));
+  const json = await readJson(req);
+  if (!checkBearer(req, "INGEST_TOKEN", json)) return unauthorized();
+  const parsed = Body.safeParse(json);
   if (!parsed.success) return Response.json({ error: parsed.error.flatten() }, { status: 400 });
   const b = parsed.data;
   const s = await getSettings();
