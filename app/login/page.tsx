@@ -10,12 +10,24 @@ export default function LoginPage() {
       <div className="panel w-full max-w-sm space-y-4 p-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Anvinia</h1>
-          <p className="muted text-sm">{codeStep ? `Enter the code sent to ${state?.email}` : "Sign in with a code sent to your email."}</p>
+          {codeStep ? (
+            <p className="muted text-sm">Enter the 6-digit code sent to {state?.email}.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-sm">Your personal dashboard: money, habits, health and the day&apos;s news in one place, with a briefing every morning.</p>
+              <ol className="muted mt-3 list-decimal space-y-1 pl-5 text-sm">
+                <li>Enter your email address.</li>
+                <li>We email you a 6-digit code. There&apos;s no password.</li>
+                <li>Type the code here to sign in. You stay signed in on this device.</li>
+              </ol>
+            </>
+          )}
         </div>
 
         {!codeStep ? (
           <form action={action} className="space-y-3">
-            <input name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state?.email} className="field" required />
+            <label htmlFor="email" className="label">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state?.email} className="field" required />
             <button className="btn w-full" disabled={pending}>{pending ? "Sending…" : "Send code"}</button>
           </form>
         ) : (
@@ -36,6 +48,7 @@ export default function LoginPage() {
 
         {state && !state.ok && <p className="text-expense text-sm">{state.message}</p>}
         {state?.ok && codeStep && <p className="muted text-xs">{state.message} You can also tap the link in the email if you&apos;re on the same browser.</p>}
+        {!codeStep && <p className="muted border-t border-hairline pt-3 text-xs">This is a private app. Only the owner&apos;s email address can sign in. Can&apos;t find the email? Check your spam folder.</p>}
       </div>
     </div>
   );
