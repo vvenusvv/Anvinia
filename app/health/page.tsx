@@ -1,4 +1,4 @@
-import { desc, gte } from "drizzle-orm";
+import { desc, gte, isNotNull, or } from "drizzle-orm";
 import { Card, PageHeader, Stat, Empty } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
 import { addDays, todayIn } from "@/lib/dates";
@@ -18,6 +18,17 @@ export default async function HealthPage() {
   const db = await getDb();
   const days = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -13))).orderBy(desc(schema.healthDaily.date));
   const workouts = await db.select().from(schema.workouts).where(gte(schema.workouts.date, addDays(today, -30))).orderBy(desc(schema.workouts.date));
+  const body = await db.select().from(schema.healthDaily)
+    .where(or(isNotNull(schema.healthDaily.weightKg), isNotNull(schema.healthDaily.bodyFatPct), isNotNull(schema.healthDaily.bmi)))
+    .orderBy(desc(schema.healthDaily.date)).limit(10);
+  const latest = (k: "weightKg" | "bodyFatPct" | "bmi") => body.find((d) => d[k] != null)?.[k] ?? null;
+  /** Change from the previous reading of the same measure. */
+  const change = (k: "weightKg" | "bodyFatPct" | "bmi", unit: string) => {
+    const [a, b] = body.filter((d) => d[k] != null);
+    if (!a || !b) return undefined;
+    const d = Number(a[k]) - Number(b[k]);
+    return `${d > 0 ? "▲" : d < 0 ? "▼" : "="} ${Math.abs(d).toFixed(1)}${unit} since ${formatDay(b.date, s.locale, { day: "numeric", month: "short" })}`;
+  };
   const thisWeek = days.filter((d) => d.date > addDays(today, -7));
   const lastWeek = days.filter((d) => d.date <= addDays(today, -7));
   const delta = (k: "steps" | "sleepMin" | "restingHr" | "activeKcal") => {
@@ -59,6 +70,26 @@ export default async function HealthPage() {
             ))}
             {!workouts.length && <Empty>No workouts logged</Empty>}
           </ul>
+        </Card>
+        <Card title="Body" className="lg:col-span-2">
+          <div className="mb-3 grid grid-cols-3 gap-3">
+            <Stat label="Weight" value={latest("weightKg") != null ? `${Number(latest("weightKg")).toFixed(1)} kg` : "—"} hint={change("weightKg", " kg")} />
+            <Stat label="Body fat" value={latest("bodyFatPct") != null ? `${latest("bodyFatPct")}%` : "—"} hint={change("bodyFatPct", "%")} />
+            <Stat label="BMI" value={latest("bmi") ?? "—"} hint={change("bmi", "")} />
+          </div>
+          {body.length ? (
+            <table className="tabular w-full text-sm">
+              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Weight</th><th>Body fat</th><th>BMI</th></tr></thead>
+              <tbody>{body.map((d) => (
+                <tr key={d.date} className="border-t border-hairline">
+                  <td className="py-1.5">{formatDay(d.date, s.locale)}</td>
+                  <td>{d.weightKg != null ? `${Number(d.weightKg).toFixed(1)} kg` : "—"}</td>
+                  <td>{d.bodyFatPct != null ? `${d.bodyFatPct}%` : "—"}</td>
+                  <td>{d.bmi ?? "—"}</td>
+                </tr>))}
+              </tbody>
+            </table>
+          ) : <Empty>No scale readings yet. Add weight, body fat and BMI to the Health Shortcut.</Empty>}
         </Card>
       </div>
       <p className="muted mt-4 text-center text-xs">Charts and trends come in Phase 2.</p>

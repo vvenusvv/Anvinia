@@ -37,30 +37,43 @@ Duplicates (the same purchase sent twice) are ignored.
 
 ---
 
-## 2. Apple Health → daily stats (and Xiaomi)
+## 2. Apple Health → Health page (steps, workouts, weight, body fat, BMI)
 
-**Xiaomi:** in the **Mi Fitness** (or Zepp Life) app, go to Profile → Add accounts → Apple Health and allow all categories. Your band's data then flows through this same Shortcut.
+**Xiaomi:** in **Mi Fitness** (or Zepp Life), go to Profile → Add accounts → Apple Health and allow all categories. Band and scale data then reach this Shortcut through Apple Health.
 
 **Trigger:** Automation → **Time of Day** 23:30 daily → *Run Immediately*.
 
-**Actions:**
-1. **Find Health Samples** where *Type* is *Steps* and *Start Date* is *today*. Then **Calculate Statistics** → *Sum*, saved as `steps`.
-2. **Find Health Samples** where *Type* is *Sleep Analysis*, the value is *Asleep (any)* and the start is in the last 1 day. Sum the *Duration* in minutes, saved as `sleep`.
-3. **Find Health Samples** where *Type* is *Resting Heart Rate*, today, limit 1, saved as `rhr`.
-4. **Find Health Samples** where *Type* is *Active Energy*, today. Sum them, saved as `kcal`.
-5. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/health` with this JSON body:
-   ```json
-   { "steps": steps, "sleepMin": sleep, "restingHr": rhr, "activeKcal": kcal }
-   ```
-   Optionally add a `workouts` array:
-   ```json
-   [{ "type": "Running", "durationMin": 32, "kcal": 340 }]
-   ```
-   To build it, use **Find Workouts** (today) and a *Repeat with Each* loop.
+**Actions** (each "Find Health Samples" is followed by the step shown, then **Set Variable**):
 
-Numbers may be sent as text, and commas and units are stripped.
+| Variable | Find Health Samples where… | Then |
+|---|---|---|
+| `steps` | Type *Steps*, Start Date *is today* | Calculate Statistics → Sum |
+| `kcal` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
+| `weight` | Type *Weight*, sorted by Start Date *Latest First*, Limit 1 | (none) |
+| `fat` | Type *Body Fat Percentage*, Latest First, Limit 1 | (none) |
+| `bmi` | Type *Body Mass Index*, Latest First, Limit 1 | (none) |
 
-**Easier option:** the *Health Auto Export* app can POST JSON on a schedule. Its format is different, so it would need a small adapter route. Ask if you want one.
+Workouts (optional): **Find Health Samples** where Type *Workouts*, Start Date *is today*. Then **Repeat with Each**:
+- **Dictionary** with `type` = Repeat Item → *Workout Type*, `durationMin` = Repeat Item → *Duration* (in minutes), `kcal` = Repeat Item → *Active Energy*
+- **Add to Variable** `workouts`
+
+Last action, **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/health`, POST, JSON body:
+
+| Key | Type | Value |
+|---|---|---|
+| `token` | Text | your `INGEST_TOKEN` |
+| `steps` | Number | steps |
+| `activeKcal` | Number | kcal |
+| `weightKg` | Number | weight |
+| `bodyFatPct` | Number | fat |
+| `bmi` | Number | bmi |
+| `workouts` | Array | workouts |
+
+Notes:
+- Numbers may be sent as text; units like "kg" or "%" are stripped. Body fat as 0.213 or 21.3 both mean 21.3 %.
+- Fields you leave out are not cleared, so a separate scale Shortcut can send only weight, body fat and BMI.
+- The same workout (type and duration) sent twice on one day is stored once.
+- `sleepMin` and `restingHr` are also accepted.
 
 ---
 

@@ -11,6 +11,11 @@ export const optionalInt = z.union([z.number(), z.string()]).optional().nullable
   .transform((v) => (v == null || v === "" ? null : Math.round(Number(String(v).replace(/[^0-9.\-]/g, "")))))
   .refine((v) => v == null || Number.isFinite(v), "invalid number");
 
+/** Decimal from a number or text like "62.4 kg"; null when missing. */
+export const optionalDecimal = z.union([z.number(), z.string()]).optional().nullable()
+  .transform((v) => (v == null || v === "" ? null : Number(String(v).replace(/[^0-9.\-]/g, ""))))
+  .refine((v) => v == null || Number.isFinite(v), "invalid number");
+
 /** Accepts "2026-11-14", ISO date-times and Shortcuts' default date strings. */
 export const looseDate = z.string().optional().transform((v, ctx) => {
   if (!v) return undefined;

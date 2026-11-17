@@ -105,6 +105,9 @@ export const healthDaily = pgTable("health_daily", {
   sleepMin: integer("sleep_min"),
   restingHr: integer("resting_hr"),
   activeKcal: integer("active_kcal"),
+  weightKg: numeric("weight_kg", { precision: 5, scale: 2 }),
+  bodyFatPct: numeric("body_fat_pct", { precision: 4, scale: 1 }),
+  bmi: numeric("bmi", { precision: 4, scale: 1 }),
 });
 
 export const workouts = pgTable("workouts", {
