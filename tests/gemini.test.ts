@@ -18,9 +18,10 @@ describe("Gemini news summary", () => {
     expect(r.highlight).toBe("H");
     expect(r.items).toEqual([{ ...items[1], summary: "sum B" }]);
     expect(fetch.mock.calls[0][1].headers["x-goog-api-key"]).toBe("test");
+    expect(JSON.parse(fetch.mock.calls[0][1].body).generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
   });
-  it("surfaces API errors", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { message: "API key not valid" } }), { status: 400 })));
+  it("surfaces API errors (after one retry without thinkingConfig)", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { message: "API key not valid" } }), { status: 400 })));
     await expect(summariseNewsGemini(items, [])).rejects.toThrow("Gemini 400: API key not valid");
   });
 });

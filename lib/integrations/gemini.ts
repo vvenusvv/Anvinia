@@ -29,19 +29,26 @@ const schema = {
 
 /** Same job as the Claude version, via the Gemini REST API (no SDK needed). */
 export async function summariseNewsGemini(items: FeedItem[], topics: string[], max = 8) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+  const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: NEWS_SYSTEM }] },
       contents: [{ role: "user", parts: [{ text: newsPrompt(items, topics, max) }] }],
-      generationConfig: { responseMimeType: "application/json", responseSchema: schema },
+      generationConfig: {
+        responseMimeType: "application/json", responseSchema: schema,
+        // Default dynamic thinking made this take over a minute; summaries don't need it.
+        ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
+      },
     }),
-    signal: AbortSignal.timeout(60_000),
+    // Under the 60 s function limit of the scheduled tick, which also fetches the feeds.
+    signal: AbortSignal.timeout(40_000),
   });
+  let res = await call(true);
+  if (res.status === 400) res = await call(false); // model without thinkingLevel "minimal": retry with its default
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${j?.error?.message ?? res.statusText}`);
-  const text = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("");
+  const text = j?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
   if (!text) throw new Error(`Gemini returned no text (${j?.candidates?.[0]?.finishReason ?? j?.promptFeedback?.blockReason ?? "unknown"})`);
   return pickStories(items, NewsDigest.parse(JSON.parse(text)), max);
 }
