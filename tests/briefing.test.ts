@@ -53,3 +53,10 @@ describe("ics parsing", () => {
     expect(icsToIso("20260701T120000", "", "Europe/London").iso).toBe("2026-07-01T11:00:00.000Z");
   });
 });
+
+import { hourBefore } from "@/lib/dates";
+describe("hourBefore", () => {
+  it("is an hour earlier", () => expect(hourBefore("07:30")).toBe("06:30"));
+  it("crosses the hour", () => expect(hourBefore("10:05")).toBe("09:05"));
+  it("never goes before midnight", () => expect(hourBefore("00:20")).toBe("00:00"));
+});

@@ -60,3 +60,10 @@ export function monthDiff(a: ISODate, b: ISODate): number {
 export function daysBetween(a: ISODate, b: ISODate): number {
   return Math.round((parse(b).getTime() - parse(a).getTime()) / 86_400_000);
 }
+
+/** HH:MM an hour before `hhmm`, never earlier than 00:00 (so it stays on the same day). */
+export function hourBefore(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const t = Math.max(0, h * 60 + m - 60);
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}

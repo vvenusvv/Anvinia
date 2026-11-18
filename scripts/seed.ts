@@ -51,9 +51,9 @@ const habits = await db.insert(schema.habits).values([
 for (let i = 1; i <= 5; i++) await db.insert(schema.habitLogs).values({ habitId: habits[0].id, date: addDays(today, -i) }).onConflictDoNothing();
 for (let i = 1; i <= 9; i++) if (i !== 4) await db.insert(schema.habitLogs).values({ habitId: habits[2].id, date: addDays(today, -i) }).onConflictDoNothing();
 await db.insert(schema.reminders).values([
-  { title: "Book dentist appointment", source: "app" },
-  { title: "Return library books", dueAt: new Date(`${addDays(today, -3)}T09:00:00Z`), source: "app" },
-  { title: "Renew passport", dueAt: new Date(`${addDays(today, 2)}T09:00:00Z`), source: "app" },
+  { title: "Book dentist appointment" },
+  { title: "Return library books", dueAt: new Date(`${addDays(today, -3)}T09:00:00Z`) },
+  { title: "Renew passport", dueAt: new Date(`${addDays(today, 2)}T09:00:00Z`) },
 ]);
 for (let i = 0; i < 10; i++) {
   await db.insert(schema.healthDaily).values({ date: addDays(today, -i), steps: 6000 + ((i * 1371) % 5000), sleepMin: 380 + ((i * 17) % 80), restingHr: 58 + (i % 4), activeKcal: 350 + ((i * 37) % 200) }).onConflictDoNothing();

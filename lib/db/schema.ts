@@ -9,7 +9,6 @@ export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   kind: text("kind", { enum: ["income", "expense"] }).notNull().default("expense"),
-  fixed: boolean("fixed").notNull().default(false),
 });
 
 export const cards = pgTable("cards", {
@@ -26,7 +25,6 @@ export const transactions = pgTable("transactions", {
   date: date("date").notNull(),
   amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
   type: text("type", { enum: ["income", "expense"] }).notNull(),
-  fixed: boolean("fixed").notNull().default(false),
   description: text("description").notNull().default(""),
   merchant: text("merchant"),
   categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
@@ -62,23 +60,6 @@ export const instalments = pgTable("instalments", {
   currency: text("currency"),
   createdAt: createdAt(),
 });
-
-export const statementImports = pgTable("statement_imports", {
-  id: serial("id").primaryKey(),
-  filename: text("filename").notNull(),
-  status: text("status", { enum: ["pending", "confirmed", "discarded"] }).notNull().default("pending"),
-  rows: jsonb("rows").$type<StatementRow[]>().notNull(),
-  createdAt: createdAt(),
-});
-
-export type StatementRow = {
-  date: string;
-  amount: number;
-  type: "income" | "expense";
-  description: string;
-  dedupeHash: string;
-  duplicate: boolean;
-};
 
 // ---------- Habits ----------
 export const habits = pgTable("habits", {
@@ -136,8 +117,6 @@ export const reminders = pgTable("reminders", {
   title: text("title").notNull(),
   dueAt: timestamp("due_at", { withTimezone: true }),
   done: boolean("done").notNull().default(false),
-  source: text("source", { enum: ["app", "apple"] }).notNull().default("app"),
-  externalId: text("external_id").unique(),
   createdAt: createdAt(),
 });
 

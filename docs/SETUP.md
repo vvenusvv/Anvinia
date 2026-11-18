@@ -13,7 +13,7 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 5. **Keys:** copy the project URL and the `anon` key into `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 6. **Allowed users:** set `ALLOWED_EMAILS` to your email. Only these addresses can sign in.
 
-> **Later database changes** live in `docs/migrations/` as dated `.sql` files. Run each new one in the Supabase SQL Editor before deploying the code that needs it. They are safe to run twice.
+> **Later database changes** live in `docs/migrations/` as dated `.sql` files. Run each new one in the Supabase SQL Editor before deploying the code that needs it. They are safe to run twice. Exception: a file that only removes things (e.g. `2026-11-18-cleanup.sql`) runs *after* the new code is live, as its header says.
 
 ## 2. Vercel
 1. Push this repo to GitHub and import it in Vercel.
@@ -54,9 +54,9 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 
 Each briefing lands at `Daily Briefings/YYYY-MM-DD.md` with YAML front-matter (`date`, `weather`, `repayment_due_to_date`, `unread_emails`…), so you can query it with Dataview.
 
-## 6. AI news summaries (Gemini or Claude)
-Create a Gemini API key at aistudio.google.com and set it as `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`). `ANTHROPIC_API_KEY` also works and is used first if both are set.
-- **Without either:** news falls back to the raw RSS snippets.
+## 6. AI news summaries (Gemini)
+Create a Gemini API key at aistudio.google.com and set it as `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`).
+- **Without a key:** news falls back to the raw RSS snippets.
 
 ## 7. Gmail (unread emails)
 1. In Google Cloud Console, create a project and enable the **Gmail API**.

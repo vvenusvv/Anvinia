@@ -3,17 +3,16 @@ import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import type { ISODate } from "@/lib/dates";
 import { fetchFeeds } from "@/lib/integrations/rss";
-import { claudeConfigured, summariseNews } from "@/lib/integrations/claude";
 import { geminiConfigured, summariseNewsGemini } from "@/lib/integrations/gemini";
 
-/** Pulls RSS feeds, has Claude (or Gemini) pick + summarise stories, stores them for `date`. */
+/** Pulls RSS feeds, has Gemini pick + summarise stories, stores them for `date`. */
 export async function refreshNews(date: ISODate, feeds: string[], topics: string[]) {
   const items = await fetchFeeds(feeds);
   if (!items.length) return { highlight: null, count: 0 };
   let picked: { title: string; url: string; source: string; summary?: string }[];
   let highlight: string | null = null;
-  if (claudeConfigured() || geminiConfigured()) {
-    const digest = claudeConfigured() ? await summariseNews(items, topics) : await summariseNewsGemini(items, topics);
+  if (geminiConfigured()) {
+    const digest = await summariseNewsGemini(items, topics);
     picked = digest.items;
     highlight = digest.highlight;
   } else {

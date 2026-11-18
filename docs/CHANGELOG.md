@@ -4,6 +4,9 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-18
 
+- **News arrives an hour before the briefing** (06:30 for a 07:30 briefing) instead of just after midnight, so it's fresher. Until then the dashboard shows no news for the day.
+- **Removed the hidden Claude news option.** Gemini is the only AI for news summaries now. No action needed.
+- **Database tidy-up.** Removed the leftovers of features already taken out: statement uploads, the fixed-cost flag and Apple Reminders sync. *Action: once Vercel shows the new deployment as Ready, run `docs/migrations/2026-11-18-cleanup.sql` in the Supabase SQL editor. This permanently deletes that unused data.*
 - **Gmail fixed for an empty inbox.** When the Primary tab has no unread mail, Google sends back an empty reply, and the app treated that as an error ("Gmail not connected"). The briefing now shows "0 unread in Primary". No action needed.
 - **Clearer Gmail errors.** The briefing showed "Gmail: Unexpected end of JSON input", which hid what Google actually replied. It now shows the HTTP status and Google's message (e.g. "Google OAuth 400: invalid_grant"). *Action: tap Settings → "Send today's briefing now" and send me the new Gmail line.*
 - **cron-job.org is now the scheduler** (every 15 minutes), with GitHub Actions kept as a backup every 2 hours (about 360 of the 2,000 free Actions minutes a month). Briefings and habit reminders arrive within ~15 minutes of their set time. Setup steps are in `docs/SETUP.md`.

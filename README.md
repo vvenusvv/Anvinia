@@ -12,7 +12,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
 | Health | Steps, active energy, workouts, weight, body fat and BMI from Apple Health (Xiaomi via Mi Fitness) |
-| Insights | Daily news from your RSS feeds, picked and summarised by Gemini |
+| Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
 
@@ -22,7 +22,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
 | Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup, every 2 h) call `/api/cron/tick`; the app decides what is due |
-| AI | Gemini (or Claude) API: news selection and summaries |
+| AI | Gemini API: news selection and summaries |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 
 ## Run locally
@@ -53,7 +53,7 @@ app/                 pages, server actions (app/actions.ts), API routes
 lib/
   db/schema.ts       all tables
   modules/           finance, habits, insights logic + queries
-  integrations/      weather, discord, github, gmail, caldav, rss, gemini, claude, fx
+  integrations/      weather, discord, github, gmail, caldav, rss, gemini, fx
   briefing/          compose → render Markdown / Discord → send
   scheduler.ts       the tick: news, briefing, habit reminders
 components/          UI pieces (see DESIGN.md)

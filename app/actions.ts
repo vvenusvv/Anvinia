@@ -253,7 +253,7 @@ export async function addReminder(form: FormData) {
     dueAt = new Date(icsToIso(compact, "", (await getSettings()).timezone).iso);
   }
   const db = await getDb();
-  await db.insert(schema.reminders).values({ title, dueAt, source: "app" });
+  await db.insert(schema.reminders).values({ title, dueAt });
   refresh();
 }
 

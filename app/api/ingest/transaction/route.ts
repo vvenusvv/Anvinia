@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     || (wallet ? cards.find((c) => wallet.includes(c.name.toLowerCase()) || (c.last4 && wallet.includes(c.last4))) : undefined);
   const currency = b.currency ?? s.currency;
   const hash = dedupeHash({ date, amount, type, description });
-  const row = { date, amount: amount.toFixed(2), type, description, merchant: b.merchant || null, categoryId, cardId: card?.id ?? null, currency, source: "shortcut" as const, fixed: false, dedupeHash: hash };
+  const row = { date, amount: amount.toFixed(2), type, description, merchant: b.merchant || null, categoryId, cardId: card?.id ?? null, currency, source: "shortcut" as const, dedupeHash: hash };
   const [ins] = await db.insert(schema.transactions).values(row).onConflictDoNothing().returning({ id: schema.transactions.id });
   // A duplicate still returns its id, so the Shortcut can (re)set its category.
   const id = ins?.id ?? (await db.select({ id: schema.transactions.id }).from(schema.transactions).where(eq(schema.transactions.dedupeHash, hash)))[0]?.id ?? null;

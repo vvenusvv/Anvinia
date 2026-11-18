@@ -1,7 +1,7 @@
 import "server-only";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { todayIn } from "@/lib/dates";
+import { hourBefore, todayIn } from "@/lib/dates";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { ensureTodayNews } from "@/lib/modules/insights/news";
 import { habitsWithStats } from "@/lib/modules/habits/queries";
@@ -25,7 +25,7 @@ async function release(key: string) {
   await db.delete(schema.sentNotifications).where(eq(schema.sentNotifications.key, key));
 }
 
-/** Called every ~30 minutes by GitHub Actions. Everything it does is idempotent per day. */
+/** Called every 15 minutes by cron-job.org (GitHub Actions is a backup). Everything it does is idempotent per day. */
 export async function tick(now = new Date()) {
   const s = await getSettings();
   const today = todayIn(s.timezone, now);
@@ -34,8 +34,8 @@ export async function tick(now = new Date()) {
 
   await rollSubscriptions(today);
 
-  // News: fetched on the first tick of the day, so the dashboard has it all day.
-  if (await claim(`news:${today}`)) {
+  // News: fetched an hour before the briefing, so it's fresh and a slow Gemini call can retry in time.
+  if (hhmm >= hourBefore(s.briefingTime) && (await claim(`news:${today}`))) {
     try {
       log.news = (await ensureTodayNews(today, s.newsFeeds, s.newsTopics)) ?? "already fetched";
     } catch (e) {

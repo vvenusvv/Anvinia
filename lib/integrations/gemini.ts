@@ -1,10 +1,38 @@
+import { z } from "zod";
 import type { FeedItem } from "./rss";
-import { NEWS_SYSTEM, NewsDigest, newsPrompt, pickStories } from "./claude";
 
 // Lite: picking and summarising headlines needs speed, not depth (full Flash took over 40 s).
 // "latest" alias so the app keeps working when Google retires a model version.
 const MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
 const TIMEOUT_S = 40; // under the 60 s function limit of the scheduled tick, which also fetches the feeds
+
+export const NewsDigest = z.object({
+  highlight: z.string().describe("2-3 sentence overview of the most important stories today"),
+  items: z.array(z.object({
+    index: z.number().int().describe("index of the story in the input list"),
+    summary: z.string().describe("one-sentence neutral summary"),
+  })),
+});
+
+/** Picks the most relevant stories for the user's topics and summarises them. */
+export const NEWS_SYSTEM =
+  "You are a news editor writing a personal morning briefing. Choose the most important, non-duplicate stories, " +
+  "favouring the reader's topics. Summaries are factual and based only on the provided headline and snippet.";
+
+export const newsPrompt = (items: FeedItem[], topics: string[], max: number) =>
+  `Reader topics: ${topics.join(", ")}\nPick at most ${max} stories.\n\n` +
+  items.map((it, i) => `[${i}] (${it.source}) ${it.title}\n${it.snippet ?? ""}`).join("\n\n");
+
+/** Maps the model's picks back onto the feed items. */
+export function pickStories(items: FeedItem[], out: z.infer<typeof NewsDigest>, max: number) {
+  return {
+    highlight: out.highlight,
+    items: out.items
+      .filter((x) => items[x.index])
+      .slice(0, max)
+      .map((x) => ({ ...items[x.index], summary: x.summary })),
+  };
+}
 
 export function geminiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY);
@@ -29,7 +57,7 @@ const schema = {
   required: ["highlight", "items"],
 };
 
-/** Same job as the Claude version, via the Gemini REST API (no SDK needed). */
+/** Picks and summarises stories via the Gemini REST API (no SDK needed). */
 export async function summariseNewsGemini(items: FeedItem[], topics: string[], max = 8) {
   const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
