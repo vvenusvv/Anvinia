@@ -19,7 +19,7 @@ export function renderDiscord(b: Briefing, dashboardUrl?: string): DiscordPayloa
       `Due to date: **${money(b, b.repayment.dueToDate)}** of ${money(b, b.repayment.total)}`,
       `Still to come: ${money(b, b.repayment.upcoming)}`,
     ] : [], "Unavailable"),
-    field("📧 Email", b.mail ? [`**${b.mail.count}** unread`, ...b.mail.top.map((m) => `• **${clip(m.from, 40)}** — ${clip(m.subject, 70)}`)] : [], "Gmail not connected"),
+    field("📧 Email", b.mail ? [`**${b.mail.count}** unread in Primary`, ...b.mail.top.map((m) => `• **${clip(m.from, 40)}** — ${clip(m.subject, 70)}`)] : [], "Gmail not connected"),
   ];
   if (b.habits.length) fields.push(field("✅ Habits", b.habits.map((h) => `${h.done ? "☑️" : "⬜"} ${h.emoji} ${h.name} · 🔥${h.streak}`), ""));
 

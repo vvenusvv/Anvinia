@@ -61,7 +61,7 @@ export function renderMarkdown(b: Briefing): string {
   L.push("## 📧 Email");
   if (!b.mail) L.push("_Gmail not connected_");
   else {
-    L.push(`**${b.mail.count}** unread in inbox`);
+    L.push(`**${b.mail.count}** unread in Primary`);
     for (const m of b.mail.top) L.push(`- **${m.from}** — ${m.subject}`);
   }
   L.push("");

@@ -25,14 +25,17 @@ export async function getUnread(limit = 5): Promise<UnreadMail> {
   const h = { Authorization: `Bearer ${token}` };
   const signal = AbortSignal.timeout(10_000);
   const base = "https://gmail.googleapis.com/gmail/v1/users/me";
-  const label = await fetch(`${base}/labels/INBOX`, { headers: h, signal }).then((r) => r.json());
-  const list = await fetch(`${base}/messages?q=${encodeURIComponent("is:unread in:inbox")}&maxResults=${limit}`, { headers: h, signal }).then((r) => r.json());
+  // Primary tab only (not Promotions/Social/Updates/Forums). Listing ids gives an exact count;
+  // shortcut: capped at 500 unread, upgrade to paging if that's ever not enough.
+  const list = await fetch(`${base}/messages?q=${encodeURIComponent("is:unread in:inbox category:primary")}&maxResults=500&fields=messages(id)`, { headers: h, signal }).then((r) => r.json());
+  if (list.error) throw new Error(`Gmail ${list.error.code}: ${list.error.message}`);
+  const ids: { id: string }[] = list.messages ?? [];
   const top = await Promise.all(
-    (list.messages ?? []).map(async (m: { id: string }) => {
+    ids.slice(0, limit).map(async (m) => {
       const msg = await fetch(`${base}/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`, { headers: h, signal }).then((r) => r.json());
       const get = (n: string) => msg.payload?.headers?.find((x: { name: string }) => x.name === n)?.value ?? "";
       return { from: get("From").replace(/<.*>/, "").replace(/"/g, "").trim(), subject: get("Subject") || "(no subject)" };
     }),
   );
-  return { count: label.messagesUnread ?? top.length, top };
+  return { count: ids.length, top };
 }
