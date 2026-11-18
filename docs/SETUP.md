@@ -51,9 +51,25 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
    - `GITHUB_TOKEN` to the token
    - `OBSIDIAN_REPO` to `owner/repo`
    - `OBSIDIAN_FOLDER` (optional) to the folder name; the default is `Daily Briefings`
-4. In Obsidian, install the **Obsidian Git** community plugin and turn on *Auto pull interval* (e.g. 10 min). It works on desktop and mobile.
+4. Redeploy in Vercel, then Settings → "Send today's briefing now" and check the file appears in the repo.
 
-Each briefing lands at `Daily Briefings/YYYY-MM-DD.md` with YAML front-matter (`date`, `weather`, `repayment_due_to_date`, `unread_emails`…), so you can query it with Dataview.
+**Connecting Obsidian (Mac + iPhone).** Make a second fine-grained token (`Obsidian devices`, same repo, Contents read/write) so either can be revoked alone.
+
+*Mac*
+1. Terminal: `xcode-select --install` (installs Git).
+2. `git clone https://github.com/vvenusvv/obsidian-vault.git ~/Documents/obsidian-vault`. Username `vvenusvv`, password = the device token (saved in Keychain).
+3. `printf '.obsidian/workspace.json\n.obsidian/workspace-mobile.json\n.DS_Store\n.trash/\n' > ~/Documents/obsidian-vault/.gitignore`
+4. Obsidian → Open folder as vault → `Documents/obsidian-vault`. Create the folders `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `Templates`, `Attachments`, each with at least one note (Git doesn't sync empty folders).
+5. Settings: new notes → `00 Inbox`, attachments → `Attachments`, Daily notes → `01 Daily`, Templates → `Templates`.
+6. Community plugins → **Git** (Vinzent) → auto commit-and-sync every 10 min, pull on startup. Run *Git: Commit-and-sync* once.
+
+*iPhone*
+1. Obsidian → new vault `obsidian-vault` with **iCloud off**.
+2. Community plugins → **Git**. Authentication: username `vvenusvv`, token = the device token.
+3. Command palette → *Git: Clone an existing remote repo* → the repo URL → Vault Root → contains `.obsidian`: Yes. Restart Obsidian.
+4. Turn on pull on startup and a 10-minute auto commit-and-sync. (It syncs only while Obsidian is open.)
+
+Each briefing lands at `<OBSIDIAN_FOLDER>/YYYY-MM-DD.md` (here `90 Anvinia/Daily Briefings/`) with YAML front-matter (`date`, `weather`, `repayment_due_to_date`, `unread_emails`…), so you can query it with Dataview.
 
 ## 6. AI news summaries (Gemini)
 Create a Gemini API key at aistudio.google.com and set it as `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`).

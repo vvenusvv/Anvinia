@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-18
 
+- **Obsidian vault is live on the Mac and iPhone**, synced through the private `obsidian-vault` repo with the Obsidian Git plugin. Folders: `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `90 Anvinia/Daily Briefings`, `Templates`, `Attachments`. Setup steps are in `docs/SETUP.md` §5. *Two GitHub tokens (Vercel's and the devices') expire in a year: renew them before then.*
 - **Briefings now save to Obsidian.** Each morning's briefing is also saved as a Markdown file in the private `obsidian-vault` repo, under `90 Anvinia/Daily Briefings/`. Next step: connect the vault to Obsidian on the Mac and iPhone.
 - **News arrives an hour before the briefing** (06:30 for a 07:30 briefing) instead of just after midnight, so it's fresher. Until then the dashboard shows no news for the day.
 - **Removed the hidden Claude news option.** Gemini is the only AI for news summaries now. No action needed.
