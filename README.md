@@ -29,7 +29,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 
 ```bash
 npm install
-npm run db:seed      # creates .data/pglite with demo data
+npm run db:seed      # creates .data/pglite with made-up demo data in every module (London, GBP)
 npm run dev          # http://localhost:3000
 ```
 

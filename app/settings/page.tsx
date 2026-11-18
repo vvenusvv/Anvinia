@@ -14,7 +14,7 @@ const INTEGRATIONS: { name: string; env: string[]; note: string }[] = [
   { name: "Apple Calendar", env: ["ICLOUD_USER", "ICLOUD_APP_PASSWORD"], note: "iCloud CalDAV" },
   { name: "Obsidian (GitHub)", env: ["GITHUB_TOKEN", "OBSIDIAN_REPO"], note: "Markdown copy of each briefing" },
   { name: "iOS Shortcuts", env: ["INGEST_TOKEN"], note: "Wallet, Health" },
-  { name: "Scheduler", env: ["CRON_SECRET"], note: "GitHub Actions tick" },
+  { name: "Scheduler", env: ["CRON_SECRET"], note: "cron-job.org every 15 min (GitHub Actions backup)" },
 ];
 
 export default async function SettingsPage() {

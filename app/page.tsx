@@ -94,7 +94,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       ? { value: "Not sent", note: `Saved, but Discord failed: ${briefing.deliveryError ?? "unknown error"}` }
       : localHHMM(s.timezone) < s.briefingTime
         ? { value: "Due", note: `at ${s.briefingTime}` }
-        : { value: "Waiting", note: `Due at ${s.briefingTime}; sends on the next run (every 30 minutes)` };
+        : { value: "Waiting", note: `Due at ${s.briefingTime}; sends on the next run (every 15 minutes)` };
 
   return (
     <div className="space-y-8">
