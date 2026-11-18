@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-18
 
+- **Briefings now save to Obsidian.** Each morning's briefing is also saved as a Markdown file in the private `obsidian-vault` repo, under `90 Anvinia/Daily Briefings/`. Next step: connect the vault to Obsidian on the Mac and iPhone.
 - **News arrives an hour before the briefing** (06:30 for a 07:30 briefing) instead of just after midnight, so it's fresher. Until then the dashboard shows no news for the day.
 - **Removed the hidden Claude news option.** Gemini is the only AI for news summaries now. No action needed.
 - **Database tidy-up.** Removed the leftovers of features already taken out: statement uploads, the fixed-cost flag and Apple Reminders sync. *Action: once Vercel shows the new deployment as Ready, run `docs/migrations/2026-11-18-cleanup.sql` in the Supabase SQL editor. This permanently deletes that unused data.*

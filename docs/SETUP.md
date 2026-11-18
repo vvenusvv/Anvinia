@@ -42,6 +42,7 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 2. Choose a channel and copy the URL into `DISCORD_WEBHOOK_URL`.
 
 ## 5. Obsidian
+> Create the vault repo with **Add a README file** ticked: the app can't save into a completely empty repo. Folders are created automatically.
 1. Create a **private** GitHub repo for your vault, or reuse the one you already sync.
 2. Create a fine-grained token at github.com/settings/tokens:
    - **Repository access:** only that repo
