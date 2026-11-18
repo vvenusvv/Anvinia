@@ -28,4 +28,11 @@ jobs:
             briefing-dry) path="/api/cron/daily-briefing?dry=1" ;;
             *)            path="/api/cron/tick" ;;
           esac
-          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL$path" | head -c 4000
+          # Strip a trailing slash: "https://x.vercel.app/" + "/api/..." gets a 308 redirect, not a run.
+          code=$(curl -sS -o out.txt -w '%{http_code}' -X POST -H "Authorization: Bearer $CRON_SECRET" "${APP_URL%/}$path")
+          head -c 4000 out.txt; echo
+          # Fail the run (GitHub then emails you) on anything but 200, including redirects.
+          if [ "$code" != "200" ]; then
+            echo "::error::Anvinia answered HTTP $code. Check the APP_URL secret is exactly https://your-app.vercel.app"
+            exit 1
+          fi
