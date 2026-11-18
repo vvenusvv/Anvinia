@@ -17,7 +17,7 @@ export default async function HabitsPage() {
 
   return (
     <>
-      <PageHeader title="Habits" subtitle="Log, streaks and reminders. Reminders are sent to Discord at the time you set." />
+      <PageHeader title="Habits" />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-3 lg:col-span-2">
           {habits.map((h) => (

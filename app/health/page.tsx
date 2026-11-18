@@ -37,7 +37,7 @@ export default async function HealthPage() {
   };
   return (
     <>
-      <PageHeader title="Health" subtitle="Weekly statistics from Apple Health (Xiaomi data syncs in via Mi Fitness → Apple Health)." />
+      <PageHeader title="Health" />
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Stat label="Avg steps" value={avg(thisWeek.map((d) => d.steps))?.toLocaleString(s.locale) ?? "—"} hint={delta("steps")} />
         <Stat label="Workouts (7d)" value={workouts.filter((w) => w.date > addDays(today, -7)).length} />
@@ -88,7 +88,6 @@ export default async function HealthPage() {
           ) : <Empty>No scale readings yet. Add weight, body fat and BMI to the Health Shortcut.</Empty>}
         </Card>
       </div>
-      <p className="muted mt-4 text-center text-xs">Charts and trends come in Phase 2.</p>
     </>
   );
 }

@@ -2,14 +2,26 @@
 
 A personal assistant dashboard with a daily briefing sent to Discord and saved to Obsidian.
 
-**Phase 1 (built):** dashboard · Finance · Habits · daily briefing · Health data ingest · basic news
-**Phase 2 (next):** Insights (newsletters/podcasts → digest to-dos), Health charts
-**Phase 3:** Knowledge (note validation, quizzes)
+Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+
+## What it does today
+
+| Module | Features |
+|---|---|
+| Home | Clock, weather, a 7-day timetable of calendar events, reminders and bills, habit check-ins, status of each module, news highlights |
+| Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
+| Habits | Daily check-ins, streaks, Discord reminders at a set time |
+| Health | Steps, active energy, workouts, weight, body fat and BMI from Apple Health (Xiaomi via Mi Fitness) |
+| Insights | Daily news from your RSS feeds, picked and summarised by Gemini |
+| Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
+| Knowledge | Coming soon |
+
+**Next:** newsletters and podcasts as a digest to-do list, Health charts, then Knowledge (note checking and quizzes).
 
 | | |
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
-| Scheduling | GitHub Actions calls `/api/cron/tick` every 30 min; the app decides what is due |
+| Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup) call `/api/cron/tick`; the app decides what is due |
 | AI | Gemini (or Claude) API: news selection and summaries |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 
@@ -41,8 +53,8 @@ app/                 pages, server actions (app/actions.ts), API routes
 lib/
   db/schema.ts       all tables
   modules/           finance, habits, insights logic + queries
-  integrations/      weather, discord, github, gmail, caldav, rss, claude
+  integrations/      weather, discord, github, gmail, caldav, rss, gemini, claude, fx
   briefing/          compose → render Markdown / Discord → send
-  scheduler.ts       the 15-minute tick
-components/          Liquid Glass UI pieces
+  scheduler.ts       the tick: news, briefing, habit reminders
+components/          UI pieces (see DESIGN.md)
 ```

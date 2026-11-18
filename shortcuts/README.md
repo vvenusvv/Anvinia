@@ -13,15 +13,55 @@ The URLs below use `https://anvinia.vercel.app`. Change them if your `APP_URL` i
 
 ---
 
-## 1. Wallet / Apple Pay → transaction (automatic)
+## 1. Wallet / Apple Pay → transaction + category picker (automatic)
 
-**Trigger:** Shortcuts → Automation → New → **Transaction**. Pick your cards, choose *Run Immediately*, and turn off *Notify When Run* if you prefer.
+**Trigger:** Shortcuts → Automation → New → **Transaction** (*When I tap any card*). Pick your cards, choose *Run Immediately*.
 
 **Actions:**
-1. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/transaction` with this JSON body:
+1. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/transaction`, POST, JSON body:
 
    | Key | Type | Value |
    |---|---|---|
+   | `token` | Text | your `INGEST_TOKEN` |
+   | `amount` | Text | *Shortcut Input → Amount* |
+   | `merchant` | Text | *Shortcut Input → Merchant* |
+   | `name` | Text | *Shortcut Input → Name* (card) |
+   | `cardNumber` | Text | the card's number or last 4 digits (type it; Shortcuts doesn't provide it). Use one automation per card if you have several. Optional. |
+
+   The reply looks like:
+   ```json
+   { "ok": true, "id": 42, "duplicate": false,
+     "transaction": { "id": 42, "date": "2026-11-18", "type": "expense", "amount": 45.5, "currency": "HKD", "merchant": "Pacific Coffee", "card": "Visa ·4242" },
+     "prompt": "HK$45.50 · Pacific Coffee · Visa",
+     "categories": ["Dining", "Groceries", "Transport"] }
+   ```
+2. **Get Dictionary Value** → key `categories` from *Contents of URL*.
+3. **Choose from List** → the dictionary value. Tap the action's arrow and set **Prompt** to *Contents of URL → prompt* (Get Dictionary Value `prompt`).
+4. **Get Dictionary Value** → key `id` from *Contents of URL*.
+5. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/transaction/category`, POST, JSON body:
+
+   | Key | Type | Value |
+   |---|---|---|
+   | `token` | Text | your `INGEST_TOKEN` |
+   | `id` | Text | the `id` value from step 4 |
+   | `category` | Text | *Chosen Item* |
+
+Notes:
+- The card is linked by `cardNumber` first, then by the Wallet card name containing a card's name or last 4 digits (Finance → Credit cards).
+- `date` is optional and defaults to today. You can also send `"type": "income"` for refunds, `"category": "Dining"` to skip the picker, and `"currency": "JPY"` for a foreign purchase.
+- The same purchase sent twice is stored once; the reply still returns its `id`.
+- A Run Immediately automation can't open the picker on its own screen: iOS shows it as a notification. Tap it to choose. If you ignore it, the purchase is saved without a category.
+
+## 1b. Apple Pay inside apps and websites → "Log payment" (by hand)
+
+iOS only runs the Transaction automation when you **tap** a card at a terminal. Apple Pay inside an app or on a website does not trigger any automation, so log those with a regular Shortcut (add it to the Home Screen, or to Back Tap in Settings → Accessibility → Touch → Back Tap):
+
+1. **Ask for Input** (Number): "Amount" → Set Variable `amount`.
+2. **Ask for Input** (Text): "Merchant" → Set Variable `merchant`.
+3. **Choose from Menu** with your cards (e.g. "Visa", "Mox"); in each branch, **Text** with that card's last 4 digits → Set Variable `card`.
+4. Then the same steps as recipe 1, with `amount`, `merchant` and `cardNumber` = the variables above.
+
+---|---|---|
    | `amount` | Text | *Shortcut Input → Amount* |
    | `merchant` | Text | *Shortcut Input → Merchant* |
    | `name` | Text | *Shortcut Input → Name* (card) |

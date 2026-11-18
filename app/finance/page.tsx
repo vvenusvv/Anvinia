@@ -328,7 +328,6 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             <button className="btn col-span-2">Save</button>
           </form>
         </details>
-        <p className="muted mt-3 text-xs">Payments due show in the timetable and daily briefing. Apple Pay purchases are linked automatically when the Wallet card name contains the card name or last 4 digits.</p>
       </Card>
     </>
   );

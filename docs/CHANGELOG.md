@@ -1,0 +1,42 @@
+# Anvinia progress log
+
+What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
+
+## 2026-11-18
+
+- **Wallet Shortcut asks for a category.** After an Apple Pay tap, the app replies with the saved transaction, a ready-made prompt (e.g. "HK$45.50 · Pacific Coffee · Visa") and your category list; the Shortcut shows a picker and saves your choice through the new `/api/ingest/transaction/category` endpoint. The Shortcut can also send `cardNumber` (full number or last 4) to link the right card. *Action: update the Wallet automation (see `shortcuts/README.md`).*
+- **In-app Apple Pay payments:** iOS only runs Shortcuts automations for card taps, not for Apple Pay inside apps or websites. Added a "Log payment" Shortcut recipe for logging those by hand in a few seconds.
+- **Cleaner modules.** Removed the explanatory subtitles and footnotes from Finance, Habits, Health, Insights and Knowledge.
+- **This log.** Every change is now recorded here.
+- **Scheduler fixed.** A trailing `/` in the `APP_URL` GitHub secret made every scheduled run hit a redirect, so the morning briefing silently stopped after the rename. The scheduler now strips the slash and marks the run failed on any non-200 answer. GitHub also only ran the schedule 2–4 times a day, so cron-job.org (every 15 minutes) is now the recommended trigger.
+- **Gmail** counts unread mail in the Primary tab only.
+
+## 2026-11-17
+
+- **Renamed to Anvinia**, moved to `anvinia.vercel.app` and the `vvenusvv/Anvinia` repo. New favicon and home-screen icons.
+- **Credit cards:** add cards with their own statement and payment-due days; link transactions, instalments and subscriptions to a card; see the current cycle and last statement totals. Card payments appear in the timetable and briefing.
+- **Editing:** transactions, instalments and subscriptions can be edited.
+- **Currency per item:** transactions, instalments and subscriptions each have a currency; totals convert to the Settings currency at the daily rate (open.er-api.com).
+- **Dashboard:** Undo for a ticked reminder, overdue reminders marked, a "nothing left today" line, and a briefing status row (sent / not sent and why).
+- **News summaries with Gemini** (Flash-Lite), used when no Claude key is set.
+- **Shortcuts send the token in the JSON body** (`token` field). A token pasted into a header broke requests on iOS.
+- **Health:** import weight, body fat and BMI (new Body card); fields not sent are no longer cleared; repeated workouts are stored once. Sleep and resting heart rate are no longer shown.
+- **Removed:** Apple Reminders sync, CSV/PDF statement import, the fixed-cost checkbox, and Claude from the Settings list.
+- **Sign-in page** explains the app and the code sign-in steps.
+- **Mobile fixes:** date and time inputs no longer overflow on phones; the habits week row wraps.
+
+## 2026-11-16
+
+- **Redesign:** the dashboard became a "printed timetable" (yellow shell, ruled panels), with a recorded design system (`DESIGN.md`).
+- Added the ui-ux-pro-max and Impeccable design skills, and a list of suggested improvements (`docs/IMPROVEMENTS.md`).
+
+## 2026-11-15
+
+- **Deployed** on Vercel (Tokyo) with Supabase; GitHub Actions scheduler turned on.
+- **Sign in with a 6-digit email code** (works in the home-screen app and any browser).
+- News is fetched every morning.
+- Fixes for pages hanging in production: weather streams in with a fallback provider, and the database connection was made reliable. Added `/api/health` diagnostics and an error page.
+
+## 2026-11-14
+
+- **Phase 1 built:** dashboard, Finance (income and spending, subscriptions, instalments, monthly repayment), Habits (log, streaks, reminders), Health data ingest, basic news, and the daily briefing to Discord and Obsidian.

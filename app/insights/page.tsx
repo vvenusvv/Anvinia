@@ -11,7 +11,7 @@ export default async function InsightsPage() {
   const news = await newsFor(todayIn(s.timezone));
   return (
     <>
-      <PageHeader title="Insights" subtitle={`Topics: ${s.newsTopics.join(", ")}`} />
+      <PageHeader title="Insights" />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2" title="Today's news">
           {news.highlight && <p className="mb-4 leading-relaxed text-ink-2">{news.highlight}</p>}
@@ -28,7 +28,6 @@ export default async function InsightsPage() {
         </Card>
         <Card title="Actions" className="h-fit">
           <SendNow />
-          <p className="muted mt-3 text-xs">Newsletter and podcast downloads with a digest to-do list come in Phase 2. Edit feeds in Settings.</p>
         </Card>
       </div>
     </>
