@@ -30,7 +30,12 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 3. The `Scheduler` workflow runs every 30 minutes, at :03 and :33 past each hour (~1,490 runs/month, within the 2,000 free Actions minutes for private repos). It sends the briefing once a day after the **briefing time set in the app's Settings page**, and sends habit reminders at each habit's reminder time.
 4. **Test it:** Actions → Scheduler → *Run workflow* → `briefing-dry` returns the briefing without sending it, and `briefing` sends it now.
 
-> Set the briefing time (and habit reminder times) on :00 or :30. The run just after it sends them, usually within ~5–15 minutes, since GitHub sometimes delays scheduled runs.
+5. **Main trigger: cron-job.org.** GitHub delays or skips scheduled runs (in practice only 2–4 runs a day), so it is only the backup. At cron-job.org → *Create cronjob*:
+   - URL `https://anvinia.vercel.app/api/cron/tick`, every 15 minutes
+   - Advanced: method **POST**, header `Authorization` = `Bearer <CRON_SECRET>`, notify on failure
+   - *Test run* should return `{"today":…}`. Each briefing and reminder is sent only once, whichever trigger runs first.
+
+> Briefings and habit reminders go out on the first run after their set time, so within ~15 minutes.
 
 ## 4. Discord
 1. In your server, go to Server Settings → Integrations → Webhooks → New Webhook.

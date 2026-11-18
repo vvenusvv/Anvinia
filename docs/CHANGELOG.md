@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-18
 
+- **cron-job.org is now the scheduler** (every 15 minutes), with GitHub Actions kept as a backup. Briefings and habit reminders arrive within ~15 minutes of their set time. Setup steps are in `docs/SETUP.md`.
 - **Wallet Shortcut asks for a category.** After an Apple Pay tap, the app replies with the saved transaction, a ready-made prompt (e.g. "HK$45.50 · Pacific Coffee · Visa") and your category list; the Shortcut shows a picker and saves your choice through the new `/api/ingest/transaction/category` endpoint. The Shortcut can also send `cardNumber` (full number or last 4) to link the right card. *Action: update the Wallet automation (see `shortcuts/README.md`).*
 - **In-app Apple Pay payments:** iOS only runs Shortcuts automations for card taps, not for Apple Pay inside apps or websites. Added a "Log payment" Shortcut recipe for logging those by hand in a few seconds.
 - **Cleaner modules.** Removed the explanatory subtitles and footnotes from Finance, Habits, Health, Insights and Knowledge.
