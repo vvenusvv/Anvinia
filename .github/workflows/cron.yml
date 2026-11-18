@@ -2,10 +2,9 @@ name: Scheduler
 
 on:
   schedule:
-    # Every 30 min at :03 and :33 (just past the busy top of the hour, so GitHub
-    # delays less). ~1,490 runs/month, within the 2,000 free Actions minutes for
-    # private repos. Set briefing times on :00 or :30 to match.
-    - cron: "3,33 * * * *"
+    # Backup only: cron-job.org calls the tick every 15 min. Every 2 hours at :07
+    # (off the busy top of the hour) is ~360 runs/month of the 2,000 free minutes.
+    - cron: "7 */2 * * *"
   workflow_dispatch:
     inputs:
       action:

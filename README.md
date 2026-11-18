@@ -21,7 +21,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | | |
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
-| Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup) call `/api/cron/tick`; the app decides what is due |
+| Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup, every 2 h) call `/api/cron/tick`; the app decides what is due |
 | AI | Gemini (or Claude) API: news selection and summaries |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 

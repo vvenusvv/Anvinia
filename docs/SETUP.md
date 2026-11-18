@@ -27,7 +27,7 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 2. Add two secrets:
    - `APP_URL`
    - `CRON_SECRET` (the same value as in Vercel)
-3. The `Scheduler` workflow runs every 30 minutes, at :03 and :33 past each hour (~1,490 runs/month, within the 2,000 free Actions minutes for private repos). It sends the briefing once a day after the **briefing time set in the app's Settings page**, and sends habit reminders at each habit's reminder time.
+3. The `Scheduler` workflow is the backup trigger: every 2 hours at :07 (~360 runs/month of the 2,000 free Actions minutes for private repos). It sends the briefing once a day after the **briefing time set in the app's Settings page**, and sends habit reminders at each habit's reminder time.
 4. **Test it:** Actions → Scheduler → *Run workflow* → `briefing-dry` returns the briefing without sending it, and `briefing` sends it now.
 
 5. **Main trigger: cron-job.org.** GitHub delays or skips scheduled runs (in practice only 2–4 runs a day), so it is only the backup. At cron-job.org → *Create cronjob*:
