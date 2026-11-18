@@ -1,6 +1,14 @@
 // Gmail API via OAuth refresh token (scope: gmail.readonly). See docs/SETUP.md.
 export type UnreadMail = { count: number; top: { from: string; subject: string }[] };
 
+// Read a Google reply, surfacing the HTTP status instead of a bare JSON parse error.
+export async function readJson(r: Response, what: string) {
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${what} ${r.status}${text ? `: ${text.slice(0, 160)}` : " (empty reply)"}`);
+  if (!text) throw new Error(`${what} ${r.status}: empty reply`);
+  return JSON.parse(text);
+}
+
 async function accessToken(): Promise<string> {
   const { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN } = process.env;
   if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) throw new Error("Gmail is not configured");
@@ -12,8 +20,7 @@ async function accessToken(): Promise<string> {
       refresh_token: GMAIL_REFRESH_TOKEN, grant_type: "refresh_token",
     }),
   });
-  if (!r.ok) throw new Error(`Google OAuth ${r.status}`);
-  return (await r.json()).access_token;
+  return (await readJson(r, "Google OAuth")).access_token;
 }
 
 export function gmailConfigured() {
@@ -27,12 +34,11 @@ export async function getUnread(limit = 5): Promise<UnreadMail> {
   const base = "https://gmail.googleapis.com/gmail/v1/users/me";
   // Primary tab only (not Promotions/Social/Updates/Forums). Listing ids gives an exact count;
   // shortcut: capped at 500 unread, upgrade to paging if that's ever not enough.
-  const list = await fetch(`${base}/messages?q=${encodeURIComponent("is:unread in:inbox category:primary")}&maxResults=500&fields=messages(id)`, { headers: h, signal }).then((r) => r.json());
-  if (list.error) throw new Error(`Gmail ${list.error.code}: ${list.error.message}`);
+  const list = await fetch(`${base}/messages?q=${encodeURIComponent("is:unread in:inbox category:primary")}&maxResults=500&fields=messages(id)`, { headers: h, signal }).then((r) => readJson(r, "Gmail list"));
   const ids: { id: string }[] = list.messages ?? [];
   const top = await Promise.all(
     ids.slice(0, limit).map(async (m) => {
-      const msg = await fetch(`${base}/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`, { headers: h, signal }).then((r) => r.json());
+      const msg = await fetch(`${base}/messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`, { headers: h, signal }).then((r) => readJson(r, "Gmail message"));
       const get = (n: string) => msg.payload?.headers?.find((x: { name: string }) => x.name === n)?.value ?? "";
       return { from: get("From").replace(/<.*>/, "").replace(/"/g, "").trim(), subject: get("Subject") || "(no subject)" };
     }),
