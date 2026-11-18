@@ -5,8 +5,8 @@ export type UnreadMail = { count: number; top: { from: string; subject: string }
 export async function readJson(r: Response, what: string) {
   const text = await r.text();
   if (!r.ok) throw new Error(`${what} ${r.status}${text ? `: ${text.slice(0, 160)}` : " (empty reply)"}`);
-  if (!text) throw new Error(`${what} ${r.status}: empty reply`);
-  return JSON.parse(text);
+  // Google answers 204 with no body when a `fields=` filter leaves nothing, e.g. zero unread mail.
+  return text ? JSON.parse(text) : {};
 }
 
 async function accessToken(): Promise<string> {

@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-18
 
+- **Gmail fixed for an empty inbox.** When the Primary tab has no unread mail, Google sends back an empty reply, and the app treated that as an error ("Gmail not connected"). The briefing now shows "0 unread in Primary". No action needed.
 - **Clearer Gmail errors.** The briefing showed "Gmail: Unexpected end of JSON input", which hid what Google actually replied. It now shows the HTTP status and Google's message (e.g. "Google OAuth 400: invalid_grant"). *Action: tap Settings → "Send today's briefing now" and send me the new Gmail line.*
 - **cron-job.org is now the scheduler** (every 15 minutes), with GitHub Actions kept as a backup every 2 hours (about 360 of the 2,000 free Actions minutes a month). Briefings and habit reminders arrive within ~15 minutes of their set time. Setup steps are in `docs/SETUP.md`.
 - **Wallet Shortcut asks for a category.** After an Apple Pay tap, the app replies with the saved transaction, a ready-made prompt (e.g. "HK$45.50 · Pacific Coffee · Visa") and your category list; the Shortcut shows a picker and saves your choice through the new `/api/ingest/transaction/category` endpoint. The Shortcut can also send `cardNumber` (full number or last 4) to link the right card. *Action: update the Wallet automation (see `shortcuts/README.md`).*

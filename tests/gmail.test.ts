@@ -11,7 +11,7 @@ describe("readJson", () => {
   it("includes Google's error text", async () => {
     await expect(readJson(new Response('{"error":"invalid_grant"}', { status: 400 }), "Google OAuth")).rejects.toThrow("invalid_grant");
   });
-  it("names the status on an empty success reply", async () => {
-    await expect(readJson(new Response("", { status: 200 }), "X")).rejects.toThrow("X 200: empty reply");
+  it("treats 204 No Content (zero unread) as an empty result", async () => {
+    expect(await readJson(new Response(null, { status: 204 }), "Gmail list")).toEqual({});
   });
 });
