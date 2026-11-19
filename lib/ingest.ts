@@ -28,3 +28,11 @@ export const looseDate = z.string().optional().transform((v, ctx) => {
 export async function readJson(req: Request): Promise<unknown> {
   try { return await req.json(); } catch { return null; }
 }
+
+/** Daily Health Shortcut (Apple Health, with activity from the Apple Watch). */
+export const HealthBody = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  steps: optionalInt, activeKcal: optionalInt, exerciseMin: optionalInt,
+  weightKg: optionalDecimal, bmi: optionalDecimal,
+  bodyFatPct: optionalDecimal.transform((v) => (v != null && v > 0 && v <= 1 ? v * 100 : v)), // Shortcuts may send 0.213 for 21.3 %
+});

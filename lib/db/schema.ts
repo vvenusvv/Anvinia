@@ -87,26 +87,15 @@ export const habitLogs = pgTable("habit_logs", {
   date: date("date").notNull(),
 }, (t) => [uniqueIndex("habit_logs_unique").on(t.habitId, t.date)]);
 
-// ---------- Health (phase 2, ingest ready now) ----------
+// ---------- Health ----------
 export const healthDaily = pgTable("health_daily", {
   date: date("date").primaryKey(),
   steps: integer("steps"),
-  sleepMin: integer("sleep_min"),
-  restingHr: integer("resting_hr"),
   activeKcal: integer("active_kcal"),
+  exerciseMin: integer("exercise_min"), // Apple Watch exercise ring (運動分鐘)
   weightKg: numeric("weight_kg", { precision: 5, scale: 2 }),
   bodyFatPct: numeric("body_fat_pct", { precision: 4, scale: 1 }),
   bmi: numeric("bmi", { precision: 4, scale: 1 }),
-});
-
-export const workouts = pgTable("workouts", {
-  id: serial("id").primaryKey(),
-  date: date("date").notNull(),
-  type: text("type").notNull(),
-  durationMin: integer("duration_min").notNull(),
-  kcal: integer("kcal"),
-  notes: text("notes"),
-  createdAt: createdAt(),
 });
 
 // ---------- Insights (phase 2) ----------

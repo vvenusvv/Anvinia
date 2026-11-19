@@ -87,16 +87,10 @@ await db.insert(schema.reminders).values([
 
 for (let i = 0; i < 14; i++) {
   await db.insert(schema.healthDaily).values({
-    date: addDays(today, -i), steps: 6200 + ((i * 1371) % 5200), activeKcal: 360 + ((i * 37) % 220),
+    date: addDays(today, -i), steps: 6200 + ((i * 1371) % 5200), activeKcal: 360 + ((i * 37) % 220), exerciseMin: 12 + ((i * 17) % 40),
     weightKg: (61.2 + i * 0.05).toFixed(2), bodyFatPct: (24.1 + i * 0.03).toFixed(1), bmi: (22.5 + i * 0.02).toFixed(1),
   }).onConflictDoNothing();
 }
-await db.insert(schema.workouts).values([
-  { date: addDays(today, -2), type: "Running", durationMin: 32, kcal: 340 },
-  { date: addDays(today, -3), type: "Strength", durationMin: 45, kcal: 260 },
-  { date: addDays(today, -5), type: "Yoga", durationMin: 30, kcal: 120 },
-  { date: addDays(today, -7), type: "Running", durationMin: 28, kcal: 300 },
-]);
 
 const news = [
   ["Tech Wire", "Chipmakers lift forecasts as AI demand stays strong", "Several suppliers raised full-year guidance, citing data-centre orders."],

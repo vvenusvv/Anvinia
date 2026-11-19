@@ -1,0 +1,1 @@
+ALTER TABLE "health_daily" ADD COLUMN "exercise_min" integer;

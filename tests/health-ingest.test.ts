@@ -9,3 +9,14 @@ describe("health decimals", () => {
     expect(optionalDecimal.parse(undefined)).toBeNull();
   });
 });
+
+import { HealthBody } from "@/lib/ingest";
+
+describe("health ingest body", () => {
+  it("reads exercise minutes and ignores fields the Shortcut no longer sends", () => {
+    const b = HealthBody.parse({ exerciseMin: "32", steps: 9000, sleepMin: 400, workouts: [] });
+    expect(b.exerciseMin).toBe(32);
+    expect(b).not.toHaveProperty("sleepMin");
+    expect(b).not.toHaveProperty("workouts");
+  });
+});

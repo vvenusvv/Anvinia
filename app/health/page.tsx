@@ -17,7 +17,6 @@ export default async function HealthPage() {
   const today = todayIn(s.timezone);
   const db = await getDb();
   const days = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -13))).orderBy(desc(schema.healthDaily.date));
-  const workouts = await db.select().from(schema.workouts).where(gte(schema.workouts.date, addDays(today, -30))).orderBy(desc(schema.workouts.date));
   const body = await db.select().from(schema.healthDaily)
     .where(or(isNotNull(schema.healthDaily.weightKg), isNotNull(schema.healthDaily.bodyFatPct), isNotNull(schema.healthDaily.bmi)))
     .orderBy(desc(schema.healthDaily.date)).limit(10);
@@ -31,7 +30,7 @@ export default async function HealthPage() {
   };
   const thisWeek = days.filter((d) => d.date > addDays(today, -7));
   const lastWeek = days.filter((d) => d.date <= addDays(today, -7));
-  const delta = (k: "steps") => {
+  const delta = (k: "steps" | "exerciseMin") => {
     const a = avg(thisWeek.map((d) => d[k])), b = avg(lastWeek.map((d) => d[k]));
     return a != null && b ? `${a >= b ? "▲" : "▼"} ${Math.abs(Math.round(((a - b) / b) * 100))}% vs last week` : undefined;
   };
@@ -40,34 +39,23 @@ export default async function HealthPage() {
       <PageHeader title="Health" />
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Stat label="Avg steps" value={avg(thisWeek.map((d) => d.steps))?.toLocaleString(s.locale) ?? "—"} hint={delta("steps")} />
-        <Stat label="Workouts (7d)" value={workouts.filter((w) => w.date > addDays(today, -7)).length} />
+        <Stat label="Avg exercise" value={avg(thisWeek.map((d) => d.exerciseMin)) != null ? `${avg(thisWeek.map((d) => d.exerciseMin))} min` : "—"} hint={delta("exerciseMin")} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4">
         <Card title="Last 14 days">
           {days.length ? (
             <table className="tabular w-full text-sm">
-              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Active kcal</th></tr></thead>
+              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Exercise</th><th>Active kcal</th></tr></thead>
               <tbody>{days.map((d) => (
                 <tr key={d.date} className="border-t border-hairline">
-                  <td className="py-1.5">{formatDay(d.date, s.locale)}</td><td>{d.steps ?? "—"}</td>
+                  <td className="py-1.5">{formatDay(d.date, s.locale)}</td><td>{d.steps ?? "—"}</td><td>{d.exerciseMin != null ? `${d.exerciseMin} min` : "—"}</td>
                   <td>{d.activeKcal ?? "—"}</td>
                 </tr>))}
               </tbody>
             </table>
           ) : <Empty>No data yet. Set up the Health Shortcut (see shortcuts/README.md).</Empty>}
         </Card>
-        <Card title="Exercise log (30 days)">
-          <ul className="divide-hair text-sm">
-            {workouts.map((w) => (
-              <li key={w.id} className="flex justify-between py-2">
-                <span><span className="font-medium">{w.type}</span><span className="muted block text-xs">{formatDay(w.date, s.locale)}{w.notes ? ` · ${w.notes}` : ""}</span></span>
-                <span className="tabular text-right">{w.durationMin} min<span className="muted block text-xs">{w.kcal ? `${w.kcal} kcal` : ""}</span></span>
-              </li>
-            ))}
-            {!workouts.length && <Empty>No workouts logged</Empty>}
-          </ul>
-        </Card>
-        <Card title="Body" className="lg:col-span-2">
+        <Card title="Body">
           <div className="mb-3 grid grid-cols-3 gap-3">
             <Stat label="Weight" value={latest("weightKg") != null ? `${Number(latest("weightKg")).toFixed(1)} kg` : "—"} hint={change("weightKg", " kg")} />
             <Stat label="Body fat" value={latest("bodyFatPct") != null ? `${latest("bodyFatPct")}%` : "—"} hint={change("bodyFatPct", "%")} />

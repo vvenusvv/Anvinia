@@ -77,9 +77,9 @@ Duplicates (the same purchase sent twice) are ignored.
 
 ---
 
-## 2. Apple Health → Health page (steps, workouts, weight, body fat, BMI)
+## 2. Apple Health → Health page (steps, exercise minutes, active energy, weight, body fat, BMI)
 
-**Xiaomi:** in **Mi Fitness** (or Zepp Life), go to Profile → Add accounts → Apple Health and allow all categories. Band and scale data then reach this Shortcut through Apple Health.
+**Sources:** steps, exercise minutes and active energy come from the Apple Watch. For the smart scale, let its app (e.g. Mi Fitness) write weight, body fat and BMI to Apple Health.
 
 **Trigger:** Automation → **Time of Day** 23:30 daily → *Run Immediately*.
 
@@ -88,14 +88,11 @@ Duplicates (the same purchase sent twice) are ignored.
 | Variable | Find Health Samples where… | Then |
 |---|---|---|
 | `steps` | Type *Steps*, Start Date *is today* | Calculate Statistics → Sum |
+| `exercise` | Type *運動分鐘 (Exercise Minutes)*, Start Date *is today* | Calculate Statistics → Sum |
 | `kcal` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
 | `weight` | Type *Weight*, sorted by Start Date *Latest First*, Limit 1 | (none) |
 | `fat` | Type *Body Fat Percentage*, Latest First, Limit 1 | (none) |
 | `bmi` | Type *Body Mass Index*, Latest First, Limit 1 | (none) |
-
-Workouts (optional): **Find Health Samples** where Type *Workouts*, Start Date *is today*. Then **Repeat with Each**:
-- **Dictionary** with `type` = Repeat Item → *Workout Type*, `durationMin` = Repeat Item → *Duration* (in minutes), `kcal` = Repeat Item → *Active Energy*
-- **Add to Variable** `workouts`
 
 Last action, **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/health`, POST, JSON body:
 
@@ -103,17 +100,16 @@ Last action, **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/heal
 |---|---|---|
 | `token` | Text | your `INGEST_TOKEN` |
 | `steps` | Number | steps |
+| `exerciseMin` | Number | exercise |
 | `activeKcal` | Number | kcal |
 | `weightKg` | Number | weight |
 | `bodyFatPct` | Number | fat |
 | `bmi` | Number | bmi |
-| `workouts` | Array | workouts |
 
 Notes:
 - Numbers may be sent as text; units like "kg" or "%" are stripped. Body fat as 0.213 or 21.3 both mean 21.3 %.
 - Fields you leave out are not cleared, so a separate scale Shortcut can send only weight, body fat and BMI.
-- The same workout (type and duration) sent twice on one day is stored once.
-- `sleepMin` and `restingHr` are also accepted.
+- Workouts can't be sent: Shortcuts' Find Health Samples has no Workouts (體能訓練) type. The daily exercise minutes stand in for them.
 
 ---
 
