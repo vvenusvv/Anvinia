@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { summariseNewsGemini } from "@/lib/integrations/gemini";
+import { summariseNewsGemini, summariseTrendsGemini } from "@/lib/integrations/gemini";
 
 const items = [
   { title: "A", url: "https://a", source: "BBC", snippet: "a" },
@@ -30,5 +30,23 @@ describe("Gemini timeout", () => {
   it("names the model and the wait", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Object.assign(new Error("aborted"), { name: "TimeoutError" })));
     await expect(summariseNewsGemini(items, [])).rejects.toThrow(/Gemini \(gemini-flash-lite-latest\) didn't answer within 40s/);
+  });
+});
+
+describe("Gemini weekly trends", () => {
+  it("sends the trends schema and maps indices back to stored items", async () => {
+    process.env.GEMINI_API_KEY = "test";
+    const src = [
+      { title: "A", url: "https://a", source: "TLDR AI", snippet: null },
+      { title: "B", url: "https://b", source: "Hacker News", snippet: "b" },
+    ];
+    const out = { trends: [{ title: "T", why: "w", items: [0, 1, 5] }], tools: [1] };
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(out) }] } }] })));
+    vi.stubGlobal("fetch", fetch);
+    const d = await summariseTrendsGemini(src);
+    expect(d.trends[0].links.map((l) => l.url)).toEqual(["https://a", "https://b"]);
+    expect(d.tools.map((l) => l.url)).toEqual(["https://b"]);
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.responseSchema.required).toEqual(["trends", "tools"]);
   });
 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FeedItem } from "./rss";
+import { pickTrends, TRENDS_SYSTEM, TrendsOut, trendsPrompt, type TrendDigest, type TrendSource } from "@/lib/modules/insights/trends-logic";
 
 // Lite: picking and summarising headlines needs speed, not depth (full Flash took over 40 s).
 // "latest" alias so the app keeps working when Google retires a model version.
@@ -57,16 +58,16 @@ const schema = {
   required: ["highlight", "items"],
 };
 
-/** Picks and summarises stories via the Gemini REST API (no SDK needed). */
-export async function summariseNewsGemini(items: FeedItem[], topics: string[], max = 8) {
+/** One structured-JSON call to the Gemini REST API (no SDK needed); returns the parsed JSON. */
+async function generateJson(system: string, prompt: string, responseSchema: object): Promise<unknown> {
   const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: NEWS_SYSTEM }] },
-      contents: [{ role: "user", parts: [{ text: newsPrompt(items, topics, max) }] }],
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
-        responseMimeType: "application/json", responseSchema: schema,
+        responseMimeType: "application/json", responseSchema,
         // Default dynamic thinking made this take over a minute; summaries don't need it.
         ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
       },
@@ -81,5 +82,35 @@ export async function summariseNewsGemini(items: FeedItem[], topics: string[], m
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${j?.error?.message ?? res.statusText}`);
   const text = j?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
   if (!text) throw new Error(`Gemini returned no text (${j?.candidates?.[0]?.finishReason ?? j?.promptFeedback?.blockReason ?? "unknown"})`);
-  return pickStories(items, NewsDigest.parse(JSON.parse(text)), max);
+  return JSON.parse(text);
+}
+
+/** Picks and summarises stories via Gemini. */
+export async function summariseNewsGemini(items: FeedItem[], topics: string[], max = 8) {
+  return pickStories(items, NewsDigest.parse(await generateJson(NEWS_SYSTEM, newsPrompt(items, topics, max), schema)), max);
+}
+
+const trendsSchema = {
+  type: "OBJECT",
+  properties: {
+    trends: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING", description: "short trend title" },
+          why: { type: "STRING", description: "1-2 sentences: what is happening and why it matters" },
+          items: { type: "ARRAY", items: { type: "INTEGER" }, description: "indices of 2-3 example items from at least 2 sources" },
+        },
+        required: ["title", "why", "items"],
+      },
+    },
+    tools: { type: "ARRAY", items: { type: "INTEGER" }, description: "indices of up to 5 new tools worth a look" },
+  },
+  required: ["trends", "tools"],
+};
+
+/** Weekly trends summary over the stored feed items. */
+export async function summariseTrendsGemini(items: TrendSource[]): Promise<TrendDigest> {
+  return pickTrends(items, TrendsOut.parse(await generateJson(TRENDS_SYSTEM, trendsPrompt(items), trendsSchema)));
 }
