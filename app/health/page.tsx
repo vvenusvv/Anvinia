@@ -1,9 +1,11 @@
 import { desc, gte, isNotNull, or } from "drizzle-orm";
 import { Card, PageHeader, Stat, Empty } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
-import { addDays, todayIn } from "@/lib/dates";
+import { addDays, daysBetween, todayIn } from "@/lib/dates";
 import { getDb, schema } from "@/lib/db";
 import { formatDay } from "@/lib/format";
+import { TrendChart } from "@/components/TrendChart";
+import { weeklyTotals } from "@/lib/modules/health/trend";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,10 @@ export default async function HealthPage() {
   const today = todayIn(s.timezone);
   const db = await getDb();
   const days = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -13))).orderBy(desc(schema.healthDaily.date));
+  const year = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -364))).orderBy(schema.healthDaily.date);
+  const weighIns = year.filter((d) => d.weightKg != null);
+  const weeks = weeklyTotals(year, today);
+  const month = (d?: string) => (d ? formatDay(d, s.locale, { month: "short" }) : "");
   const body = await db.select().from(schema.healthDaily)
     .where(or(isNotNull(schema.healthDaily.weightKg), isNotNull(schema.healthDaily.bodyFatPct), isNotNull(schema.healthDaily.bmi)))
     .orderBy(desc(schema.healthDaily.date)).limit(10);
@@ -42,6 +48,15 @@ export default async function HealthPage() {
         <Stat label="Avg exercise" value={avg(thisWeek.map((d) => d.exerciseMin)) != null ? `${avg(thisWeek.map((d) => d.exerciseMin))} min` : "—"} hint={delta("exerciseMin")} />
       </div>
       <div className="grid gap-4">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <TrendChart title="Weight · 12 months" unit="kg" kind="dots"
+            value={weighIns.length ? `${Number(weighIns[weighIns.length - 1].weightKg).toFixed(1)} kg` : undefined}
+            points={weighIns.map((d) => ({ x: daysBetween(weighIns[0].date, d.date), y: Number(d.weightKg) }))}
+            xLabels={[month(weighIns[0]?.date), month(weighIns[weighIns.length - 1]?.date)]} />
+          <TrendChart title="Exercise · weekly minutes · 12 months" unit="min/week" kind="bars"
+            points={weeks.map((w) => ({ x: daysBetween(weeks[0].week, w.week), y: w.total }))}
+            xLabels={[month(weeks[0]?.week), month(weeks[weeks.length - 1]?.week)]} />
+        </div>
         <Card title="Last 14 days">
           {days.length ? (
             <table className="tabular w-full text-sm">

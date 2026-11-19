@@ -85,10 +85,17 @@ await db.insert(schema.reminders).values([
   { title: "Call mum", dueAt: new Date(`${today}T11:00:00Z`) },
 ]);
 
-for (let i = 0; i < 14; i++) {
+// A year of history: the Watch for the last ~8 months, a weigh-in every Saturday drifting down.
+for (let i = 0; i < 365; i++) {
+  const date = addDays(today, -i);
+  const saturday = new Date(`${date}T00:00:00Z`).getUTCDay() === 6;
   await db.insert(schema.healthDaily).values({
-    date: addDays(today, -i), steps: 6200 + ((i * 1371) % 5200), activeKcal: 360 + ((i * 37) % 220), exerciseMin: 12 + ((i * 17) % 40),
-    weightKg: (61.2 + i * 0.05).toFixed(2), bodyFatPct: (24.1 + i * 0.03).toFixed(1), bmi: (22.5 + i * 0.02).toFixed(1),
+    date, steps: 6200 + ((i * 1371) % 5200), activeKcal: 360 + ((i * 37) % 220),
+    exerciseMin: i < 240 ? 12 + ((i * 17) % 40) + (i < 120 ? 8 : 0) : null,
+    ...(saturday ? {
+      weightKg: (61.2 + i * 0.006 + ((i * 7) % 5) * 0.1).toFixed(2),
+      bodyFatPct: (24.1 + i * 0.004).toFixed(1), bmi: (22.5 + i * 0.002).toFixed(1),
+    } : {}),
   }).onConflictDoNothing();
 }
 
