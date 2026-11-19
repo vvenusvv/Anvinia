@@ -68,3 +68,21 @@ describe("weekly trends input", () => {
     expect(trendsPath("Daily Briefings", "2026-W47")).toBe("Weekly Trends/2026-W47.md");
   });
 });
+
+describe("weekly trends review fixes", () => {
+  const long = (t: string): TrendSource => ({ title: t.repeat(60), url: `https://www.producthunt.com/products/${t}?utm_campaign=producthunt-atom-posts-feed&utm_medium=rss-feed&utm_source=producthunt-atom-posts-feed`, source: "Product Hunt", snippet: null });
+  it("Discord fields never cut a link in half", () => {
+    const tools = ["a", "b", "c", "d", "e"].map(long);
+    const d = { trends: [{ title: "T", why: "w".repeat(400), links: [long("f"), long("g"), { ...long("h"), source: "HN" }] }], tools };
+    for (const f of renderTrendsDiscord(d, meta).embeds![0].fields!) {
+      expect(f.value.length).toBeLessThanOrEqual(1024);
+      for (const line of f.value.split("\n").filter((l) => l.includes("]("))) expect(line).toMatch(/\) · \S/);
+    }
+  });
+  it("pickTrends strips links the model wrote into titles and explanations", () => {
+    const d = pickTrends(items, { trends: [{ title: "Go [here](https://evil.x)", why: "See [docs](https://evil.x) or http://bad.y now", items: [0, 1] }], tools: [] });
+    const t = d.trends[0];
+    expect(t.title + t.why).not.toMatch(/https?:|\[|\]/);
+    expect(t.why).toContain("now");
+  });
+});

@@ -52,13 +52,6 @@ export async function tick(now = new Date()) {
     try { trends.collect = await collectTrendItems(today, s.trendsFeeds); }
     catch (e) { await release(`trends-collect:${today}`); trends.collect = { error: (e as Error).message }; }
   }
-  const weekKey = `trends:${isoWeek(today)}`;
-  if (trendsDue(s, today, hhmm) && geminiConfigured() && (await claim(weekKey))) {
-    try { trends.weekly = await runWeeklyTrends(today, []); } // today's items were collected above
-    catch (e) { await release(weekKey); trends.weekly = { error: (e as Error).message }; }
-  }
-  if (Object.keys(trends).length) log.trends = trends;
-
   if (hhmm >= s.briefingTime && (await claim(`briefing:${today}`))) {
     try {
       log.briefing = await runDailyBriefing();
@@ -67,6 +60,15 @@ export async function tick(now = new Date()) {
       log.briefing = { error: (e as Error).message };
     }
   }
+
+  // Weekly summary waits for a tick that did no other slow work (collect, news, briefing): Gemini's 40 s plus those
+  // could pass the 60 s limit, and a killed run never releases its claim (the week would be lost).
+  const weekKey = `trends:${isoWeek(today)}`;
+  if (!trends.collect && !log.news && !log.briefing && trendsDue(s, today, hhmm) && geminiConfigured() && (await claim(weekKey))) {
+    try { trends.weekly = await runWeeklyTrends(today, []); } // today's items were collected on an earlier tick
+    catch (e) { await release(weekKey); trends.weekly = { error: (e as Error).message }; }
+  }
+  if (Object.keys(trends).length) log.trends = trends;
 
   const due = (await habitsWithStats(today)).filter((h) => h.reminderTime && h.dueToday && !h.doneToday && hhmm >= h.reminderTime.slice(0, 5));
   const pinged: string[] = [];

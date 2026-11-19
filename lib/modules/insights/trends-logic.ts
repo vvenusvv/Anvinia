@@ -13,13 +13,16 @@ export const TrendsOut = z.object({
 export type TrendDigest = { trends: { title: string; why: string; links: TrendSource[] }[]; tools: TrendSource[] };
 export type TrendMeta = { week: string; start: ISODate; end: ISODate };
 
+/** Model-written text must not carry links: drop Markdown link targets, bare URLs and brackets. */
+const plain = (s: string) => s.replace(/\]\([^)]*\)/g, "").replace(/https?:\/\/\S+/g, "").replace(/[[\]]/g, "").replace(/\s{2,}/g, " ").trim();
+
 const uniq = (xs: number[], items: TrendSource[]) => [...new Set(xs)].filter((i) => items[i]).map((i) => items[i]);
 
 /** Maps the model's indices back to stored items; links always come from our data, never from the model. */
 export function pickTrends(items: TrendSource[], out: z.infer<typeof TrendsOut>): TrendDigest {
   return {
     trends: out.trends
-      .map((t) => ({ title: t.title, why: t.why, links: uniq(t.items, items).slice(0, 3) }))
+      .map((t) => ({ title: plain(t.title), why: plain(t.why), links: uniq(t.items, items).slice(0, 3) }))
       .filter((t) => new Set(t.links.map((l) => l.source)).size >= 2)
       .slice(0, 5),
     tools: uniq(out.tools, items).slice(0, 5),
@@ -60,16 +63,20 @@ export function renderTrendsMarkdown(d: TrendDigest, m: TrendMeta): string {
   return L.join("\n");
 }
 
+/** Joins whole lines while they fit, so a link is never cut in half. */
+const fit = (lines: string[], max: number) =>
+  lines.reduce((out, l) => (out.length + l.length + 1 <= max ? (out ? `${out}\n${l}` : l) : out), "");
+
 /** One embed; clips keep it under Discord's limits (field 1024, name 256, 6000 per message). */
 export function renderTrendsDiscord(d: TrendDigest, m: TrendMeta, appUrl?: string): DiscordPayload {
   const link = (l: TrendSource) => `[${clip(esc(l.title), 80)}](${l.url}) · ${l.source}`;
   const fields = d.trends.map((t, i) => ({
     name: clip(`${i + 1}. ${t.title}`, 80),
-    // 5 × (80 + 950) + tools 600 stays under 6000; the outer clip only bites on very long URLs
-    value: clip([clip(t.why, 400), ...t.links.map((l) => `• ${link(l)}`)].join("\n"), 950),
+    // 5 × (80 + 950) + tools 600 stays under 6000
+    value: fit([clip(t.why, 400), ...t.links.map((l) => `• ${link(l)}`)], 950),
     inline: false,
   }));
-  if (d.tools.length) fields.push({ name: "New tools worth a look", value: clip(d.tools.map(link).join("\n"), 600), inline: false });
+  if (d.tools.length) fields.push({ name: "New tools worth a look", value: fit(d.tools.map(link), 600) || "—", inline: false });
   return {
     embeds: [{
       title: `Weekly trends · ${period(m)}`,
