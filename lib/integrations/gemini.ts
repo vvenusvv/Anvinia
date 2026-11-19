@@ -76,8 +76,13 @@ async function generateJson(system: string, prompt: string, responseSchema: obje
   }).catch((e: Error) => {
     throw new Error(e.name === "TimeoutError" ? `Gemini (${MODEL}) didn't answer within ${TIMEOUT_S}s` : `Gemini request failed: ${e.message}`);
   });
-  let res = await call(true);
-  if (res.status === 400) res = await call(false); // model without thinkingLevel "minimal": retry with its default
+  let thinking = true;
+  let res = await call(thinking);
+  if (res.status === 400) res = await call((thinking = false)); // model without thinkingLevel "minimal": retry with its default
+  if (res.status === 503) { // "high demand" is usually brief and answers fast, so one retry fits in the tick
+    await new Promise((r) => setTimeout(r, 3000));
+    res = await call(thinking);
+  }
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${j?.error?.message ?? res.statusText}`);
   const text = j?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");

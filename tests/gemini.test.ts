@@ -50,3 +50,19 @@ describe("Gemini weekly trends", () => {
     expect(body.generationConfig.responseSchema.required).toEqual(["trends", "tools"]);
   });
 });
+
+describe("Gemini busy", () => {
+  it("retries once after a 503", async () => {
+    vi.useFakeTimers();
+    const ok = { highlight: "H", items: [] };
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "high demand" } }), { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(ok) }] } }] })));
+    vi.stubGlobal("fetch", fetch);
+    const p = summariseNewsGemini(items, []);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect((await p).highlight).toBe("H");
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+});
