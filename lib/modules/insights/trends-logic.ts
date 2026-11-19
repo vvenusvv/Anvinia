@@ -80,3 +80,14 @@ export function renderTrendsDiscord(d: TrendDigest, m: TrendMeta, appUrl?: strin
     }],
   };
 }
+
+/** The week's items for Gemini (caller passes newest first); null when there is nothing to summarise. */
+export function buildTrendsInput(rows: TrendSource[]): TrendSource[] | null {
+  return rows.length ? rows.slice(0, 600) : null; // cap keeps the call inside the tick's time limit
+}
+
+/** Obsidian path: a "Weekly Trends" folder next to the daily briefings folder. */
+export function trendsPath(briefingFolder: string, week: string) {
+  const parent = briefingFolder.includes("/") ? briefingFolder.slice(0, briefingFolder.lastIndexOf("/") + 1) : "";
+  return `${parent}Weekly Trends/${week}.md`;
+}

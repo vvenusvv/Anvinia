@@ -55,3 +55,16 @@ describe("weekly trends digest", () => {
     expect(md).toContain("[A](https://e/A)");
   });
 });
+
+import { buildTrendsInput, trendsPath } from "@/lib/modules/insights/trends-logic";
+
+describe("weekly trends input", () => {
+  it("buildTrendsInput returns null with no items", () => {
+    expect(buildTrendsInput([])).toBeNull();
+    expect(buildTrendsInput(Array(700).fill(items[0]))!.length).toBe(600);
+  });
+  it("trendsPath sits next to the daily briefings folder", () => {
+    expect(trendsPath("90 Anvinia/Daily Briefings", "2026-W47")).toBe("90 Anvinia/Weekly Trends/2026-W47.md");
+    expect(trendsPath("Daily Briefings", "2026-W47")).toBe("Weekly Trends/2026-W47.md");
+  });
+});

@@ -1,9 +1,11 @@
 import "server-only";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { hourBefore, todayIn } from "@/lib/dates";
+import { hourBefore, isoWeek, todayIn, trendsDue } from "@/lib/dates";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { ensureTodayNews } from "@/lib/modules/insights/news";
+import { collectTrendItems, runWeeklyTrends } from "@/lib/modules/insights/trends";
+import { geminiConfigured } from "@/lib/integrations/gemini";
 import { habitsWithStats } from "@/lib/modules/habits/queries";
 import { rollSubscriptions } from "@/lib/modules/finance/queries";
 import { sendDiscord } from "@/lib/integrations/discord";
@@ -43,6 +45,19 @@ export async function tick(now = new Date()) {
       log.news = { error: (e as Error).message };
     }
   }
+
+  // Weekly trends: collect feed items once a day; summarise once per ISO week at the chosen day and time.
+  const trends: Record<string, unknown> = {};
+  if (s.trendsFeeds.length && (await claim(`trends-collect:${today}`))) {
+    try { trends.collect = await collectTrendItems(today, s.trendsFeeds); }
+    catch (e) { await release(`trends-collect:${today}`); trends.collect = { error: (e as Error).message }; }
+  }
+  const weekKey = `trends:${isoWeek(today)}`;
+  if (trendsDue(s, today, hhmm) && geminiConfigured() && (await claim(weekKey))) {
+    try { trends.weekly = await runWeeklyTrends(today, []); } // today's items were collected above
+    catch (e) { await release(weekKey); trends.weekly = { error: (e as Error).message }; }
+  }
+  if (Object.keys(trends).length) log.trends = trends;
 
   if (hhmm >= s.briefingTime && (await claim(`briefing:${today}`))) {
     try {
