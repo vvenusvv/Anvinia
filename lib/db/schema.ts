@@ -119,6 +119,28 @@ export const newsItems = pgTable("news_items", {
   summary: text("summary"),
 });
 
+/** Feed items collected daily for the weekly trends summary (kept 28 days). */
+export const trendItems = pgTable("trend_items", {
+  id: serial("id").primaryKey(),
+  url: text("url").notNull().unique(),
+  title: text("title").notNull(),
+  source: text("source").notNull(),
+  snippet: text("snippet"),
+  published: timestamp("published", { withTimezone: true }),
+  firstSeen: date("first_seen").notNull(),
+});
+
+export const trendDigests = pgTable("trend_digests", {
+  id: serial("id").primaryKey(),
+  week: text("week").notNull().unique(), // e.g. "2026-W47"
+  periodStart: date("period_start").notNull(),
+  periodEnd: date("period_end").notNull(),
+  digest: jsonb("digest").notNull(),
+  markdown: text("markdown").notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  deliveryError: text("delivery_error"),
+});
+
 // ---------- Shared ----------
 export const reminders = pgTable("reminders", {
   id: serial("id").primaryKey(),
@@ -150,6 +172,17 @@ export const settings = pgTable("settings", {
     "https://feeds.bbci.co.uk/news/world/rss.xml",
     "https://feeds.bbci.co.uk/news/technology/rss.xml",
     "https://feeds.bbci.co.uk/news/business/rss.xml",
+  ]),
+  trendsDay: integer("trends_day").notNull().default(0), // 0=Sun..6=Sat
+  trendsTime: text("trends_time").notNull().default("09:00"), // HH:MM local time
+  trendsFeeds: jsonb("trends_feeds").$type<string[]>().notNull().default([
+    "https://tldr.tech/api/rss/ai",
+    "https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml",
+    "https://www.producthunt.com/feed",
+    "https://hnrss.org/best",
+    "https://simonwillison.net/atom/everything/",
+    "https://www.latent.space/feed",
+    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
   ]),
 });
 

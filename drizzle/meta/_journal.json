@@ -43,6 +43,13 @@
       "when": 1795055213414,
       "tag": "0005_card_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795092761059,
+      "tag": "0006_weekly_trends",
+      "breakpoints": true
     }
   ]
 }

@@ -67,3 +67,22 @@ export function hourBefore(hhmm: string) {
   const t = Math.max(0, h * 60 + m - 60);
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
+
+/** ISO-8601 week key, e.g. "2026-W47" (the week belongs to the year of its Thursday). */
+export function isoWeek(d: ISODate): string {
+  const thursday = addDays(d, 3 - ((dayOfWeek(d) + 6) % 7));
+  const week = Math.floor(daysBetween(thursday.slice(0, 4) + "-01-01", thursday) / 7) + 1;
+  return `${thursday.slice(0, 4)}-W${String(week).padStart(2, "0")}`;
+}
+
+/** HH:MM rounded down to a quarter hour, so a time between ticks still fires; invalid → "09:00". */
+export function quarterHour(hhmm: string): string {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm);
+  if (!m) return "09:00";
+  return `${m[1]}:${String(Math.floor(Number(m[2]) / 15) * 15).padStart(2, "0")}`;
+}
+
+/** Weekly trends run on the chosen weekday once the local time reaches the chosen time. */
+export function trendsDue(s: { trendsDay: number; trendsTime: string; trendsFeeds: string[] }, today: ISODate, hhmm: string): boolean {
+  return s.trendsFeeds.length > 0 && dayOfWeek(today) === s.trendsDay && hhmm >= s.trendsTime;
+}
