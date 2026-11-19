@@ -90,9 +90,9 @@ Duplicates (the same purchase sent twice) are ignored.
 | `steps` | Type *Steps*, Start Date *is today* | Calculate Statistics → Sum |
 | `exercise` | Type *運動分鐘 (Exercise Minutes)*, Start Date *is today* | Calculate Statistics → Sum |
 | `kcal` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
-| `weight` | Type *Weight*, sorted by Start Date *Latest First*, Limit 1 | (none) |
-| `fat` | Type *Body Fat Percentage*, Latest First, Limit 1 | (none) |
-| `bmi` | Type *Body Mass Index*, Latest First, Limit 1 | (none) |
+| `weight` | Type *Weight*, Start Date *is today*, Latest First, Limit 1 | (none) |
+| `fat` | Type *Body Fat Percentage*, Start Date *is today*, Latest First, Limit 1 | (none) |
+| `bmi` | Type *Body Mass Index*, Start Date *is today*, Latest First, Limit 1 | (none) |
 
 Last action, **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/health`, POST, JSON body:
 
@@ -110,6 +110,38 @@ Notes:
 - Numbers may be sent as text; units like "kg" or "%" are stripped. Body fat as 0.213 or 21.3 both mean 21.3 %.
 - Fields you leave out are not cleared, so a separate scale Shortcut can send only weight, body fat and BMI.
 - Workouts can't be sent: Shortcuts' Find Health Samples has no Workouts (體能訓練) type. The daily exercise minutes stand in for them.
+- "Start Date *is today*" on the scale rows matters: without it, every night re-sends your last weigh-in as if you weighed yourself that day.
+
+---
+
+## 3. Health catch-up: one year of history (run once, by hand)
+
+Fills the Health charts with the past year: exercise minutes and real weigh-ins, each on its own date. Run it once, after the scale clean-up SQL (`docs/migrations/2026-11-19-scale-copies.sql`).
+
+1. New Shortcut, **文字 (Text)** with your `INGEST_TOKEN` → **設定變數 (Set Variable)** `token`.
+2. **重複 (Repeat)** `365` times. Inside the loop:
+   1. **調整日期 (Adjust Date)**: 目前日期 (Current Date), 減 (Subtract) *重複索引 (Repeat Index)* 天 (days) → **設定變數** `day`.
+   2. **格式化日期 (Format Date)** `day`, 自訂 (Custom) `yyyy-MM-dd` → **設定變數** `date`.
+   3. **辭典 (Dictionary)** with one key `date` (Text) = `date` → **設定變數** `entry`.
+   4. **尋找健康狀況樣本 (Find Health Samples)**: Type *運動分鐘*, Start Date *is* `day` → **計算統計資料 (Calculate Statistics)** 總和 (Sum).
+      **如果 (If)** the result 大於 (is greater than) 0: **設定辭典值 (Set Dictionary Value)** `exerciseMin` = the result in `entry` → **設定變數** `entry`.
+   5. **尋找健康狀況樣本**: Type *Weight*, Start Date *is* `day`, Latest First, Limit 1.
+      **如果** it 有任何值 (has any value): set `weightKg` in `entry` the same way.
+   6. Repeat step 5 for *Body Fat Percentage* → `bodyFatPct` and *Body Mass Index* → `bmi`.
+   7. **加入到變數 (Add to Variable)** `days` ← `entry`.
+3. After the loop, **取得URL的內容 (Get Contents of URL)** `https://anvinia.vercel.app/api/ingest/health`, 方法 (Method) POST, 要求內文 (Request Body) JSON:
+
+| Key | Type | Value |
+|---|---|---|
+| `token` | Text | token |
+| `days` | 陣列 (Array) | days |
+
+4. **顯示結果 (Show Result)**. Expected: `{"ok":true,"days":365}`.
+
+Notes:
+- If "Start Date *is*" isn't offered, use *is between* `day` and `day` + 1 day.
+- Too slow, or the Shortcut stops? Run it in four parts: change `365` to `92` and subtract *Repeat Index + offset* days, with offset 0, 92, 184 and 276. Each part sends its own request.
+- Running it again is harmless: each day's values are simply saved again.
 
 ---
 

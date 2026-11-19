@@ -11,12 +11,12 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Home | Clock, weather, a 7-day timetable of calendar events, reminders and bills, habit check-ins, status of each module, news highlights |
 | Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates, tick a payment as paid); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
-| Health | Steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health) |
+| Health | 12-month charts of weight (each weigh-in) and weekly exercise minutes, each with a trend line and its direction; steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health) |
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
 
-**Next:** Health charts, then Knowledge (note checking and quizzes).
+**Next:** Knowledge (note checking and quizzes).
 
 | | |
 |---|---|
@@ -70,3 +70,4 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-19 | Card payments: zero totals hidden, paid ones crossed out | no autopay on any card |
 | 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |
 | 2026-11-19 | Exercise minutes instead of workouts; unused Health fields removed | Shortcuts can't read workouts; only show what the Shortcut sends |
+| 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |
