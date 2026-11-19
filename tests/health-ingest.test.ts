@@ -20,3 +20,17 @@ describe("health ingest body", () => {
     expect(b).not.toHaveProperty("workouts");
   });
 });
+
+describe("health ingest days", () => {
+  it("days parses a list of dated entries", () => {
+    const b = HealthBody.parse({ days: [{ date: "2026-01-03", exerciseMin: "20", weightKg: "61.2 kg" }] });
+    expect(b.days![0]).toMatchObject({ date: "2026-01-03", exerciseMin: 20, weightKg: 61.2 });
+  });
+  it("days rejects non-ISO dates", () => {
+    expect(HealthBody.safeParse({ days: [{ date: "3 Jan 2026" }] }).success).toBe(false);
+    expect(HealthBody.safeParse({ days: [{ exerciseMin: 5 }] }).success).toBe(false);
+  });
+  it("days is capped at 400", () => {
+    expect(HealthBody.safeParse({ days: Array(401).fill({ date: "2026-01-01" }) }).success).toBe(false);
+  });
+});

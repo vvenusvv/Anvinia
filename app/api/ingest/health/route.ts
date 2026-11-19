@@ -13,16 +13,23 @@ export async function POST(req: Request) {
   const parsed = HealthBody.safeParse(json);
   if (!parsed.success) return Response.json({ error: parsed.error.flatten() }, { status: 400 });
   const b = parsed.data;
-  const date = b.date ?? todayIn((await getSettings()).timezone);
   const db = await getDb();
-  const all = {
-    steps: b.steps, activeKcal: b.activeKcal, exerciseMin: b.exerciseMin,
-    weightKg: reading(b.weightKg, 2), bodyFatPct: reading(b.bodyFatPct, 1), bmi: reading(b.bmi, 1),
+  const saveDay = async (date: string, d: typeof b) => {
+    const all = {
+      steps: d.steps, activeKcal: d.activeKcal, exerciseMin: d.exerciseMin,
+      weightKg: reading(d.weightKg, 2), bodyFatPct: reading(d.bodyFatPct, 1), bmi: reading(d.bmi, 1),
+    };
+    // Only overwrite what was sent, so a separate scale-only Shortcut doesn't blank the step count.
+    const values = Object.fromEntries(Object.entries(all).filter(([, v]) => v != null));
+    if (Object.keys(values).length) {
+      await db.insert(schema.healthDaily).values({ date, ...values }).onConflictDoUpdate({ target: schema.healthDaily.date, set: values });
+    }
+    return Object.keys(values);
   };
-  // Only overwrite what was sent, so a separate scale-only Shortcut doesn't blank the step count.
-  const values = Object.fromEntries(Object.entries(all).filter(([, v]) => v != null));
-  if (Object.keys(values).length) {
-    await db.insert(schema.healthDaily).values({ date, ...values }).onConflictDoUpdate({ target: schema.healthDaily.date, set: values });
+  if (b.days) {
+    for (const d of b.days) await saveDay(d.date, d);
+    return Response.json({ ok: true, days: b.days.length });
   }
-  return Response.json({ ok: true, date, saved: Object.keys(values) });
+  const date = b.date ?? todayIn((await getSettings()).timezone);
+  return Response.json({ ok: true, date, saved: await saveDay(date, b) });
 }

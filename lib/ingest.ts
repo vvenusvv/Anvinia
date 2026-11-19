@@ -30,9 +30,13 @@ export async function readJson(req: Request): Promise<unknown> {
 }
 
 /** Daily Health Shortcut (Apple Health, with activity from the Apple Watch). */
-export const HealthBody = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const HealthDay = z.object({
   steps: optionalInt, activeKcal: optionalInt, exerciseMin: optionalInt,
   weightKg: optionalDecimal, bmi: optionalDecimal,
   bodyFatPct: optionalDecimal.transform((v) => (v != null && v > 0 && v <= 1 ? v * 100 : v)), // Shortcuts may send 0.213 for 21.3 %
+});
+export const HealthBody = HealthDay.extend({
+  date: isoDate.optional(),
+  days: z.array(HealthDay.extend({ date: isoDate })).max(400).optional(), // one-off catch-up of past days
 });
