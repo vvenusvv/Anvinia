@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-19
+
+- **No more £0 card payments.** The timetable and the briefing now skip a card payment when there's nothing to pay on that statement. It appears as soon as a charge lands on it. No action needed.
+
 ## 2026-11-18
 
 - **Portfolio pack.** The demo data (`npm run db:seed`) now fills every module with made-up London/GBP data: two cards, foreign-currency spending, habit streaks, 14 days of health and body data, news and a sent briefing. Used to produce the portfolio screenshots and write-up (shared as a zip, not stored in the repo). Also fixed two out-of-date labels: the Settings scheduler row now says cron-job.org every 15 min, and the dashboard's "waiting" note says every 15 minutes.

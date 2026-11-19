@@ -61,7 +61,7 @@ export function cardSummary(card: CardLike, today: ISODate, txs: CardTx[], plans
   };
 }
 
-/** Card payments falling due between from..to, with the statement total (so far, if still open). */
+/** Card payments falling due between from..to, with the statement total (so far, if still open). Nothing to pay = not listed. */
 export function cardPaymentsDue(cards: CardLike[], from: ISODate, to: ISODate, today: ISODate, txs: CardTx[], plans: CardPlan[]): DueItem[] {
   const out: DueItem[] = [];
   for (const card of cards) {
@@ -71,7 +71,7 @@ export function cardPaymentsDue(cards: CardLike[], from: ISODate, to: ISODate, t
       const due = paymentDue(end, card.dueDay);
       if (due >= from && due <= to) {
         const st = statement(card, end, txs, plans);
-        out.push({ date: due, title: `${card.name} payment${end >= today ? " (statement still open)" : ""}`, amount: st.total, kind: "card", refId: card.id });
+        if (st.total !== 0) out.push({ date: due, title: `${card.name} payment${end >= today ? " (statement still open)" : ""}`, amount: st.total, kind: "card", refId: card.id });
       }
       end = statementOnOrAfter(addDays(end, 1), card.statementDay);
     }
