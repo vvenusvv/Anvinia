@@ -23,3 +23,12 @@ describe("health trend", () => {
     expect(direction(0.04, "kg", 100)).toBe("steady over 3 months");
   });
 });
+
+import { chartStart } from "@/lib/modules/health/trend";
+
+describe("chart window", () => {
+  it("chartStart begins on the Monday of the first counted week", () => {
+    expect(chartStart("2026-11-19")).toBe("2025-11-17"); // Thursday → whole first week loaded
+    expect(chartStart("2026-11-22")).toBe("2025-11-17"); // Sunday
+  });
+});

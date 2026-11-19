@@ -5,7 +5,7 @@ import { addDays, daysBetween, todayIn } from "@/lib/dates";
 import { getDb, schema } from "@/lib/db";
 import { formatDay } from "@/lib/format";
 import { TrendChart } from "@/components/TrendChart";
-import { weeklyTotals } from "@/lib/modules/health/trend";
+import { chartStart, weeklyTotals } from "@/lib/modules/health/trend";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export default async function HealthPage() {
   const today = todayIn(s.timezone);
   const db = await getDb();
   const days = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -13))).orderBy(desc(schema.healthDaily.date));
-  const year = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, addDays(today, -364))).orderBy(schema.healthDaily.date);
+  const year = await db.select().from(schema.healthDaily).where(gte(schema.healthDaily.date, chartStart(today))).orderBy(schema.healthDaily.date);
   const weighIns = year.filter((d) => d.weightKg != null);
   const weeks = weeklyTotals(year, today);
   const month = (d?: string) => (d ? formatDay(d, s.locale, { month: "short" }) : "");

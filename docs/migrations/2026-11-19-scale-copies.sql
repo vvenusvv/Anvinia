@@ -1,7 +1,8 @@
 -- Anvinia: removes weigh-ins the old Health Shortcut copied onto days you didn't weigh yourself
 -- (it sent the latest scale reading every night). A reading that matches the previous weigh-in exactly is cleared.
--- Run AFTER the new version is live, then run the catch-up Shortcut (it restores every real weigh-in).
--- Paste into Supabase → SQL Editor → New query → Run. Safe to run more than once.
+-- Run AFTER the new version is live and the nightly Shortcut is fixed, then run the catch-up Shortcut (it restores every real weigh-in).
+-- Paste into Supabase → SQL Editor → New query → Run. Run it only BEFORE the catch-up: afterwards it would also
+-- clear a real weigh-in that exactly matches the one before it.
 
 UPDATE "health_daily" h SET "weight_kg" = NULL, "body_fat_pct" = NULL, "bmi" = NULL
 FROM (

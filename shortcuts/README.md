@@ -116,7 +116,7 @@ Notes:
 
 ## 3. Health catch-up: one year of history (run once, by hand)
 
-Fills the Health charts with the past year: exercise minutes and real weigh-ins, each on its own date. Run it once, after the scale clean-up SQL (`docs/migrations/2026-11-19-scale-copies.sql`).
+Fills the Health charts with the past year: exercise minutes and real weigh-ins, each on its own date. Run it once, after fixing §2 and running the scale clean-up SQL (`docs/migrations/2026-11-19-scale-copies.sql`). Don't run that SQL again afterwards.
 
 1. New Shortcut, **文字 (Text)** with your `INGEST_TOKEN` → **設定變數 (Set Variable)** `token`.
 2. **重複 (Repeat)** `365` times. Inside the loop:

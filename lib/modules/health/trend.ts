@@ -16,10 +16,13 @@ export function fitLine(points: Point[]): { slope: number; intercept: number } |
 
 export const mondayOf = (d: ISODate): ISODate => addDays(d, -((dayOfWeek(d) + 6) % 7));
 
+/** First day the charts load: the Monday of the oldest counted week, so that week isn't cut short. */
+export const chartStart = (today: ISODate): ISODate => addDays(mondayOf(today), -364);
+
 /** Exercise minutes per complete Monday week over the last 52; weeks totalling 0 are left out (Watch not worn ≈ no data). */
 export function weeklyTotals(days: { date: ISODate; exerciseMin: number | null }[], today: ISODate) {
   const current = mondayOf(today);
-  const first = addDays(current, -364);
+  const first = chartStart(today);
   const totals = new Map<ISODate, number>();
   for (const d of days) {
     const week = mondayOf(d.date);
