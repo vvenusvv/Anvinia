@@ -73,7 +73,7 @@ Each briefing lands at `<OBSIDIAN_FOLDER>/YYYY-MM-DD.md` (here `90 Anvinia/Daily
 
 ## 6. AI news summaries (Gemini)
 Create a Gemini API key at aistudio.google.com and set it as `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`).
-- **Without a key:** news falls back to the raw RSS snippets.
+- **Without a key:** news falls back to the raw RSS snippets, and no weekly trends summary is made (items are still collected).
 
 ## 7. Gmail (unread emails)
 1. In Google Cloud Console, create a project and enable the **Gmail API**.
@@ -106,3 +106,4 @@ In the app, open **Settings** and set:
 - your city's coordinates (for the weather)
 - briefing time
 - news topics and RSS feeds
+- weekly trends day and time (rounded down to a quarter hour) and the trends RSS feeds (empty turns trends off). No new keys are needed: it uses the Gemini, Discord and Obsidian settings above

@@ -4,11 +4,12 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { todayIn } from "@/lib/dates";
+import { quarterHour, todayIn } from "@/lib/dates";
 import { dedupeHash } from "@/lib/modules/finance/logic";
 import { toggleHabitLog } from "@/lib/modules/habits/queries";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
+import { runWeeklyTrends } from "@/lib/modules/insights/trends";
 import { authEnabled, supabaseServer, isAllowedEmail } from "@/lib/auth/supabase";
 
 /** Server actions are public POST endpoints: re-check the session on every call. */
@@ -299,6 +300,9 @@ export async function saveSettings(form: FormData) {
     briefingTime: /^\d{2}:\d{2}$/.test(str(form, "briefingTime")) ? str(form, "briefingTime") : "07:30",
     newsTopics: lines("newsTopics"),
     newsFeeds: lines("newsFeeds"),
+    trendsDay: Number.isInteger(num(form, "trendsDay")) && num(form, "trendsDay") >= 0 && num(form, "trendsDay") <= 6 ? num(form, "trendsDay") : 0,
+    trendsTime: quarterHour(str(form, "trendsTime")),
+    trendsFeeds: lines("trendsFeeds"),
   }).where(eq(schema.settings.id, 1));
   refresh("/settings");
 }
@@ -318,4 +322,14 @@ export async function refreshNewsNow(): Promise<string> {
   if (r instanceof Error) return `News refresh failed: ${r.message}`;
   refresh("/insights");
   return `Stored ${r.count} stories${r.highlight ? " with AI summaries" : " (headlines only: no AI key set)"}`;
+}
+
+/** Runs this week's trends summary now, whatever the day (and even if this week's was already sent). */
+export async function sendTrendsNow(): Promise<string> {
+  await guard();
+  const s = await getSettings();
+  const r = await runWeeklyTrends(todayIn(s.timezone), s.trendsFeeds).catch((e: Error) => e);
+  if (r instanceof Error) return `Weekly trends failed: ${r.message}`;
+  refresh("/insights");
+  return JSON.stringify(r.results);
 }

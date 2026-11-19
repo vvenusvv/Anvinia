@@ -12,17 +12,17 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates, tick a payment as paid); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
 | Health | Steps, active energy, workouts, weight, body fat and BMI from Apple Health (Xiaomi via Mi Fitness) |
-| Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing |
+| Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
 
-**Next:** newsletters and podcasts as a digest to-do list, Health charts, then Knowledge (note checking and quizzes).
+**Next:** Health charts, then Knowledge (note checking and quizzes).
 
 | | |
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
 | Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup, every 2 h) call `/api/cron/tick`; the app decides what is due |
-| AI | Gemini API: news selection and summaries |
+| AI | Gemini API: news selection and summaries, weekly trends |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 
 ## Run locally
@@ -55,6 +55,17 @@ lib/
   modules/           finance, habits, insights logic + queries
   integrations/      weather, discord, github, gmail, caldav, rss, gemini, fx
   briefing/          compose → render Markdown / Discord → send
-  scheduler.ts       the tick: news, briefing, habit reminders
+  scheduler.ts       the tick: news, trends, briefing, habit reminders
 components/          UI pieces (see DESIGN.md)
 ```
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-17 | Vercel + Supabase Postgres; Gmail read-only | owner's call |
+| 2026-11-18 | cron-job.org every 15 min, GitHub Actions as a 2-hour backup | GitHub ran the schedule only 2–4 times a day |
+| 2026-11-18 | Gemini only (`gemini-flash-lite-latest`, minimal thinking) | fast enough for the 60 s scheduler limit |
+| 2026-11-18 | Briefings saved to a private Obsidian vault repo | Obsidian is the knowledge centre |
+| 2026-11-19 | Card payments: zero totals hidden, paid ones crossed out | no autopay on any card |
+| 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |

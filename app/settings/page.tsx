@@ -9,13 +9,15 @@ export const dynamic = "force-dynamic";
 
 const INTEGRATIONS: { name: string; env: string[]; note: string }[] = [
   { name: "Discord", env: ["DISCORD_WEBHOOK_URL"], note: "Daily briefing + habit reminders" },
-  { name: "Gemini", env: ["GEMINI_API_KEY"], note: "News summaries" },
+  { name: "Gemini", env: ["GEMINI_API_KEY"], note: "News summaries, weekly trends" },
   { name: "Gmail", env: ["GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN"], note: "Unread emails" },
   { name: "Apple Calendar", env: ["ICLOUD_USER", "ICLOUD_APP_PASSWORD"], note: "iCloud CalDAV" },
   { name: "Obsidian (GitHub)", env: ["GITHUB_TOKEN", "OBSIDIAN_REPO"], note: "Markdown copy of each briefing" },
   { name: "iOS Shortcuts", env: ["INGEST_TOKEN"], note: "Wallet, Health" },
   { name: "Scheduler", env: ["CRON_SECRET"], note: "cron-job.org every 15 min (GitHub Actions backup)" },
 ];
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export default async function SettingsPage() {
   const s = await getSettings();
@@ -36,6 +38,13 @@ export default async function SettingsPage() {
             <div className="col-span-2"><label className="label">Daily briefing time (local)</label><input name="briefingTime" type="time" defaultValue={s.briefingTime} className="field" /></div>
             <div className="col-span-2"><label className="label">News topics (comma separated)</label><input name="newsTopics" defaultValue={s.newsTopics.join(", ")} className="field" /></div>
             <div className="col-span-2"><label className="label">News RSS feeds (one per line)</label><textarea name="newsFeeds" defaultValue={s.newsFeeds.join("\n")} rows={4} className="field" /></div>
+            <div><label className="label">Weekly trends day</label>
+              <select name="trendsDay" defaultValue={s.trendsDay} className="field">
+                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+              </select>
+            </div>
+            <div><label className="label">Weekly trends time</label><input name="trendsTime" type="time" step={900} defaultValue={s.trendsTime} className="field" /></div>
+            <div className="col-span-2"><label className="label">Trends RSS feeds (one per line, empty = off)</label><textarea name="trendsFeeds" defaultValue={s.trendsFeeds.join("\n")} rows={4} className="field" /></div>
             <button className="btn col-span-2">Save</button>
           </form>
         </Card>
