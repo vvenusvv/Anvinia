@@ -9,7 +9,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Module | Features |
 |---|---|
 | Home | Clock, weather, a 7-day timetable of calendar events, reminders and bills, habit check-ins, status of each module, news highlights |
-| Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
+| Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates, tick a payment as paid); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
 | Health | Steps, active energy, workouts, weight, body fat and BMI from Apple Health (Xiaomi via Mi Fitness) |
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing |

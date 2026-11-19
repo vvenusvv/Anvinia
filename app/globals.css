@@ -134,3 +134,6 @@ button:hover > .check:not([data-on="true"]), button.check:hover:not([data-on="tr
 
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* A card payment ticked as paid stays in the timetable, crossed out. */
+li:has([data-card-paid="true"]) :is(.row-title, .row-amount) { text-decoration: line-through; color: var(--ink-2); }

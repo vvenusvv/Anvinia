@@ -20,6 +20,14 @@ export const cards = pgTable("cards", {
   createdAt: createdAt(),
 });
 
+/** Card statements marked as paid (one row per card and statement closing date). */
+export const cardPayments = pgTable("card_payments", {
+  id: serial("id").primaryKey(),
+  cardId: integer("card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  statementDate: date("statement_date").notNull(),
+  paidAt: timestamp("paid_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("card_payments_unique").on(t.cardId, t.statementDate)]);
+
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
   date: date("date").notNull(),

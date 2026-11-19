@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-19
 
+- **Tick card payments as paid.** Each card payment in the timetable has a tick box. Ticking it crosses the payment out (it stays visible) and leaves it out of the morning briefing; tick again to undo. *Action: run `docs/migrations/2026-11-19-card-payments.sql` in the Supabase SQL editor before this version goes live.*
 - **No more zero-amount card payments.** The timetable and the briefing now skip a card payment when there's nothing to pay on that statement. It appears as soon as a charge lands on it. No action needed.
 
 ## 2026-11-18

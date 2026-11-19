@@ -36,6 +36,13 @@
       "when": 1795011850286,
       "tag": "0004_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795055213414,
+      "tag": "0005_card_payments",
+      "breakpoints": true
     }
   ]
 }

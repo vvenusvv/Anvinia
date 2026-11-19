@@ -9,6 +9,7 @@ export type AgendaItem = {
   date: ISODate; time?: string; title: string;
   kind: "event" | "reminder" | "subscription" | "instalment" | "card"; amount?: number; detail?: string;
   reminderId?: number; // set for reminders created in the app, which can be completed here
+  card?: { id: number; statement: ISODate; paid: boolean }; // card payments, which can be ticked as paid
   overdueSince?: ISODate; // original due date of an overdue reminder (shown under today)
 };
 
@@ -44,7 +45,10 @@ export async function agenda(today: ISODate, days: number, tz: string): Promise<
       const p = r.dueAt ? localParts(r.dueAt.toISOString(), tz) : { date: today };
       return { ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p), title: r.title, kind: "reminder" as const, reminderId: r.id };
     }),
-    ...bills.map((b) => ({ date: b.date, title: b.title, kind: b.kind, amount: b.amount })),
+    ...bills.map((b) => ({
+      date: b.date, title: b.title, kind: b.kind, amount: b.amount,
+      ...(b.kind === "card" && b.statement ? { card: { id: b.refId, statement: b.statement, paid: Boolean(b.paid) } } : {}),
+    })),
   ].filter((i) => i.date >= today && i.date <= to);
 
   items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));

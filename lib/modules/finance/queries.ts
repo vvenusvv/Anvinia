@@ -122,9 +122,12 @@ export async function financeOverview(today: ISODate) {
 
 /** Bills (subscriptions + instalments) falling due between from..to. */
 export async function upcomingBills(from: ISODate, to: ISODate): Promise<DueItem[]> {
-  const [subs, plans, cards, realCardTxs, s] = await Promise.all([
+  const db = await getDb();
+  const [subs, plans, cards, realCardTxs, s, paidRows] = await Promise.all([
     listSubscriptions(), listInstalments(), listCards(), cardTransactions(addMonths(from, -4), to), getSettings(),
+    db.select().from(schema.cardPayments),
   ]);
+  const paid = new Set(paidRows.map((r) => `${r.cardId}:${r.statementDate}`));
   const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(from, -4), to)];
   // "· on HSBC Visa" for card-billed items, "(¥1,500)" for foreign-currency ones.
   const label = (title: string, x: { cardId: number | null; foreign: boolean; currency: string | null }, orig: string) =>
@@ -135,6 +138,6 @@ export async function upcomingBills(from: ISODate, to: ISODate): Promise<DueItem
       .map((o) => ({ ...o, title: label(o.title, x, x.orig.amount) }))),
     ...plans.flatMap((p) => instalmentOccurrences(billedPlan(p, cards), from, to)
       .map((o) => ({ ...o, title: label(o.title, p, p.orig.monthlyAmount) }))),
-    ...cardPaymentsDue(cards, from, to, from, cardTxs, plans),
+    ...cardPaymentsDue(cards, from, to, from, cardTxs, plans).map((c) => ({ ...c, paid: paid.has(`${c.refId}:${c.statement}`) })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 }

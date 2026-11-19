@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -268,6 +268,17 @@ export async function reopenReminder(id: number) {
   await guard();
   const db = await getDb();
   await db.update(schema.reminders).set({ done: false }).where(eq(schema.reminders.id, id));
+}
+
+const CardPaid = z.object({ cardId: z.number().int().positive(), statement: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), paid: z.boolean() });
+
+/** Tick or untick a card statement as paid. */
+export async function setCardPaid(input: { cardId: number; statement: string; paid: boolean }) {
+  await guard();
+  const { cardId, statement, paid } = CardPaid.parse(input);
+  const db = await getDb();
+  if (paid) await db.insert(schema.cardPayments).values({ cardId, statementDate: statement }).onConflictDoNothing();
+  else await db.delete(schema.cardPayments).where(and(eq(schema.cardPayments.cardId, cardId), eq(schema.cardPayments.statementDate, statement)));
 }
 
 // ───────────── Settings & manual triggers ─────────────

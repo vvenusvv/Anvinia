@@ -71,7 +71,7 @@ export function cardPaymentsDue(cards: CardLike[], from: ISODate, to: ISODate, t
       const due = paymentDue(end, card.dueDay);
       if (due >= from && due <= to) {
         const st = statement(card, end, txs, plans);
-        if (st.total !== 0) out.push({ date: due, title: `${card.name} payment${end >= today ? " (statement still open)" : ""}`, amount: st.total, kind: "card", refId: card.id });
+        if (st.total !== 0) out.push({ date: due, title: `${card.name} payment${end >= today ? " (statement still open)" : ""}`, amount: st.total, kind: "card", refId: card.id, statement: end });
       }
       end = statementOnOrAfter(addDays(end, 1), card.statementDay);
     }

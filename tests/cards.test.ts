@@ -51,6 +51,10 @@ describe("statement totals", () => {
       ["Amex payment (statement still open)", "2026-12-10", 70],
     ]);
   });
+  it("tags each card payment with its statement date (used to mark it paid)", () => {
+    const due = cardPaymentsDue([visa], "2026-11-17", "2026-12-17", "2026-11-17", txs, [plan]);
+    expect(due[0].statement).toBe("2026-11-05");
+  });
   it("skips card payments with nothing to pay", () => {
     expect(cardPaymentsDue([visa], "2026-11-17", "2026-12-17", "2026-11-17", [], [])).toEqual([]);
   });

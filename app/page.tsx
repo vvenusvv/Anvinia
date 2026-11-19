@@ -6,6 +6,7 @@ import { Card, Empty, Badge } from "@/components/ui";
 import { Clock } from "@/components/Clock";
 import { HabitCheck } from "@/components/HabitCheck";
 import { ReminderCheck } from "@/components/ReminderCheck";
+import { CardPaidCheck } from "@/components/CardPaidCheck";
 import { getSettings } from "@/lib/settings";
 import { getDb, schema } from "@/lib/db";
 import { localHHMM } from "@/lib/scheduler";
@@ -53,12 +54,15 @@ function Timetable({ items, locale, currency, today }: { items: AgendaItem[]; lo
                 <span className="tabular font-semibold">{i.time ?? <span className="sr-only">No set time</span>}</span>
                 <span className="hidden truncate text-ink-2 sm:block">{i.detail ?? KIND[i.kind]}</span>
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{i.title}</span>
+                  <span className="row-title block truncate font-medium">{i.title}</span>
                   {i.overdueSince && <span className="block text-xs font-semibold text-[var(--bad)]">Overdue · was due {formatDay(i.overdueSince, locale)}</span>}
                   <span className="block text-xs text-ink-2 sm:hidden">{i.detail ?? KIND[i.kind]}</span>
                 </span>
-                {i.amount != null && <span className="tabular text-expense font-semibold">{formatMoney(i.amount, currency, locale)}</span>}
-                {i.reminderId != null && <ReminderCheck id={i.reminderId} title={i.title} />}
+                <span className="flex items-center gap-3">
+                  {i.amount != null && <span className="row-amount tabular text-expense font-semibold">{formatMoney(i.amount, currency, locale)}</span>}
+                  {i.card && <CardPaidCheck {...i.card} title={i.title} />}
+                  {i.reminderId != null && <ReminderCheck id={i.reminderId} title={i.title} />}
+                </span>
               </li>
             ))}
           </ul>
