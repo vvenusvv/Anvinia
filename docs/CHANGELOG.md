@@ -4,7 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-19
 
-- **No more £0 card payments.** The timetable and the briefing now skip a card payment when there's nothing to pay on that statement. It appears as soon as a charge lands on it. No action needed.
+- **No more zero-amount card payments.** The timetable and the briefing now skip a card payment when there's nothing to pay on that statement. It appears as soon as a charge lands on it. No action needed.
 
 ## 2026-11-18
 
