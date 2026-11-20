@@ -1,0 +1,36 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/briefing/run", () => ({ runDailyBriefing: vi.fn() }));
+vi.mock("@/lib/modules/insights/news", () => ({ ensureTodayNews: vi.fn(async () => null) }));
+vi.mock("@/lib/modules/insights/trends", () => ({ collectTrendItems: vi.fn(async () => ({ added: 0 })), runWeeklyTrends: vi.fn() }));
+vi.mock("@/lib/integrations/gemini", () => ({ geminiConfigured: () => false }));
+vi.mock("@/lib/integrations/discord", () => ({ sendDiscord: vi.fn() }));
+
+process.env.DATABASE_URL = `pglite:${mkdtempSync(path.join(tmpdir(), "anvinia-tick-"))}`;
+process.env.DISCORD_WEBHOOK_URL = "https://discord.test/webhook";
+
+const { tick } = await import("@/lib/scheduler");
+const { runDailyBriefing } = await import("@/lib/briefing/run");
+const run = vi.mocked(runDailyBriefing);
+const at = (hhmm: string, day = "2026-11-20") => new Date(`${day}T${hhmm}:00Z`); // default settings: UTC, briefing 07:30
+
+describe("tick: daily briefing", () => {
+  beforeEach(() => run.mockReset());
+
+  it("sends once a day when Discord works", async () => {
+    run.mockResolvedValue({ dry: false, date: "2026-11-19", results: { discord: "sent" } });
+    await tick(at("08:00", "2026-11-19"));
+    await tick(at("08:15", "2026-11-19"));
+    expect(run).toHaveBeenCalledTimes(1);
+  }, 60_000);
+
+  it("retries a failed Discord send on later ticks, 3 tries in all", async () => {
+    run.mockResolvedValue({ dry: false, date: "2026-11-20", results: { discord: "Discord 503: busy" } });
+    for (const t of ["07:30", "07:45", "08:00", "08:15", "08:30"]) await tick(at(t));
+    expect(run).toHaveBeenCalledTimes(3);
+  }, 60_000);
+});

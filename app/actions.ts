@@ -86,7 +86,7 @@ export async function addTransaction(form: FormData) {
   await db.insert(schema.transactions).values({
     ...t, source: "manual",
     // manual entries may legitimately repeat, so salt the hash
-    dedupeHash: dedupeHash({ ...t, description: `${t.description}|manual|${Date.now()}` }),
+    dedupeHash: dedupeHash(t, `manual|${Date.now()}`),
   });
   refresh("/finance");
 }

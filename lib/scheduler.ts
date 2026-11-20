@@ -27,6 +27,15 @@ async function release(key: string) {
   await db.delete(schema.sentNotifications).where(eq(schema.sentNotifications.key, key));
 }
 
+/** After Discord failed to deliver, frees `key` for the next tick, up to `tries` attempts in all. */
+async function retryLater(key: string, r: { results?: Record<string, string> }, tries = 3) {
+  const sent = r.results?.discord;
+  if (!process.env.DISCORD_WEBHOOK_URL || !sent || sent === "sent") return;
+  for (let n = 1; n <= tries; n++) {
+    if (await claim(`${key}:try${n}`)) { if (n < tries) await release(key); return; }
+  }
+}
+
 /** Called every 15 minutes by cron-job.org (GitHub Actions is a backup). Everything it does is idempotent per day. */
 export async function tick(now = new Date()) {
   const s = await getSettings();
@@ -54,7 +63,9 @@ export async function tick(now = new Date()) {
   }
   if (hhmm >= s.briefingTime && (await claim(`briefing:${today}`))) {
     try {
-      log.briefing = await runDailyBriefing();
+      const r = await runDailyBriefing();
+      log.briefing = r;
+      await retryLater(`briefing:${today}`, r);
     } catch (e) {
       await release(`briefing:${today}`); // retry on next tick
       log.briefing = { error: (e as Error).message };
@@ -65,7 +76,11 @@ export async function tick(now = new Date()) {
   // could pass the 60 s limit, and a killed run never releases its claim (the week would be lost).
   const weekKey = `trends:${isoWeek(today)}`;
   if (!trends.collect && !log.news && !log.briefing && trendsDue(s, today, hhmm) && geminiConfigured() && (await claim(weekKey))) {
-    try { trends.weekly = await runWeeklyTrends(today, []); } // today's items were collected on an earlier tick
+    try { // today's items were collected on an earlier tick
+      const r = await runWeeklyTrends(today, []);
+      trends.weekly = r;
+      await retryLater(weekKey, r);
+    }
     catch (e) { await release(weekKey); trends.weekly = { error: (e as Error).message }; }
   }
   if (Object.keys(trends).length) log.trends = trends;

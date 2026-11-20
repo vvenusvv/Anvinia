@@ -129,10 +129,13 @@ export function monthSummary(txs: TxLike[]) {
   };
 }
 
-/** Stable hash used to detect duplicate transactions across manual and Shortcut entries. */
-export function dedupeHash(t: { date: ISODate; amount: number | string; type: string; description: string }): string {
-  const desc = t.description.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
-  return createHash("sha256").update(`${t.date}|${n(t.amount).toFixed(2)}|${t.type}|${desc}`).digest("hex").slice(0, 32);
+/**
+ * Stable hash used to detect duplicate transactions. `salt` (e.g. the minute a Shortcut purchase arrived) is kept
+ * apart from the description so the 24-character cut never removes it.
+ */
+export function dedupeHash(t: { date: ISODate; amount: number | string; type: string; description: string }, salt = ""): string {
+  const desc = t.description.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").slice(0, 24); // any script, e.g. スターバックス
+  return createHash("sha256").update(`${t.date}|${n(t.amount).toFixed(2)}|${t.type}|${desc}${salt ? `|${salt}` : ""}`).digest("hex").slice(0, 32);
 }
 
 export function round(x: number): number {

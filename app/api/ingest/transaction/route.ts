@@ -43,7 +43,8 @@ export async function POST(req: Request) {
   const card = (b.cardNumber && cards.find((c) => c.last4 === b.cardNumber))
     || (wallet ? cards.find((c) => wallet.includes(c.name.toLowerCase()) || (c.last4 && wallet.includes(c.last4))) : undefined);
   const currency = b.currency ?? s.currency;
-  const hash = dedupeHash({ date, amount, type, description });
+  // The Shortcut sends no time: only a resend within the same minute is a duplicate, not a second coffee later on.
+  const hash = dedupeHash({ date, amount, type, description }, new Date().toISOString().slice(0, 16));
   const row = { date, amount: amount.toFixed(2), type, description, merchant: b.merchant || null, categoryId, cardId: card?.id ?? null, currency, source: "shortcut" as const, dedupeHash: hash };
   const [ins] = await db.insert(schema.transactions).values(row).onConflictDoNothing().returning({ id: schema.transactions.id });
   // A duplicate still returns its id, so the Shortcut can (re)set its category.

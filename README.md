@@ -36,7 +36,7 @@ npm run dev          # http://localhost:3000
 Without Supabase variables, sign-in is skipped in development. Without other keys, those sections show "not connected".
 
 ```bash
-npm test             # unit tests (finance maths, streaks, cards, currency, renderers)
+npm test             # unit tests (finance maths, streaks, cards, currency, renderers, scheduler)
 npm run lint         # type-check
 ```
 
@@ -71,3 +71,5 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |
 | 2026-11-19 | Exercise minutes instead of workouts; unused Health fields removed | Shortcuts can't read workouts; only show what the Shortcut sends |
 | 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |
+| 2026-11-20 | A Shortcut purchase is a duplicate only if resent within the same minute | the Shortcut sends no time, so a same-day rule dropped real repeat purchases |
+| 2026-11-20 | A briefing or weekly summary that Discord rejects is retried on later ticks, 3 tries in all | Discord outages lost the day's briefing; the cap stops endless retries on a broken webhook |

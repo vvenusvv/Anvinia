@@ -77,4 +77,11 @@ describe("summary & dedupe", () => {
     const b = dedupeHash({ date: "2026-11-01", amount: "12.00", type: "expense", description: "starbucks 123" });
     expect(a).toBe(b);
   });
+  it("hash keeps non-Latin names and a salt past the 24-character cut", () => {
+    const t = { date: "2026-11-01", amount: 500, type: "expense" };
+    expect(dedupeHash({ ...t, description: "スターバックス" })).not.toBe(dedupeHash({ ...t, description: "ローソン" }));
+    const long = { ...t, description: "A merchant name longer than twenty-four characters" };
+    expect(dedupeHash(long, "2026-11-01T08:15")).not.toBe(dedupeHash(long, "2026-11-01T08:16"));
+    expect(dedupeHash(long, "2026-11-01T08:15")).toBe(dedupeHash(long, "2026-11-01T08:15"));
+  });
 });

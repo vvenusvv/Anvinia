@@ -2,6 +2,11 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-20
+
+- **Fixed: repeat purchases were lost.** Two Apple Pay purchases with the same amount at the same shop on the same day (say, two coffees) were saved as one, and so were same-amount purchases at shops with non-Latin names (e.g. スターバックス and ローソン). Now only a resend within the same minute counts as a duplicate. Also fixed: two manual entries with a long description, the same amount and the same date could fail to save. *No action needed. Purchases lost before this fix are not recovered: add any you notice by hand.*
+- **Fixed: a briefing that failed to reach Discord was never retried.** If Discord was down at briefing time, that day's briefing stayed unsent. Now the scheduler tries again on the next ticks, 3 tries in all (the weekly trends summary works the same way). No action needed.
+
 ## 2026-11-19
 
 - **Health charts.** The Health page now has two 12-month charts: your weight (one dot per weigh-in) and your exercise minutes per week, each with a trend line and one line saying which way it's heading (e.g. "▼ 2.1 kg over 12 months"). Fixed: the Health Shortcut was copying your last weigh-in onto every day. *Actions, in order: (1) in the nightly Health Shortcut, add "Start Date is today" to the weight, body fat and BMI steps (`shortcuts/README.md` §2); (2) wait for Vercel to show the new version as Ready; (3) run `docs/migrations/2026-11-19-scale-copies.sql` in the Supabase SQL editor, once. The one-year catch-up Shortcut was dropped (too fiddly on the iPhone), so the charts fill in as data arrives: weight after 3 weigh-ins, exercise after 3 full weeks.*

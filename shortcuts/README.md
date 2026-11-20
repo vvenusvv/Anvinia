@@ -73,7 +73,7 @@ iOS only runs the Transaction automation when you **tap** a card at a terminal. 
 
 If the Wallet card name contains one of your cards' names or last 4 digits (Finance → Credit cards), the purchase is linked to that card.
 
-Duplicates (the same purchase sent twice) are ignored.
+Duplicates (the same purchase sent twice within the same minute) are ignored. The same amount at the same shop later in the day is saved as a new purchase.
 
 ---
 
