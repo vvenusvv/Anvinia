@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { checkBearer, unauthorized } from "@/lib/auth/token";
 import { looseDate, money, readJson } from "@/lib/ingest";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   const db = await getDb();
   let categoryId: number | null = null;
   if (b.category) {
-    const [c] = await db.select().from(schema.categories).where(eq(schema.categories.name, b.category));
+    const [c] = await db.select().from(schema.categories).where(sql`lower(${schema.categories.name}) = ${b.category.toLowerCase()}`);
     categoryId = c?.id ?? null;
   }
   const wallet = (b.name ?? "").toLowerCase();

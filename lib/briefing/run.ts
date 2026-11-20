@@ -1,4 +1,5 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { sendDiscord } from "@/lib/integrations/discord";
 import { upsertFile } from "@/lib/integrations/github";
@@ -33,7 +34,6 @@ export async function runDailyBriefing({ dry = false } = {}) {
     catch (e) { results.obsidian = (e as Error).message; }
   } else results.obsidian = "skipped (OBSIDIAN_REPO not set)";
 
-  const { eq } = await import("drizzle-orm");
   await db.update(schema.briefings)
     .set(results.discord === "sent" ? { sentAt: new Date(), deliveryError: null } : { deliveryError: results.discord })
     .where(eq(schema.briefings.date, b.date));

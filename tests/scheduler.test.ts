@@ -33,4 +33,14 @@ describe("tick: daily briefing", () => {
     for (const t of ["07:30", "07:45", "08:00", "08:15", "08:30"]) await tick(at(t));
     expect(run).toHaveBeenCalledTimes(3);
   }, 60_000);
+
+  it("retries on the next tick when the briefing throws", async () => {
+    run.mockRejectedValueOnce(new Error("database down"))
+      .mockResolvedValue({ dry: false, date: "2026-11-21", results: { discord: "sent" } });
+    const first = await tick(at("08:00", "2026-11-21"));
+    expect(first.briefing).toEqual({ error: "database down" });
+    await tick(at("08:15", "2026-11-21"));
+    await tick(at("08:30", "2026-11-21"));
+    expect(run).toHaveBeenCalledTimes(2);
+  }, 60_000);
 });

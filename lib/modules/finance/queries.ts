@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { addMonths, monthEnd, monthStart, type ISODate } from "@/lib/dates";
+import { addMonths, monthEnd, monthStart, todayIn, type ISODate } from "@/lib/dates";
 import { getSettings } from "@/lib/settings";
 import { converterFor } from "@/lib/integrations/fx";
 import { formatMoney } from "@/lib/format";
@@ -76,9 +76,9 @@ async function cardTransactions(from: ISODate, to: ISODate) {
 type Sub = Awaited<ReturnType<typeof listSubscriptions>>[number];
 
 /** Subscription bills charged to a card, as card transactions (never before the subscription was added). */
-function subscriptionCharges(subs: Sub[], from: ISODate, to: ISODate) {
+function subscriptionCharges(subs: Sub[], from: ISODate, to: ISODate, tz: string) {
   return subs.filter((s) => s.cardId != null).flatMap((s) => {
-    const added = s.createdAt.toISOString().slice(0, 10);
+    const added = todayIn(tz, s.createdAt); // local day, not UTC
     return subscriptionOccurrences(s, added > from ? added : from, to)
       .map((o) => ({ date: o.date, amount: o.amount, type: "expense" as const, cardId: s.cardId }));
   });
@@ -103,11 +103,11 @@ export async function rollSubscriptions(today: ISODate) {
 
 export async function financeOverview(today: ISODate) {
   await rollSubscriptions(today);
-  const [txs, subs, rawPlans, cards, realCardTxs] = await Promise.all([
+  const [txs, subs, rawPlans, cards, realCardTxs, s] = await Promise.all([
     monthTransactions(today), listSubscriptions(), listInstalments(), listCards(),
-    cardTransactions(addMonths(today, -3), today),
+    cardTransactions(addMonths(today, -3), today), getSettings(),
   ]);
-  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(today, -3), addMonths(today, 2))];
+  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(today, -3), addMonths(today, 2), s.timezone)];
   const plans = rawPlans.map((p) => billedPlan(p, cards));
   return {
     summary: monthSummary(txs),
@@ -128,7 +128,7 @@ export async function upcomingBills(from: ISODate, to: ISODate): Promise<DueItem
     db.select().from(schema.cardPayments),
   ]);
   const paid = new Set(paidRows.map((r) => `${r.cardId}:${r.statementDate}`));
-  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(from, -4), to)];
+  const cardTxs = [...realCardTxs, ...subscriptionCharges(subs, addMonths(from, -4), to, s.timezone)];
   // "· on HSBC Visa" for card-billed items, "(¥1,500)" for foreign-currency ones.
   const label = (title: string, x: { cardId: number | null; foreign: boolean; currency: string | null }, orig: string) =>
     title + (x.foreign && x.currency ? ` (${formatMoney(orig, x.currency, s.locale)})` : "")

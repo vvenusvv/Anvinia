@@ -1,4 +1,5 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { hourBefore, isoWeek, todayIn, trendsDue } from "@/lib/dates";
@@ -22,7 +23,6 @@ async function claim(key: string) {
 }
 
 async function release(key: string) {
-  const { eq } = await import("drizzle-orm");
   const db = await getDb();
   await db.delete(schema.sentNotifications).where(eq(schema.sentNotifications.key, key));
 }

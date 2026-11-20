@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isAllowedEmail } from "@/lib/auth/supabase";
 
 const PUBLIC = [/^\/login/, /^\/auth\//, /^\/api\/ingest\//, /^\/api\/cron\//, /^\/manifest\.webmanifest$/, /^\/icon/, /^\/apple-touch-icon\.png$/];
 
@@ -26,8 +27,7 @@ export async function middleware(req: NextRequest) {
     },
   });
   const { data: { user } } = await supabase.auth.getUser();
-  const allowed = (process.env.ALLOWED_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase());
-  if (!user || !allowed.includes((user.email ?? "").toLowerCase())) {
+  if (!isAllowedEmail(user?.email)) {
     const login = req.nextUrl.clone();
     login.pathname = "/login";
     login.search = "";

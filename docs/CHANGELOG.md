@@ -4,6 +4,9 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-20
 
+- **Fixed: a purchase's category name had to match capitals exactly.** A Shortcut sending `"category": "dining"` now files the purchase under Dining instead of leaving it uncategorised. No action needed.
+- **Fixed: new habits looked half-missed on their first day.** The day a habit (or a card-billed subscription) was added is now worked out in your time zone, not UTC, so a habit added in the morning in Hong Kong no longer counts the day before as missed. No action needed.
+- **Tidier sign-in check and clean-up.** Pages and actions now share one allowed-email check (an unset `ALLOWED_EMAILS` can no longer let an account with no email through the page check); the diagnostic page counts transactions without loading them all; two unused packages are removed. No action needed.
 - **Fixed: repeat purchases were lost.** Two Apple Pay purchases with the same amount at the same shop on the same day (say, two coffees) were saved as one, and so were same-amount purchases at shops with non-Latin names (e.g. スターバックス and ローソン). Now only a resend within the same minute counts as a duplicate. Also fixed: two manual entries with a long description, the same amount and the same date could fail to save. *No action needed. Purchases lost before this fix are not recovered: add any you notice by hand.*
 - **Fixed: a briefing that failed to reach Discord was never retried.** If Discord was down at briefing time, that day's briefing stayed unsent. Now the scheduler tries again on the next ticks, 3 tries in all (the weekly trends summary works the same way). No action needed.
 
