@@ -12,7 +12,15 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
   useEffect(() => {
     // Watch <html> so the sidebar and Settings switches stay in step.
     const root = document.documentElement;
-    const read = () => setMode(root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : "system");
+    const read = () => {
+      const t = root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : undefined;
+      setMode(t ?? "system");
+      // Browser bar colour: the layout's two theme-color tags follow the device; a picked mode pins both to its own.
+      const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+      metas.forEach((m) => { m.dataset.orig ??= m.content; });
+      const forced = t && metas.find((m) => m.media.includes(t))?.dataset.orig;
+      metas.forEach((m) => { m.content = forced || m.dataset.orig!; });
+    };
     read();
     const obs = new MutationObserver(read);
     obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });

@@ -27,7 +27,7 @@ export function renderDiscord(b: Briefing, dashboardUrl?: string): DiscordPayloa
   const newsEmbed = {
     title: "📰 News highlights",
     description: clip([b.news?.highlight ?? "", "", ...newsLines].join("\n").trim() || "No news collected yet", 4000),
-    color: 0x5ac8fa,
+    color: 0x5f8a9d,
   };
 
   return {
@@ -39,7 +39,7 @@ export function renderDiscord(b: Briefing, dashboardUrl?: string): DiscordPayloa
           `🕐 ${localTime(b)} · ${b.city}`,
           w ? `${w.emoji} **${w.summary}** · ${w.tempNow}°C (${w.tempMin}–${w.tempMax}°C) · 🌧️ ${w.rainChance}%` : "Weather unavailable",
         ].join("\n"),
-        color: 0xa78bfa,
+        color: 0x75a0b3,
         fields,
         footer: b.errors.length ? { text: clip(`⚠️ ${b.errors.join(" · ")}`, 2000) } : undefined,
       },

@@ -82,7 +82,7 @@ export function renderTrendsDiscord(d: TrendDigest, m: TrendMeta, appUrl?: strin
       title: `Weekly trends · ${period(m)}`,
       url: appUrl ? `${appUrl}/insights` : undefined,
       description: d.trends.length ? undefined : "A quiet week: no trend showed up across several sources.",
-      color: 0x5ac8fa,
+      color: 0x5f8a9d,
       fields,
     }],
   };
