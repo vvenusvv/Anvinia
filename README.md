@@ -68,6 +68,7 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-18 | Gemini only (`gemini-flash-lite-latest`, minimal thinking) | fast enough for the 60 s scheduler limit |
 | 2026-11-18 | Briefings saved to a private Obsidian vault repo | Obsidian is the knowledge centre |
 | 2026-11-19 | Card payments: zero totals hidden, paid ones crossed out | no autopay on any card |
+| 2026-11-20 | Theme colour `#75A0B3` (dimmed to `#5F8A9D` in dark mode), dark text on it | owner's call; white text on this blue fails contrast (2.8:1) |
 | 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |
 | 2026-11-19 | Exercise minutes instead of workouts; unused Health fields removed | Shortcuts can't read workouts; only show what the Shortcut sends |
 | 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |

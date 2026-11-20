@@ -1,25 +1,25 @@
 ---
 name: Anvinia
-description: "A personal dashboard set as a printed timetable: yellow shell, black ink, ruled rows."
+description: "A personal dashboard set as a printed timetable: blue shell, black ink, ruled rows."
 colors:
-  signal: "#ffd100"
-  signal-ink: "#14140f"
-  signal-dark: "#d9b300"
-  ink: "#14140f"
-  ink-2: "#3a3a33"
-  ink-3: "#5c5b52"
+  signal: "#75a0b3"
+  signal-ink: "#10171a"
+  signal-dark: "#5f8a9d"
+  ink: "#10171a"
+  ink-2: "#33414a"
+  ink-3: "#56656e"
   paper: "#ffffff"
-  paper-2: "#f4f3ee"
-  hairline: "rgba(20, 20, 15, 0.16)"
+  paper-2: "#eef3f5"
+  hairline: "rgba(16, 23, 26, 0.16)"
   good: "#0b6b3a"
   warn: "#8a5a00"
   bad: "#b3261e"
-  ink-dark: "#f2f0e6"
-  ink-2-dark: "#cfccbd"
-  ink-3-dark: "#a8a595"
-  paper-dark: "#121210"
-  paper-2-dark: "#1e1d19"
-  hairline-dark: "rgba(242, 240, 230, 0.18)"
+  ink-dark: "#e9f0f3"
+  ink-2-dark: "#c4d0d6"
+  ink-3-dark: "#9badb6"
+  paper-dark: "#0f1416"
+  paper-2-dark: "#182025"
+  hairline-dark: "rgba(233, 240, 243, 0.18)"
   good-dark: "#6fd49a"
   warn-dark: "#f0b84a"
   bad-dark: "#ff8a80"
@@ -125,14 +125,14 @@ components:
 
 **Creative North Star: "The Printed Timetable"**
 
-The day is set like a railway timetable: a signal-yellow shell carrying black ink, white paper for the content, and rules doing the work that cards and shadows do elsewhere. Every surface is a list of rows in fixed columns. Sections begin with a heavy ink rule and a plain bold title; rows inside are separated by hairlines. Nothing floats, nothing is boxed for decoration, nothing glows.
+The day is set like a railway timetable: a signal-blue shell carrying black ink, white paper for the content, and rules doing the work that cards and shadows do elsewhere. Every surface is a list of rows in fixed columns. Sections begin with a heavy ink rule and a plain bold title; rows inside are separated by hairlines. Nothing floats, nothing is boxed for decoration, nothing glows.
 
 Density is high but even. Rows are 44px tall so each one is also a touch target, and figures sit in tabular numerals so columns of money and times align. The system serves one owner checking status on a phone and reviewing on a desktop, so the same rows reflow rather than swapping for a different layout.
 
 This world replaced an earlier frosted-glass look. The build carries no blur, no gradients, no shadows, and no radius above 2px.
 
 **Key Characteristics:**
-- Signal yellow shell, black ink, white paper; yellow stays yellow in dark mode.
+- Signal blue shell, black ink, white paper; blue stays blue in dark mode (one step dimmer).
 - Structure by rule weight: 2px ink between sections, 1px hairline between rows.
 - One typeface, Archivo at 90% width, with tabular figures for every number.
 - Flat. No shadows, no blur, no gradients.
@@ -144,7 +144,7 @@ This world replaced an earlier frosted-glass look. The build carries no blur, no
 Three inks on paper plus one signal colour; red and green carry meaning only.
 
 ### Primary
-- **Signal Yellow** (`signal`): the shell (desktop rail, mobile tab bar), the Today band, hover on every interactive row and control, text selection, and the accent badge. Always paired with **Signal Ink** (`signal-ink`), which does not change between themes. The current nav item inverts the pair: ink ground, yellow text.
+- **Signal Blue** (`signal`): the shell (desktop rail, mobile tab bar), the Today band, hover on every interactive row and control, text selection, and the accent badge. Always paired with **Signal Ink** (`signal-ink`), which does not change between themes. The current nav item inverts the pair: ink ground, blue text.
 
 ### Secondary
 - **Done Green** (`good`, `good-dark`): income figures and the "all done" badge.
@@ -160,11 +160,11 @@ Three inks on paper plus one signal colour; red and green carry meaning only.
 - **Hairline** (`hairline`, `hairline-dark`): row dividers and panel borders; ink at 16% (18% in dark).
 
 ### Named Rules
-**The Yellow Is The Shell Rule.** Yellow belongs to the shell, to Today, and to hover. It is never a text colour on paper and never a decorative fill inside content.
+**The Blue Is The Shell Rule.** Blue belongs to the shell, to Today, and to hover. It is never a text colour on paper and never a decorative fill inside content.
 
-**The Ink On Yellow Rule.** Anything set on yellow uses `signal-ink`, in both themes. Secondary text inside a hovered row switches to `signal-ink` too; no grey sits on yellow.
+**The Ink On Blue Rule.** Anything set on blue uses `signal-ink`, in both themes. Secondary text inside a hovered row switches to `signal-ink` too; no grey sits on blue.
 
-**The Dark Accent Rule.** In light mode the primary button is ink on paper. In dark mode the accent becomes yellow with `signal-ink` text, because ink and paper swap but yellow does not.
+**The Dark Accent Rule.** In light mode the primary button is ink on paper. In dark mode the accent becomes blue with `signal-ink` text, because ink and paper swap but blue does not.
 
 ## Typography
 
@@ -188,7 +188,7 @@ Three inks on paper plus one signal colour; red and green carry meaning only.
 
 ## Layout
 
-A fixed shell and one column of ruled sections. From 1024px the yellow rail is fixed at the left (208px wide) and content sits beside it; below that the rail becomes a tab bar fixed to the bottom edge, padded for the iOS home indicator, and Settings moves to an icon in the page header. Content is capped at 72rem and padded 16px, 24px from 640px, 40px from 1024px.
+A fixed shell and one column of ruled sections. From 1024px the blue rail is fixed at the left (208px wide) and content sits beside it; below that the rail becomes a tab bar fixed to the bottom edge, padded for the iOS home indicator, and Settings moves to an icon in the page header. Content is capped at 72rem and padded 16px, 24px from 640px, 40px from 1024px.
 
 Sections stack with 32px between them. A two-thirds and one-third split (three columns, 32px gap) appears from 1024px; below it everything is a single column.
 
@@ -196,7 +196,7 @@ Rows are CSS grids with fixed leading columns so entries align down the page lik
 
 ## Elevation & Depth
 
-None. The system is flat: no box-shadows, no blur, no layered translucency. Separation comes from rule weight (2px ink, 1px hairline) and from the yellow shell meeting white paper along a straight edge. The one tonal step is Paper Two for tinted panels and loading blocks.
+None. The system is flat: no box-shadows, no blur, no layered translucency. Separation comes from rule weight (2px ink, 1px hairline) and from the blue shell meeting white paper along a straight edge. The one tonal step is Paper Two for tinted panels and loading blocks.
 
 ### Named Rules
 **The Rule Weight Rule.** A 2px ink rule starts a section or a day. A 1px hairline separates rows. Nothing else divides content.
@@ -209,12 +209,12 @@ Square, with a 2px radius on controls, panels, badges and check boxes so corners
 
 ### Buttons
 - **Shape:** 2px radius, 44px tall, 16px side padding, weight 600 at 0.9rem. A small variant is 36px tall at 0.8rem.
-- **Primary:** accent ground (ink in light, yellow in dark) with a 1px border of the same colour.
-- **Hover / Active:** hover turns yellow with ink text and an ink border; active turns ink with paper text. Background and colour ease out over 150ms. Disabled is 50% opacity.
+- **Primary:** accent ground (ink in light, blue in dark) with a 1px border of the same colour.
+- **Hover / Active:** hover turns blue with ink text and an ink border; active turns ink with paper text. Background and colour ease out over 150ms. Disabled is 50% opacity.
 - **Ghost:** paper ground, ink text, 1px ink border; same hover and active.
 
 ### Badges
-- **Style:** 2px radius, 0.75rem at weight 600, 2px by 8px padding. Neutral is Paper Two with Second Ink; accent is yellow with Signal Ink; good and warn are solid with paper text.
+- **Style:** 2px radius, 0.75rem at weight 600, 2px by 8px padding. Neutral is Paper Two with Second Ink; accent is blue with Signal Ink; good and warn are solid with paper text.
 - **Use:** counts beside a section title ("2 of 5"), not decoration.
 
 ### Sections and Panels
@@ -227,21 +227,21 @@ Square, with a 2px radius on controls, panels, badges and check boxes so corners
 - **Focus:** border turns ink and the global 2px ink outline sits flush against it.
 
 ### Navigation
-- **Desktop rail:** yellow, full height, 208px wide, hairline right edge. Wordmark at top, then 44px rows with an 18px icon and a 0.875rem weight 600 label. Hover darkens the yellow by mixing in 12% ink. The current item is an ink block with yellow text.
-- **Mobile tab bar:** yellow, fixed bottom, 1px ink top edge, six equal tabs at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. Settings is not in the bar.
-- **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row. On yellow it is drawn in Signal Ink in both themes; on the current item it is yellow.
+- **Desktop rail:** blue, full height, 208px wide, hairline right edge. Wordmark at top, then 44px rows with an 18px icon and a 0.875rem weight 600 label. Hover darkens the blue by mixing in 12% ink. The current item is an ink block with blue text.
+- **Mobile tab bar:** blue, fixed bottom, 1px ink top edge, six equal tabs at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. Settings is not in the bar.
+- **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row. On blue it is drawn in Signal Ink in both themes; on the current item it is blue.
 
 ### Segmented Switch
-A 1px ink frame holding two or more 44px links at 0.8rem weight 600. The current one is filled ink with paper text; the others turn yellow on hover.
+A 1px ink frame holding two or more 44px links at 0.8rem weight 600. The current one is filled ink with paper text; the others turn blue on hover.
 
 ### Check Box
-The one-tap control for habits and reminders. A 44px square (28px inside a 44px hit area for reminders) with a 2px ink border on paper. Off, it shows the habit's own emoji or nothing; on, it fills ink and shows a heavy tick, and the habit name is struck through and muted. Hovering an unchecked box turns it yellow. Pressing scales it to 94%; background and transform ease out over 150ms.
+The one-tap control for habits and reminders. A 44px square (28px inside a 44px hit area for reminders) with a 2px ink border on paper. Off, it shows the habit's own emoji or nothing; on, it fills ink and shows a heavy tick, and the habit name is struck through and muted. Hovering an unchecked box turns it blue. Pressing scales it to 94%; background and transform ease out over 150ms.
 
 ### Timetable (signature)
-Items are grouped by day. Each day opens with a band: 0.8rem weight 700 over a 2px ink top rule. Today's band is filled yellow edge to edge. Under it, hairline-divided rows hold a tabular time column, the kind, the title, and at the right either an amount in Owed Red or a reminder check.
+Items are grouped by day. Each day opens with a band: 0.8rem weight 700 over a 2px ink top rule. Today's band is filled blue edge to edge. Under it, hairline-divided rows hold a tabular time column, the kind, the title, and at the right either an amount in Owed Red or a reminder check.
 
 ### Status Row (signature)
-One row per measure, the whole row a link to its module: bold module name, measure, right-aligned bold tabular value, a note, and a chevron. The entire row turns yellow on hover, and its note switches to Signal Ink.
+One row per measure, the whole row a link to its module: bold module name, measure, right-aligned bold tabular value, a note, and a chevron. The entire row turns blue on hover, and its note switches to Signal Ink.
 
 ## Do's and Don'ts
 
@@ -249,15 +249,15 @@ One row per measure, the whole row a link to its module: bold module name, measu
 - **Do** start every section with a 2px ink top rule and a 1rem bold title; divide its rows with 1px hairlines.
 - **Do** keep rows and controls at least 44px tall, and put the action in the row it belongs to.
 - **Do** set every time, amount and count in tabular numerals, values right-aligned.
-- **Do** use yellow with Signal Ink for hover on any interactive row or control, and switch any secondary text inside it to Signal Ink.
+- **Do** use blue with Signal Ink for hover on any interactive row or control, and switch any secondary text inside it to Signal Ink.
 - **Do** show state by shape as well as colour: filled box with tick, strikethrough, inverted segment.
-- **Do** keep the shell yellow in dark mode; only ink and paper swap.
-- **Do** inset the focus outline (-2px) on full-bleed rows and nav items, and draw it in Signal Ink on yellow.
+- **Do** keep the shell blue in dark mode; only ink and paper swap.
+- **Do** inset the focus outline (-2px) on full-bleed rows and nav items, and draw it in Signal Ink on blue.
 
 ### Don't:
 - **Don't** add shadows, blur, gradients or translucent surfaces; the build has none.
 - **Don't** use a radius above 2px.
 - **Don't** wrap a section in a card; a section is a rule and a title.
-- **Don't** set text in yellow on paper, or grey on yellow.
+- **Don't** set text in blue on paper, or grey on blue.
 - **Don't** add a second typeface, uppercase labels, or letter-spacing other than the tight tracking on the h1.
 - **Don't** add motion beyond the 150ms ease-out on button colour and check fill.

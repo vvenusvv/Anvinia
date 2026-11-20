@@ -3,18 +3,18 @@
 /* ───────────── Timetable tokens ───────────── */
 :root {
   --paper: #ffffff;
-  --paper-2: #f4f3ee;
-  --ink: #14140f;
-  --ink-2: #3a3a33;
-  --ink-3: #5c5b52;
-  --hairline: rgba(20, 20, 15, 0.16);
-  --signal: #ffd100;
-  --signal-ink: #14140f;
+  --paper-2: #eef3f5;
+  --ink: #10171a;
+  --ink-2: #33414a;
+  --ink-3: #56656e;
+  --hairline: rgba(16, 23, 26, 0.16);
+  --signal: #75a0b3;
+  --signal-ink: #10171a;
   --shell: var(--signal);
-  --shell-ink: #14140f;
-  --shell-on: #14140f;      /* active nav item */
-  --shell-on-ink: #ffd100;
-  --accent: #14140f;
+  --shell-ink: #10171a;
+  --shell-on: #10171a;      /* active nav item */
+  --shell-on-ink: #75a0b3;
+  --accent: #10171a;
   --accent-ink: #ffffff;
   --good: #0b6b3a;
   --warn: #8a5a00;
@@ -26,12 +26,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #121210; --paper-2: #1e1d19;
-    --ink: #f2f0e6; --ink-2: #cfccbd; --ink-3: #a8a595;
-    --hairline: rgba(242, 240, 230, 0.18);
-    --signal: #d9b300;  /* dimmer yellow at night */
-    --shell-on-ink: #d9b300;
-    --accent: var(--signal); --accent-ink: #14140f;
+    --paper: #0f1416; --paper-2: #182025;
+    --ink: #e9f0f3; --ink-2: #c4d0d6; --ink-3: #9badb6;
+    --hairline: rgba(233, 240, 243, 0.18);
+    --signal: #5f8a9d;  /* dimmer blue at night */
+    --shell-on-ink: #5f8a9d;
+    --accent: var(--signal); --accent-ink: #10171a;
     --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
     --income: #6fd49a; --expense: #ff8a80;
     color-scheme: dark;
