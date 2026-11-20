@@ -15,6 +15,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
+| Appearance | Light, dark or follow the device; switch in the sidebar (desktop) or Settings, remembered per device |
 
 **Next:** Knowledge (note checking and quizzes).
 
@@ -69,6 +70,7 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-18 | Briefings saved to a private Obsidian vault repo | Obsidian is the knowledge centre |
 | 2026-11-19 | Card payments: zero totals hidden, paid ones crossed out | no autopay on any card |
 | 2026-11-20 | Theme colour `#75A0B3` (dimmed to `#5F8A9D` in dark mode), dark text on it | owner's call; white text on this blue fails contrast (2.8:1) |
+| 2026-11-20 | Light/dark switch saved in the browser (per device), not a cookie or the database | applies before the page draws without making every page server-rendered; no migration |
 | 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |
 | 2026-11-19 | Exercise minutes instead of workouts; unused Health fields removed | Shortcuts can't read workouts; only show what the Shortcut sends |
 | 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |

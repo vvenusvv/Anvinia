@@ -24,8 +24,9 @@
   color-scheme: light;
 }
 
+/* Dark: follows the device unless a theme is picked (data-theme, set by ThemeSwitch). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #0f1416; --paper-2: #182025;
     --ink: #e9f0f3; --ink-2: #c4d0d6; --ink-3: #9badb6;
     --hairline: rgba(233, 240, 243, 0.18);
@@ -36,6 +37,17 @@
     --income: #6fd49a; --expense: #ff8a80;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1416; --paper-2: #182025;
+  --ink: #e9f0f3; --ink-2: #c4d0d6; --ink-3: #9badb6;
+  --hairline: rgba(233, 240, 243, 0.18);
+  --signal: #5f8a9d;  /* dimmer blue at night */
+  --shell-on-ink: #5f8a9d;
+  --accent: var(--signal); --accent-ink: #10171a;
+  --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
+  --income: #6fd49a; --expense: #ff8a80;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -107,9 +119,9 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* Segmented switch (Week / Month) */
 .seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 2px; font-size: 0.8rem; font-weight: 600; }
-.seg > a { display: grid; place-items: center; min-height: 44px; padding: 0 0.9rem; }
-.seg > a[aria-current] { background: var(--ink); color: var(--paper); }
-.seg > a:not([aria-current]):hover { background: var(--signal); color: var(--signal-ink); }
+.seg > :is(a, button) { display: grid; place-items: center; min-height: 44px; padding: 0 0.9rem; }
+.seg > :is(a[aria-current], [aria-pressed="true"]) { background: var(--ink); color: var(--paper); }
+.seg > :is(a:not([aria-current]), [aria-pressed="false"]):hover { background: var(--signal); color: var(--signal-ink); }
 
 /* Timetable day bands */
 .dayband { padding: 0.3rem 0.5rem; font-size: 0.8rem; font-weight: 700; border-top: 2px solid var(--ink); }

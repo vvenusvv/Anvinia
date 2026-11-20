@@ -4,6 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-20
 
+- **Light and dark mode switch.** Pick System, Light or Dark at the bottom of the sidebar (desktop) or under Appearance in Settings (phone and desktop). System follows your device, as before. Each device remembers its own choice. No action needed.
 - **New colour: steel blue.** The yellow is replaced by `#75A0B3` in the sidebar, tab bar, highlights, badges and charts, with a slightly dimmer blue in dark mode. Backgrounds and greys now have a faint cool tint to match. The app icon is blue too, with a smaller "A". *To see the new icon on your iPhone home screen, remove Anvinia from the home screen and add it again from Safari: iOS keeps the old icon otherwise.*
 - **Fixed: a purchase's category name had to match capitals exactly.** A Shortcut sending `"category": "dining"` now files the purchase under Dining instead of leaving it uncategorised. No action needed.
 - **Fixed: new habits looked half-missed on their first day.** The day a habit (or a card-billed subscription) was added is now worked out in your time zone, not UTC, so a habit added in the morning in Hong Kong no longer counts the day before as missed. No action needed.

@@ -229,10 +229,11 @@ Square, with a 2px radius on controls, panels, badges and check boxes so corners
 ### Navigation
 - **Desktop rail:** blue, full height, 208px wide, hairline right edge. Wordmark at top, then 44px rows with an 18px icon and a 0.875rem weight 600 label. Hover darkens the blue by mixing in 12% ink. The current item is an ink block with blue text.
 - **Mobile tab bar:** blue, fixed bottom, 1px ink top edge, six equal tabs at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. Settings is not in the bar.
+- **Theme switch:** at the foot of the rail, a Segmented Switch (System, Light, Dark) drawn in the nav's own pair: ink frame, picked mode an ink block with blue text.
 - **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row. On blue it is drawn in Signal Ink in both themes; on the current item it is blue.
 
 ### Segmented Switch
-A 1px ink frame holding two or more 44px links at 0.8rem weight 600. The current one is filled ink with paper text; the others turn blue on hover.
+A 1px ink frame holding two or more 44px links (or buttons, as in the theme switch) at 0.8rem weight 600. The current one is filled ink with paper text; the others turn blue on hover.
 
 ### Check Box
 The one-tap control for habits and reminders. A 44px square (28px inside a 44px hit area for reminders) with a 2px ink border on paper. Off, it shows the habit's own emoji or nothing; on, it fills ink and shows a heavy tick, and the habit name is struck through and muted. Hovering an unchecked box turns it blue. Pressing scales it to 94%; background and transform ease out over 150ms.

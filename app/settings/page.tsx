@@ -4,6 +4,7 @@ import { getSettings } from "@/lib/settings";
 import { getDb, schema } from "@/lib/db";
 import { saveSettings } from "@/app/actions";
 import { SendNow } from "./SendNow";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,10 @@ export default async function SettingsPage() {
           </form>
         </Card>
         <div className="space-y-4">
+          <Card title="Appearance">
+            <ThemeSwitch className="flex w-full" />
+            <p className="muted mt-2 text-xs">Saved on this device only. System follows your device&apos;s light or dark setting.</p>
+          </Card>
           <Card title="Daily briefing">
             <SendNow />
             <div className="mt-4">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { Home, Wallet, HeartPulse, Repeat, BookOpen, Newspaper, Settings } from "lucide-react";
 
 export const MODULES = [
@@ -30,6 +31,10 @@ export function Nav() {
             <Icon size={18} /> {label}
           </Link>
         ))}
+        {/* Inside the shell the switch borrows the nav's own ink pair, so the picked mode looks like the current nav item. */}
+        <div className="mt-auto p-5 [--ink:var(--shell-on)] [--paper:var(--shell-on-ink)]">
+          <ThemeSwitch className="flex w-full" />
+        </div>
       </nav>
       {/* Mobile tab bar */}
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--shell-ink)] bg-[var(--shell)] text-[var(--shell-ink)] lg:hidden" aria-label="Modules">
