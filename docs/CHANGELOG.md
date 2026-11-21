@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-21
+
+- **Demo data now includes a weekly trends summary.** `npm run db:seed` adds a made-up AI and tech-tools trends summary, so the Insights page shows every feature in demo screenshots. Used to refresh the portfolio screenshots (desktop and iPhone, light and dark) and the page write-up, shared outside the repo as before. No action needed.
+
 ## 2026-11-20
 
 - **Light and dark mode switch.** Pick System, Light or Dark at the bottom of the sidebar (desktop) or under Appearance in Settings (phone and desktop). System follows your device, as before. Each device remembers its own choice, and the browser bar follows it. Discord messages (briefing, news, weekly trends) now use the same blue for their side stripe. No action needed.
