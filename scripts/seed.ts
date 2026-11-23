@@ -1,6 +1,7 @@
 // Demo data (all made up) so every module looks lived-in, e.g. for screenshots. Run once on a fresh database.
 import { scriptDb, schema } from "./db";
-import { addDays, todayIn } from "../lib/dates";
+import { addDays, isoWeek, todayIn } from "../lib/dates";
+import { renderTrendsMarkdown, type TrendDigest } from "../lib/modules/insights/trends-logic";
 import { dedupeHash } from "../lib/modules/finance/logic";
 
 const { db, migrate, close } = await scriptDb();
@@ -111,6 +112,21 @@ await db.insert(schema.newsItems).values([
   ...news.map(([source, title, summary], i) => ({ date: today, source, title, summary, url: `https://example.com/news/${today}-${i}` })),
   { date: today, title: "__highlight__", url: `highlight:${today}`, source: "Anvinia", summary: "Chip stocks lead a cautious rally in Asia as investors wait on central banks, while climate talks open with a push on adaptation funding." },
 ]);
+
+// A made-up weekly trends summary for the top of the Insights page.
+const src = (title: string, source: string, i: number) => ({ title, source, url: `https://example.com/trends/${i}`, snippet: null });
+const digest: TrendDigest = {
+  trends: [
+    { title: "Coding agents move into the terminal", why: "Several launches this week run agents from the command line with project memory. It points to agents working on real repos, not just snippets.", links: [src("Agent CLIs compared", "Hacker News", 1), src("Terminal-first coding tools", "Latent Space", 2)] },
+    { title: "Small models on the phone", why: "Phone makers and researchers showed models that run offline. Private, instant features get cheaper to ship.", links: [src("On-device models get faster", "The Verge AI", 3), src("Running a 3B model locally", "Simon Willison", 4)] },
+    { title: "Evals become a product feature", why: "Tool makers now ship test suites next to prompts. Teams want proof a change helps before it ships.", links: [src("Why evals matter now", "TLDR AI", 5), src("Prompt testing tools launch", "Product Hunt", 6)] },
+  ],
+  tools: [src("Notebook-style AI data explorer", "Product Hunt", 7), src("Open-source meeting note taker", "Hacker News", 8), src("Browser agent toolkit", "The Rundown AI", 9)],
+};
+const meta = { week: isoWeek(today), start: addDays(today, -6), end: today };
+await db.insert(schema.trendDigests).values({
+  week: meta.week, periodStart: meta.start, periodEnd: meta.end, digest, markdown: renderTrendsMarkdown(digest, meta), sentAt: new Date(),
+}).onConflictDoNothing();
 
 // Shows the briefing as sent at 07:31 on the dashboard (the real text comes from the scheduler).
 await db.insert(schema.briefings).values({ date: today, markdown: "", sentAt: new Date(`${today}T07:31:00Z`) }).onConflictDoNothing();
