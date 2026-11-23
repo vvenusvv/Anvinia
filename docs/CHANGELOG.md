@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-23
+
+- **Send Health data for a chosen day.** A new Shortcut (`shortcuts/README.md` §2b) asks which day, or sends yesterday if you just tap Done, so you can fill in a night the 23:30 automation missed. Recipe 2 also has a short checklist for when the automation stops running. Using the same `CRON_SECRET` value in another project doesn't affect the Shortcuts, which use `INGEST_TOKEN`. *Actions: build the new Shortcut on your iPhone. Optional: give the other project its own secret, since anyone who has it can currently trigger Anvinia's briefings.*
+
 ## 2026-11-20
 
 - **Light and dark mode switch.** Pick System, Light or Dark at the bottom of the sidebar (desktop) or under Appearance in Settings (phone and desktop). System follows your device, as before. Each device remembers its own choice, and the browser bar follows it. Discord messages (briefing, news, weekly trends) now use the same blue for their side stripe. No action needed.

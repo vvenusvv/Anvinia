@@ -112,6 +112,30 @@ Notes:
 - Workouts can't be sent: Shortcuts' Find Health Samples has no Workouts (體能訓練) type. The daily exercise minutes stand in for them.
 - "Start Date *is today*" on the scale rows matters: without it, every night re-sends your last weigh-in as if you weighed yourself that day.
 
+**If the 23:30 automation stops running** (running the Shortcut by hand still works):
+- Open Shortcuts → Automation and check it's still there, still on, and set to *Run Immediately* with *Notify When Run* off. iOS updates sometimes switch it back to *Ask Before Running*.
+- Health data is locked while the iPhone is locked. If the phone is locked at 23:30, the Health steps can fail or find nothing. Moving the time to when you usually still use the phone helps.
+- To fill in a missed night, use recipe 2b.
+
+## 2b. Apple Health → send a chosen day (by hand)
+
+Sends the same six values as recipe 2, for a day you pick. If you just tap **Done**, it sends yesterday. Sending a day again overwrites it, so it's safe to re-run.
+
+**Actions:**
+1. **Adjust Date**: subtract 1 day from *Current Date* → Set Variable `yesterday`.
+2. **Ask for Input**: Input Type *Date*, Prompt "Which day?", Default Date `yesterday`.
+3. **Format Date**: *Provided Input*, Date Format *Custom* `yyyy-MM-dd`, Time Format *None* → Set Variable `day`.
+4. **Date**: type `day` then ` 00:00` → Set Variable `start`.
+5. **Date**: type `day` then ` 23:59:59` → Set Variable `end`.
+6. The six **Find Health Samples** rows from recipe 2, with **Start Date *is between* `start` and `end`** instead of *is today*.
+7. **Get Contents of URL**: the same as recipe 2, plus one more key:
+
+   | Key | Type | Value |
+   |---|---|---|
+   | `date` | Text | `day` |
+
+8. **Show Notification** with *Contents of URL* (optional). The reply looks like `{"ok":true,"date":"2026-11-22","saved":["steps","activeKcal","exerciseMin"]}`.
+
 ---
 
 ### Testing from a terminal
