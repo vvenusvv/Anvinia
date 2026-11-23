@@ -11,7 +11,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Home | Clock, weather, a 7-day timetable of calendar events, reminders and bills, habit check-ins, status of each module, news highlights |
 | Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates, tick a payment as paid); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
-| Health | 12-month charts of weight (each weigh-in) and weekly exercise minutes, each with a trend line and its direction; steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health) |
+| Health | 12-month charts of weight (each weigh-in) and weekly exercise minutes, each with a trend line and its direction; steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health); a by-hand Shortcut re-sends any chosen day (yesterday by default) |
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
@@ -76,3 +76,4 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |
 | 2026-11-20 | A Shortcut purchase is a duplicate only if resent within the same minute | the Shortcut sends no time, so a same-day rule dropped real repeat purchases |
 | 2026-11-20 | A briefing or weekly summary that Discord rejects is retried on later ticks, 3 tries in all | Discord outages lost the day's briefing; the cap stops endless retries on a broken webhook |
+| 2026-11-23 | Missed Health nights are re-sent by a by-hand Shortcut for a chosen day, no new code | the ingest endpoint already accepts a `date`; a re-send overwrites, so it is safe to repeat |

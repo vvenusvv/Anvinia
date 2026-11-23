@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-23
+
+- **Send Health data for a chosen day.** A new Shortcut (`shortcuts/README.md` §2b) asks which day, or sends yesterday if you just tap Done, so you can fill in a night the 23:30 automation missed. Recipe 2 also has a short checklist for when the automation stops running. Using the same `CRON_SECRET` value in another project doesn't affect the Shortcuts, which use `INGEST_TOKEN`. *Actions: build the new Shortcut on your iPhone. Optional: give the other project its own secret, since anyone who has it can currently trigger Anvinia's briefings.*
+
 ## 2026-11-21
 
 - **Demo data now includes a weekly trends summary.** `npm run db:seed` adds a made-up AI and tech-tools trends summary, so the Insights page shows every feature in demo screenshots. Used to refresh the portfolio screenshots (desktop and iPhone, light and dark) and the page write-up, shared outside the repo as before. No action needed.
