@@ -15,7 +15,10 @@ process.env.DISCORD_WEBHOOK_URL = "https://discord.test/webhook";
 
 const { tick } = await import("@/lib/scheduler");
 const { runDailyBriefing } = await import("@/lib/briefing/run");
+const { sendDiscord } = await import("@/lib/integrations/discord");
+const { getDb, schema } = await import("@/lib/db");
 const run = vi.mocked(runDailyBriefing);
+const send = vi.mocked(sendDiscord);
 const at = (hhmm: string, day = "2026-11-20") => new Date(`${day}T${hhmm}:00Z`); // default settings: UTC, briefing 07:30
 
 describe("tick: daily briefing", () => {
@@ -42,5 +45,18 @@ describe("tick: daily briefing", () => {
     await tick(at("08:15", "2026-11-21"));
     await tick(at("08:30", "2026-11-21"));
     expect(run).toHaveBeenCalledTimes(2);
+  }, 60_000);
+});
+
+describe("tick: habit reminders", () => {
+  it("sends the reminder as a blue embed matching the briefing's theme colour", async () => {
+    const db = await getDb();
+    await db.insert(schema.habits).values({ name: "Colour check habit", emoji: "🧪", days: [0, 1, 2, 3, 4, 5, 6], reminderTime: "00:00" });
+    run.mockResolvedValue({ dry: false, date: "2026-11-20", results: { discord: "sent" } });
+    send.mockClear();
+    await tick(new Date());
+    const reminder = send.mock.calls.map((c) => c[0]).find((p) => p.embeds?.[0]?.description?.includes("Colour check habit"));
+    expect(reminder?.embeds?.[0]?.color).toBe(0x75a0b3);
+    expect(reminder?.embeds?.[0]?.description).toContain("⏰ Habit reminder: 🧪 **Colour check habit**");
   }, 60_000);
 });

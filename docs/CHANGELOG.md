@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-24
+
+- **Habit reminders now carry the app's blue.** The Discord habit reminder shows the same steel blue as the daily briefing, as a coloured side bar. The wording is unchanged. No action needed.
+
 ## 2026-11-23
 
 - **Send Health data for a chosen day.** A new Shortcut (`shortcuts/README.md` §2b) asks which day, or sends yesterday if you just tap Done, so you can fill in a night the 23:30 automation missed. Recipe 2 also has a short checklist for when the automation stops running. Using the same `CRON_SECRET` value in another project doesn't affect the Shortcuts, which use `INGEST_TOKEN`. *Actions: build the new Shortcut on your iPhone. Optional: give the other project its own secret, since anyone who has it can currently trigger Anvinia's briefings.*

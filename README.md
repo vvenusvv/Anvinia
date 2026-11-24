@@ -76,4 +76,5 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-19 | Health charts drawn by the app (no chart library), 12 months, straight trend line, no targets | the owner wants the direction at a glance; keeps the page light on the iPhone |
 | 2026-11-20 | A Shortcut purchase is a duplicate only if resent within the same minute | the Shortcut sends no time, so a same-day rule dropped real repeat purchases |
 | 2026-11-20 | A briefing or weekly summary that Discord rejects is retried on later ticks, 3 tries in all | Discord outages lost the day's briefing; the cap stops endless retries on a broken webhook |
+| 2026-11-24 | Habit reminders sent as an embed in the theme blue `#75A0B3` | plain Discord text has no colour bar; matches the briefing |
 | 2026-11-23 | Missed Health nights are re-sent by a by-hand Shortcut for a chosen day, no new code | the ingest endpoint already accepts a `date`; a re-send overwrites, so it is safe to repeat |
