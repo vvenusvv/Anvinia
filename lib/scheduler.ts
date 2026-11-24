@@ -90,7 +90,8 @@ export async function tick(now = new Date()) {
   for (const h of due) {
     if (!(await claim(`habit:${h.id}:${today}`))) continue;
     try {
-      await sendDiscord({ content: `⏰ Habit reminder: ${h.emoji} **${h.name}**${h.current ? ` — keep your 🔥 ${h.current}-day streak going!` : ""}${process.env.APP_URL ? `\n${process.env.APP_URL}/habits` : ""}` });
+      // Sent as an embed so it carries the theme blue (the same #75A0B3 as the daily briefing); plain text has no colour bar.
+      await sendDiscord({ embeds: [{ description: `⏰ Habit reminder: ${h.emoji} **${h.name}**${h.current ? ` — keep your 🔥 ${h.current}-day streak going!` : ""}${process.env.APP_URL ? `\n${process.env.APP_URL}/habits` : ""}`, color: 0x75a0b3 }] });
       pinged.push(h.name);
     } catch (e) {
       await release(`habit:${h.id}:${today}`);
