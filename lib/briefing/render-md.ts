@@ -31,9 +31,9 @@ export function renderMarkdown(b: Briefing): string {
   for (const e of b.events) L.push(`- ${e.time ? `**${e.time}** ` : "**All day** "}${e.title}${e.detail ? ` _(${e.detail})_` : ""}`);
   L.push("");
 
-  L.push("## ⏰ Reminders");
+  L.push("## ⏰ Tasks");
   if (!b.reminders.length) L.push("_Nothing due_");
-  for (const r of b.reminders) L.push(`- [ ] ${r.time ? `${r.time} ` : ""}${r.title}${r.overdueSince ? ` (overdue since ${r.overdueSince})` : ""}`);
+  for (const r of b.reminders) L.push(`- [ ] ${r.time ? `${r.time} ` : ""}${r.title}${r.project ? ` (${r.project})` : ""}${r.overdueSince ? ` (overdue since ${r.overdueSince})` : ""}`);
   for (const bill of b.bills) L.push(`- [ ] 💳 ${bill.title} — ${money(b, bill.amount ?? 0)}`);
   L.push("");
 

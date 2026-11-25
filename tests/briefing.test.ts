@@ -28,6 +28,14 @@ describe("briefing renderers", () => {
     expect(md).toContain("[A \\[big\\] story](https://example.com/a)");
     expect(md).toContain("**3** unread");
   });
+  it("shows the project after a task title and calls the section Tasks", () => {
+    const withProject = { ...b, reminders: [{ date: "2026-11-14", title: "Call mum", kind: "reminder" as const, project: "Japan trip" }] };
+    const md = renderMarkdown(withProject);
+    expect(md).toContain("- [ ] Call mum (Japan trip)");
+    expect(md).toContain("## ⏰ Tasks");
+    const tasks = renderDiscord(withProject).embeds![0].fields!.find((f) => f.name === "⏰ Tasks")!;
+    expect(tasks.value).toContain("• Call mum (Japan trip)");
+  });
   it("renders a Discord payload within limits", () => {
     const p = renderDiscord(b, "https://app.example.com");
     expect(p.embeds).toHaveLength(2);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { ChevronRight, Settings } from "lucide-react";
 import { Card, Empty, Badge } from "@/components/ui";
 import { Clock } from "@/components/Clock";
@@ -21,7 +21,7 @@ import { addReminder } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const KIND: Record<AgendaItem["kind"], string> = { event: "Event", reminder: "Reminder", subscription: "Subscription", instalment: "Instalment", card: "Card payment" };
+const KIND: Record<AgendaItem["kind"], string> = { event: "Event", reminder: "Task", subscription: "Subscription", instalment: "Instalment", card: "Card payment" };
 
 function StatusRow({ href, module, measure, value, note }: { href: string; module?: string; measure: string; value: ReactNode; note?: ReactNode }) {
   return (
@@ -78,13 +78,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = todayIn(s.timezone);
   const days = range === "month" ? 30 : 7;
   const db = await getDb();
-  const [ag, habits, fin, news, [health], [briefing]] = await Promise.all([
+  const [ag, habits, fin, news, [health], [briefing], openProjects] = await Promise.all([
     agenda(today, days, s.timezone),
     habitsWithStats(today),
     financeOverview(today),
     newsFor(today),
     db.select().from(schema.healthDaily).orderBy(desc(schema.healthDaily.date)).limit(1),
     db.select().from(schema.briefings).where(eq(schema.briefings.date, today)),
+    db.select({ id: schema.projects.id, name: schema.projects.name }).from(schema.projects).where(eq(schema.projects.done, false)).orderBy(asc(schema.projects.name)),
   ]);
   const money = (v: number) => formatMoney(v, s.currency, s.locale);
   const dueHabits = habits.filter((h) => h.dueToday);
@@ -117,7 +118,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {allDone && (
         <p role="status" className="border-l-4 border-[var(--good)] pl-3 text-base font-semibold">
-          Nothing left today. {dueHabits.length ? "All habits done and n" : "N"}o reminders due.
+          Nothing left today. {dueHabits.length ? "All habits done and n" : "N"}o tasks due.
         </p>
       )}
 
@@ -151,9 +152,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
           <Timetable items={ag.items} locale={s.locale} currency={s.currency} today={today} />
           <form action={addReminder} className="mt-5 flex flex-wrap items-end gap-2 border-t border-hairline pt-4">
-            <label className="min-w-40 flex-1"><span className="label">New reminder</span><input name="title" className="field" required /></label>
+            <label className="min-w-40 flex-1"><span className="label">New task</span><input name="title" className="field" required /></label>
             <label className="flex-1 sm:flex-none"><span className="label">Due (optional)</span><input name="due" type="datetime-local" className="field" /></label>
-            <button className="btn">Add reminder</button>
+            <label className="flex-1 sm:flex-none"><span className="label">Project</span>
+              <select name="project" className="field">
+                <option value="">No project</option>
+                {openProjects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+            <button className="btn">Add task</button>
           </form>
         </Card>
 
