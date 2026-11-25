@@ -6,6 +6,7 @@ import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { quarterHour, todayIn } from "@/lib/dates";
 import { dedupeHash } from "@/lib/modules/finance/logic";
+import { normaliseGoal, stepGoal } from "@/lib/modules/goals/logic";
 import { toggleHabitLog } from "@/lib/modules/habits/queries";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
@@ -359,6 +360,71 @@ export async function deleteProject(id: number) {
   const db = await getDb();
   await db.delete(schema.projects).where(eq(schema.projects.id, id));
   refresh("/projects");
+}
+
+// ───────────── Goals (Achievements) ─────────────
+
+const GoalForm = z.object({
+  title: z.string().min(1),
+  year: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().min(1900).max(3000).nullable()),
+  target: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().min(1).max(1_000_000).nullable()),
+});
+
+function goalFields(form: FormData) {
+  return GoalForm.parse({ title: str(form, "title"), year: str(form, "year"), target: str(form, "target") });
+}
+
+export async function addGoal(form: FormData) {
+  await guard();
+  const f = goalFields(form);
+  const db = await getDb();
+  const [m] = await db.select({ max: max(schema.goals.position) }).from(schema.goals);
+  await db.insert(schema.goals).values({ ...f, position: (m?.max ?? 0) + 1 });
+  refresh("/goals");
+}
+
+export async function updateGoal(form: FormData) {
+  await guard();
+  const id = Id.parse(num(form, "id"));
+  const f = goalFields(form);
+  const db = await getDb();
+  const [cur] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!cur) return;
+  const next = normaliseGoal({ target: f.target, progress: f.target == null ? 0 : cur.progress, done: cur.done, doneAt: cur.doneAt }, await today());
+  await db.update(schema.goals).set({ title: f.title, year: f.year, ...next }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+/** Plain goals only; count goals move with stepGoalAction. */
+export async function toggleGoal(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  const [g] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!g || g.target != null) return;
+  const done = !g.done;
+  await db.update(schema.goals).set({ done, doneAt: done ? await today() : null }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+export async function stepGoalAction(id: number, delta: 1 | -1) {
+  await guard();
+  Id.parse(id);
+  z.union([z.literal(1), z.literal(-1)]).parse(delta);
+  const db = await getDb();
+  const [g] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!g || g.target == null) return;
+  const next = stepGoal(g, delta, await today());
+  await db.update(schema.goals).set({ progress: next.progress, done: next.done, doneAt: next.doneAt }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+export async function deleteGoal(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.goals).where(eq(schema.goals.id, id));
+  refresh("/goals");
 }
 
 const CardPaid = z.object({ cardId: z.number().int().positive(), statement: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), paid: z.boolean() });
