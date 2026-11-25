@@ -254,10 +254,15 @@ async function dueFromForm(form: FormData): Promise<Date | null> {
 }
 
 /** The form's optional project id: a positive integer, or null for "No project". */
-function projectFromForm(form: FormData): number | null {
+/** A stale, missing or finished project falls back to "no project" instead of an FK error. */
+async function projectFromForm(form: FormData): Promise<number | null> {
   const v = str(form, "project");
   if (!v) return null;
-  return z.coerce.number().int().positive().parse(v);
+  const parsed = z.coerce.number().int().positive().safeParse(v);
+  if (!parsed.success) return null;
+  const db = await getDb();
+  const [p] = await db.select({ id: schema.projects.id, done: schema.projects.done }).from(schema.projects).where(eq(schema.projects.id, parsed.data));
+  return p && !p.done ? p.id : null;
 }
 
 const Id = z.number().int().positive();
@@ -267,7 +272,7 @@ export async function addReminder(form: FormData) {
   const title = str(form, "title");
   if (!title) return;
   const dueAt = await dueFromForm(form);
-  const projectId = projectFromForm(form);
+  const projectId = await projectFromForm(form);
   const db = await getDb();
   let position = 0;
   if (projectId != null) {
@@ -306,7 +311,7 @@ export async function updateTask(form: FormData) {
   const title = str(form, "title");
   if (!title) return;
   const dueAt = await dueFromForm(form);
-  const projectId = projectFromForm(form);
+  const projectId = await projectFromForm(form);
   const db = await getDb();
   const [cur] = await db.select().from(schema.reminders).where(eq(schema.reminders.id, id));
   if (!cur) return;

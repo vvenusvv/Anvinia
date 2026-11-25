@@ -159,6 +159,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <option value="">No project</option>
                 {openProjects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
+              <span className="mt-1 block text-xs text-ink-2">Undated project tasks show on Projects</span>
             </label>
             <button className="btn">Add task</button>
           </form>

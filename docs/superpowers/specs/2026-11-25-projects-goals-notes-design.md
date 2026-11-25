@@ -45,7 +45,7 @@ Success: the owner adds a task, ticks a goal or jots a thought on the phone in a
 ## Approaches
 
 **Reminders → tasks**
-- *Extend the existing `reminders` table (chosen).* Add `project_id` (nullable, FK to projects, on delete set null) and a sort position. The UI calls them tasks. Home timeline, briefing and existing rows keep working with no data copy. The table keeps its internal name.
+- *Extend the existing `reminders` table (chosen).* Add `project_id` (nullable, FK to projects, on delete cascade: deleting a project deletes its tasks, after a confirm) and a sort position. The UI calls them tasks. Home timeline, briefing and existing rows keep working with no data copy. The table keeps its internal name.
 - *New `tasks` table.* Cleaner names, but a copy of live data and rewiring of agenda, briefing and Home for no visible gain. Rejected.
 
 **Checklists in notes**

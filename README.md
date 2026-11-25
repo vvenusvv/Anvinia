@@ -57,11 +57,11 @@ app/                 pages, server actions (app/actions.ts), API routes
   api/cron/*         scheduler endpoints (Bearer CRON_SECRET)
 lib/
   db/schema.ts       all tables
-  modules/           finance, habits, insights logic + queries
+  modules/           finance, habits, insights, projects, goals, notes logic + queries
   integrations/      weather, discord, github, gmail, caldav, rss, gemini, fx
   briefing/          compose → render Markdown / Discord → send
   scheduler.ts       the tick: news, trends, briefing, habit reminders
-components/          UI pieces (see DESIGN.md)
+components/          UI pieces (see DESIGN.md); modules.ts lists the sections for the nav
 ```
 
 ## Decisions
