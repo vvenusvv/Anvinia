@@ -1,11 +1,13 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { and, eq, max } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { quarterHour, todayIn } from "@/lib/dates";
 import { dedupeHash } from "@/lib/modules/finance/logic";
+import { editGoalTarget, stepGoal } from "@/lib/modules/goals/logic";
 import { toggleHabitLog } from "@/lib/modules/habits/queries";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
@@ -241,34 +243,231 @@ export async function deleteInstalment(id: number) {
   refresh("/finance");
 }
 
-// ───────────── Reminders ─────────────
+// ───────────── Tasks & projects ─────────────
+/** datetime-local value from a form, interpreted in the user's timezone; null when empty. */
+async function dueFromForm(form: FormData): Promise<Date | null> {
+  const due = str(form, "due");
+  if (!due) return null;
+  const { icsToIso } = await import("@/lib/integrations/caldav");
+  const compact = due.replace(/[-:]/g, "").padEnd(15, "0").slice(0, 15);
+  return new Date(icsToIso(compact, "", (await getSettings()).timezone).iso);
+}
+
+/** The form's optional project id, or null for "No project"; a stale, missing or finished project also gives null. */
+async function projectFromForm(form: FormData): Promise<number | null> {
+  const v = str(form, "project");
+  if (!v) return null;
+  const parsed = z.coerce.number().int().positive().safeParse(v);
+  if (!parsed.success) return null;
+  const db = await getDb();
+  const [p] = await db.select({ id: schema.projects.id, done: schema.projects.done }).from(schema.projects).where(eq(schema.projects.id, parsed.data));
+  return p && !p.done ? p.id : null;
+}
+
+const Id = z.number().int().positive();
+
 export async function addReminder(form: FormData) {
   await guard();
   const title = str(form, "title");
   if (!title) return;
-  const due = str(form, "due"); // datetime-local, interpreted in the user's timezone
-  let dueAt: Date | null = null;
-  if (due) {
-    const { icsToIso } = await import("@/lib/integrations/caldav");
-    const compact = due.replace(/[-:]/g, "").padEnd(15, "0").slice(0, 15);
-    dueAt = new Date(icsToIso(compact, "", (await getSettings()).timezone).iso);
-  }
+  const dueAt = await dueFromForm(form);
+  const projectId = await projectFromForm(form);
   const db = await getDb();
-  await db.insert(schema.reminders).values({ title, dueAt });
-  refresh();
+  let position = 0;
+  if (projectId != null) {
+    const [m] = await db.select({ max: max(schema.reminders.position) }).from(schema.reminders).where(eq(schema.reminders.projectId, projectId));
+    position = (m?.max ?? 0) + 1;
+  }
+  await db.insert(schema.reminders).values({ title, dueAt, projectId, position });
+  refresh("/projects");
 }
 
 /** Doesn't refresh the page, so the ticked row stays visible with an Undo button until the next load. */
 export async function completeReminder(id: number) {
   await guard();
   const db = await getDb();
-  await db.update(schema.reminders).set({ done: true }).where(eq(schema.reminders.id, id));
+  await db.update(schema.reminders).set({ done: true, doneAt: new Date() }).where(eq(schema.reminders.id, id));
 }
 
 export async function reopenReminder(id: number) {
   await guard();
   const db = await getDb();
-  await db.update(schema.reminders).set({ done: false }).where(eq(schema.reminders.id, id));
+  await db.update(schema.reminders).set({ done: false, doneAt: null }).where(eq(schema.reminders.id, id));
+}
+
+/** Tick or untick a task on the Projects page. */
+export async function setTaskDone(id: number, done: boolean) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.update(schema.reminders).set({ done, doneAt: done ? new Date() : null }).where(eq(schema.reminders.id, id));
+  refresh("/projects");
+}
+
+export async function updateTask(form: FormData) {
+  await guard();
+  const id = Id.parse(num(form, "id"));
+  const title = str(form, "title");
+  if (!title) return;
+  const dueAt = await dueFromForm(form);
+  const projectId = await projectFromForm(form);
+  const db = await getDb();
+  const [cur] = await db.select().from(schema.reminders).where(eq(schema.reminders.id, id));
+  if (!cur) return;
+  const set: Partial<typeof schema.reminders.$inferInsert> = { title, dueAt, projectId };
+  if (projectId !== cur.projectId && projectId != null) { // moved: go to the end of the new project's list
+    const [m] = await db.select({ max: max(schema.reminders.position) }).from(schema.reminders).where(eq(schema.reminders.projectId, projectId));
+    set.position = (m?.max ?? 0) + 1;
+  }
+  await db.update(schema.reminders).set(set).where(eq(schema.reminders.id, id));
+  refresh("/projects");
+}
+
+export async function deleteTask(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.reminders).where(eq(schema.reminders.id, id));
+  refresh("/projects");
+}
+
+export async function addProject(form: FormData) {
+  await guard();
+  const name = str(form, "name");
+  if (!name) return;
+  const db = await getDb();
+  await db.insert(schema.projects).values({ name });
+  refresh("/projects");
+}
+
+export async function updateProject(form: FormData) {
+  await guard();
+  const id = Id.parse(num(form, "id"));
+  const name = str(form, "name");
+  if (!name) return;
+  const db = await getDb();
+  await db.update(schema.projects).set({ name, notes: str(form, "notes") || null }).where(eq(schema.projects.id, id));
+  refresh("/projects");
+}
+
+export async function setProjectDone(id: number, done: boolean) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.update(schema.projects).set({ done, doneAt: done ? new Date() : null }).where(eq(schema.projects.id, id));
+  refresh("/projects");
+}
+
+/** Deletes the project's tasks too (FK cascade). */
+export async function deleteProject(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.projects).where(eq(schema.projects.id, id));
+  refresh("/projects");
+}
+
+// ───────────── Goals (Achievements) ─────────────
+
+const GoalForm = z.object({
+  title: z.string().min(1),
+  year: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().min(1900).max(3000).nullable()),
+  target: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().min(1).max(1_000_000).nullable()),
+});
+
+function goalFields(form: FormData) {
+  return GoalForm.parse({ title: str(form, "title"), year: str(form, "year"), target: str(form, "target") });
+}
+
+export async function addGoal(form: FormData) {
+  await guard();
+  const f = goalFields(form);
+  const db = await getDb();
+  const [m] = await db.select({ max: max(schema.goals.position) }).from(schema.goals);
+  await db.insert(schema.goals).values({ ...f, position: (m?.max ?? 0) + 1 });
+  refresh("/goals");
+}
+
+export async function updateGoal(form: FormData) {
+  await guard();
+  const id = Id.parse(num(form, "id"));
+  const f = goalFields(form);
+  const db = await getDb();
+  const [cur] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!cur) return;
+  const next = editGoalTarget(cur, f.target, await today());
+  await db.update(schema.goals).set({ ...next, title: f.title, year: f.year }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+/** Plain goals only; count goals move with stepGoalAction. */
+export async function toggleGoal(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  const [g] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!g || g.target != null) return;
+  const done = !g.done;
+  await db.update(schema.goals).set({ done, doneAt: done ? await today() : null }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+export async function stepGoalAction(id: number, delta: 1 | -1) {
+  await guard();
+  Id.parse(id);
+  z.union([z.literal(1), z.literal(-1)]).parse(delta);
+  const db = await getDb();
+  const [g] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
+  if (!g || g.target == null) return;
+  const next = stepGoal(g, delta, await today());
+  await db.update(schema.goals).set({ progress: next.progress, done: next.done, doneAt: next.doneAt }).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+export async function deleteGoal(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.goals).where(eq(schema.goals.id, id));
+  refresh("/goals");
+}
+
+// ───────────── Notes ─────────────
+
+export async function createNote() {
+  await guard();
+  const db = await getDb();
+  const [n] = await db.insert(schema.notes).values({}).returning({ id: schema.notes.id });
+  refresh("/notes");
+  redirect("/notes/" + n.id);
+}
+
+/** Autosave: no revalidation, so typing never resets the editor. */
+export async function saveNote(id: number, body: string) {
+  await guard();
+  Id.parse(id);
+  const text = z.string().max(100_000).parse(body);
+  const db = await getDb();
+  const rows = await db.update(schema.notes).set({ body: text, updatedAt: new Date() }).where(eq(schema.notes.id, id)).returning({ id: schema.notes.id });
+  if (!rows.length) throw new Error("Note not found");
+}
+
+export async function setNotePinned(id: number, pinned: boolean) {
+  await guard();
+  Id.parse(id);
+  z.boolean().parse(pinned);
+  const db = await getDb();
+  await db.update(schema.notes).set({ pinned }).where(eq(schema.notes.id, id));
+  refresh("/notes");
+}
+
+export async function deleteNote(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.notes).where(eq(schema.notes.id, id));
+  refresh("/notes");
+  redirect("/notes");
 }
 
 const CardPaid = z.object({ cardId: z.number().int().positive(), statement: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), paid: z.boolean() });

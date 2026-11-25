@@ -4,10 +4,12 @@ import { getDb, schema } from "@/lib/db";
 import { addDays, type ISODate } from "@/lib/dates";
 import { getEvents, type CalEvent } from "@/lib/integrations/caldav";
 import { upcomingBills } from "./finance/queries";
+import { taskOnAgenda } from "./projects/logic";
 
 export type AgendaItem = {
   date: ISODate; time?: string; title: string;
   kind: "event" | "reminder" | "subscription" | "instalment" | "card"; amount?: number; detail?: string;
+  project?: string; // name of the project a task belongs to
   reminderId?: number; // set for reminders created in the app, which can be completed here
   card?: { id: number; statement: ISODate; paid: boolean }; // card payments, which can be ticked as paid
   overdueSince?: ISODate; // original due date of an overdue reminder (shown under today)
@@ -33,17 +35,24 @@ export async function agenda(today: ISODate, days: number, tz: string): Promise<
   let calendarError: string | undefined;
   try { events = await getEvents(fromIso, toIso, tz); } catch (e) { calendarError = (e as Error).message; }
 
-  const rems = await db.select().from(schema.reminders)
+  const rems = (await db.select({ task: schema.reminders, project: schema.projects.name, projectDone: schema.projects.done })
+    .from(schema.reminders)
+    .leftJoin(schema.projects, eq(schema.reminders.projectId, schema.projects.id))
     .where(and(eq(schema.reminders.done, false), or(isNull(schema.reminders.dueAt), lte(schema.reminders.dueAt, new Date(toIso)))))
-    .orderBy(asc(schema.reminders.dueAt));
+    .orderBy(asc(schema.reminders.dueAt)))
+    .filter((r) => taskOnAgenda({ projectId: r.task.projectId, projectDone: r.projectDone, dueAt: r.task.dueAt }));
   const bills = await upcomingBills(today, to);
 
   const items: AgendaItem[] = [
     ...events.map((e) => ({ ...localParts(e.start, tz), ...(e.allDay ? { time: undefined } : {}), title: e.title, kind: "event" as const, detail: e.location || e.calendar })),
-    ...rems.map((r) => {
-      // Overdue/undated reminders show on today; overdue ones keep their original date.
+    ...rems.map(({ task: r, project }) => {
+      // Overdue/undated tasks show on today; overdue ones keep their original date.
       const p = r.dueAt ? localParts(r.dueAt.toISOString(), tz) : { date: today };
-      return { ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p), title: r.title, kind: "reminder" as const, reminderId: r.id };
+      return {
+        ...(p.date < today ? { date: today, time: undefined, overdueSince: p.date } : p),
+        title: r.title, kind: "reminder" as const, reminderId: r.id,
+        ...(project ? { project, detail: project } : {}),
+      };
     }),
     ...bills.map((b) => ({
       date: b.date, title: b.title, kind: b.kind, amount: b.amount,

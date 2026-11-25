@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-25
+
+- **Projects, Achievements and Notes.** *Projects*: keep several projects open at once, each with a checklist of tasks, optional notes and optional due dates; mark a project done to tuck it away and reopen it later. Your reminders are now called *tasks* (on Home and in the briefing, which says "⏰ Tasks" and shows the project name next to a task that belongs to one); the ones you already have stay as they were, as tasks with no project. *Achievements*: yearly goals and a long-term list. Tick a goal, or give it a number to count towards (for example 14 of 24 books) and tap +1 as you go; it ticks itself at the target. *Notes*: jot ideas in plain text, search them, pin the ones you want on top, and type `[ ]` at the start of a line to get a checkbox you can tap. The Home "New task" form has a small hint that undated project tasks show on Projects, and a task whose project no longer exists (or is done) is saved without a project instead of failing. The phone tab bar is now Home, Projects, Notes, Finance, Habits and More; More lists Achievements, Health, Insights, Knowledge and Settings. The desktop sidebar lists every module. `npm run db:seed` adds demo projects, goals and notes. *Action: run `docs/migrations/2026-11-25-projects-goals-notes.sql` in the Supabase SQL editor before this version goes live.*
+
 ## 2026-11-24
 
 - **Habit reminders now carry the app's blue.** The Discord habit reminder shows the same steel blue as the daily briefing, as a coloured side bar. The wording is unchanged. No action needed.

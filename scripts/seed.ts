@@ -86,6 +86,37 @@ await db.insert(schema.reminders).values([
   { title: "Call mum", dueAt: new Date(`${today}T11:00:00Z`) },
 ]);
 
+const [redesign, japan] = await db.insert(schema.projects).values([
+  { name: "Website redesign", notes: "New landing page for the portfolio.\nLaunch before the new year." },
+  { name: "Japan trip", notes: null },
+]).returning();
+await db.insert(schema.reminders).values([
+  { projectId: redesign.id, position: 1, title: "Sketch the new layout", done: true, doneAt: new Date(`${addDays(today, -2)}T10:00:00Z`) },
+  { projectId: redesign.id, position: 2, title: "Pick a colour palette" },
+  { projectId: redesign.id, position: 3, title: "Write the about page", dueAt: new Date(`${addDays(today, 4)}T09:00:00Z`) },
+  { projectId: redesign.id, position: 4, title: "Test on the phone" },
+  { projectId: japan.id, position: 1, title: "Book flights" },
+  { projectId: japan.id, position: 2, title: "Reserve the Kyoto hotel" },
+  { projectId: japan.id, position: 3, title: "Buy a rail pass" },
+]);
+
+const year = Number(today.slice(0, 4));
+await db.insert(schema.goals).values([
+  { title: "Run a half marathon", year, position: 1, done: true, progress: 0, doneAt: addDays(today, -20) },
+  { title: "Read 24 books", year, target: 24, progress: 14, position: 2 },
+  { title: "Learn 500 kanji", year, position: 3 },
+  { title: "Visit Japan", year: year + 1, position: 4 },
+  { title: "Own a home", position: 5 },
+  { title: "Speak Japanese fluently", position: 6 },
+]);
+
+const stamp = (mins: number) => new Date(Date.now() - mins * 60_000);
+await db.insert(schema.notes).values([
+  { body: "Ideas for the blog\nA post on how the briefing works\nA tour of the habit streaks", pinned: true, createdAt: stamp(3000), updatedAt: stamp(2900) },
+  { body: "Packing list\n[x] Passport\n[x] Charger\n[ ] Rail pass\n[ ] Travel adapter", createdAt: stamp(600), updatedAt: stamp(120) },
+  { body: "Book to read next\nSomething about habits, recommended by a friend.", createdAt: stamp(90), updatedAt: stamp(60) },
+]);
+
 // A year of history: the Watch for the last ~8 months, a weigh-in every Saturday drifting down.
 for (let i = 0; i < 365; i++) {
   const date = addDays(today, -i);

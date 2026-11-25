@@ -130,12 +130,47 @@ export const trendDigests = pgTable("trend_digests", {
   deliveryError: text("delivery_error"),
 });
 
+// ---------- Planning ----------
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  notes: text("notes"),
+  done: boolean("done").notNull().default(false),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const goals = pgTable("goals", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  // null = long-term
+  year: integer("year"),
+  // null = plain tick, otherwise a count to reach
+  target: integer("target"),
+  progress: integer("progress").notNull().default(0),
+  done: boolean("done").notNull().default(false),
+  doneAt: date("done_at"),
+  position: integer("position").notNull().default(0),
+  createdAt: createdAt(),
+});
+
+export const notes = pgTable("notes", {
+  id: serial("id").primaryKey(),
+  body: text("body").notNull().default(""),
+  pinned: boolean("pinned").notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 // ---------- Shared ----------
 export const reminders = pgTable("reminders", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   dueAt: timestamp("due_at", { withTimezone: true }),
   done: boolean("done").notNull().default(false),
+  projectId: integer("project_id").references(() => projects.id, { onDelete: "cascade" }),
+  position: integer("position").notNull().default(0),
+  doneAt: timestamp("done_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
