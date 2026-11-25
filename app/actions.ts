@@ -444,7 +444,8 @@ export async function saveNote(id: number, body: string) {
   Id.parse(id);
   const text = z.string().max(100_000).parse(body);
   const db = await getDb();
-  await db.update(schema.notes).set({ body: text, updatedAt: new Date() }).where(eq(schema.notes.id, id));
+  const rows = await db.update(schema.notes).set({ body: text, updatedAt: new Date() }).where(eq(schema.notes.id, id)).returning({ id: schema.notes.id });
+  if (!rows.length) throw new Error("Note not found");
 }
 
 export async function setNotePinned(id: number, pinned: boolean) {

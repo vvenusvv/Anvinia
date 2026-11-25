@@ -15,21 +15,49 @@ export function NoteEditor({ id, body: initial, pinned: initialPinned }: { id: n
   const [status, setStatus] = useState<Status>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(initial);
+  const dirty = useRef(false); // unsaved (or failed-to-save) changes
+  const seq = useRef(0); // only the newest save may set the status
   const area = useRef<HTMLTextAreaElement>(null);
 
   const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
-  useEffect(() => clearTimer, []);
   useEffect(() => { if (editing) area.current?.focus(); }, [editing]);
 
   async function save(text: string) {
     clearTimer();
+    const mine = ++seq.current;
     setStatus("saving");
-    try { await saveNote(id, text); setStatus(latest.current === text ? "saved" : "saving"); } catch { setStatus("error"); }
+    try {
+      await saveNote(id, text);
+      if (latest.current === text) dirty.current = false;
+      if (mine === seq.current) setStatus("saved");
+    } catch {
+      dirty.current = true;
+      if (mine === seq.current) setStatus("error");
+    }
   }
+
+  /** Saves anything unsaved, including after a failed save. */
+  const flush = () => { if (dirty.current) void save(latest.current); };
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+
+  useEffect(() => {
+    const out = () => flushRef.current();
+    const hidden = () => { if (document.visibilityState === "hidden") out(); };
+    window.addEventListener("pagehide", out);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pagehide", out);
+      document.removeEventListener("visibilitychange", hidden);
+      clearTimer();
+      if (dirty.current) void saveNote(id, latest.current).catch(() => {});
+    };
+  }, [id]);
 
   function change(text: string) {
     setBody(text);
     latest.current = text;
+    dirty.current = true;
     clearTimer();
     setStatus("saving");
     timer.current = setTimeout(() => save(text), 600);
@@ -38,9 +66,9 @@ export function NoteEditor({ id, body: initial, pinned: initialPinned }: { id: n
   function tick(i: number) {
     const next = toggleLine(latest.current, i);
     if (next === latest.current) return;
-    clearTimer();
     setBody(next);
     latest.current = next;
+    dirty.current = true;
     save(next);
   }
 
@@ -57,7 +85,7 @@ export function NoteEditor({ id, body: initial, pinned: initialPinned }: { id: n
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Link href="/notes" className="btn btn-ghost" aria-label="Back to notes"><ArrowLeft size={16} aria-hidden /> Back</Link>
         <span aria-live="polite" className={`min-w-0 flex-1 text-xs ${status === "error" ? "text-[var(--bad)]" : "text-ink-2"}`}>{label}</span>
-        <button type="button" className="btn btn-ghost" onClick={() => setEditing((e) => !e)}>{editing ? "Done" : "Edit"}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => { if (editing) flush(); setEditing((e) => !e); }}>{editing ? "Done" : "Edit"}</button>
         <button type="button" className="btn btn-ghost" aria-pressed={pinned} onClick={pin}>
           {pinned ? <PinOff size={16} aria-hidden /> : <Pin size={16} aria-hidden />} {pinned ? "Unpin" : "Pin"}
         </button>
@@ -65,7 +93,7 @@ export function NoteEditor({ id, body: initial, pinned: initialPinned }: { id: n
       </div>
       {editing ? (
         <textarea ref={area} value={body} aria-label="Note" onChange={(e) => change(e.target.value)}
-          onBlur={() => { if (timer.current) save(latest.current); }}
+          onBlur={flush}
           className="field min-h-[60dvh] w-full flex-1 resize-none text-base leading-relaxed" />
       ) : (
         <div className="flex-1">

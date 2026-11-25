@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { likePattern, noteTitle, parseNote, toggleLine } from "@/lib/modules/notes/text";
+import { likePattern, notePreview, noteTitle, parseNote, toggleLine } from "@/lib/modules/notes/text";
 
 describe("noteTitle", () => {
   it("uses the first non-empty line, trimmed", () => expect(noteTitle("\n  Groceries \nmilk")).toBe("Groceries"));
@@ -38,8 +38,7 @@ describe("likePattern", () => {
 });
 
 describe("notePreview", () => {
-  it("is the second non-empty line without its marker", async () => {
-    const { notePreview } = await import("@/lib/modules/notes/text");
+  it("is the second non-empty line without its marker", () => {
     expect(notePreview("Title\n\n[ ] milk")).toBe("milk");
     expect(notePreview("Title")).toBe("");
   });
