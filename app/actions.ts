@@ -253,8 +253,7 @@ async function dueFromForm(form: FormData): Promise<Date | null> {
   return new Date(icsToIso(compact, "", (await getSettings()).timezone).iso);
 }
 
-/** The form's optional project id: a positive integer, or null for "No project". */
-/** A stale, missing or finished project falls back to "no project" instead of an FK error. */
+/** The form's optional project id, or null for "No project"; a stale, missing or finished project also gives null. */
 async function projectFromForm(form: FormData): Promise<number | null> {
   const v = str(form, "project");
   if (!v) return null;
