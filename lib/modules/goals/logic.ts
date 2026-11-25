@@ -26,3 +26,9 @@ export function groupGoals<T extends { year: number | null }>(goals: T[], curren
     { label: "Long-term", year: null as number | null, goals: goals.filter((g) => g.year == null) },
   ];
 }
+
+/** Applies an edited target: progress is capped at the new target (0 for plain goals), then normalised. */
+export function editGoalTarget(g: GoalState, target: number | null, today: ISODate): GoalState {
+  const progress = target == null ? 0 : Math.min(g.progress, target);
+  return normaliseGoal({ ...g, target, progress }, today);
+}

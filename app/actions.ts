@@ -6,7 +6,7 @@ import { getDb, schema } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { quarterHour, todayIn } from "@/lib/dates";
 import { dedupeHash } from "@/lib/modules/finance/logic";
-import { normaliseGoal, stepGoal } from "@/lib/modules/goals/logic";
+import { editGoalTarget, stepGoal } from "@/lib/modules/goals/logic";
 import { toggleHabitLog } from "@/lib/modules/habits/queries";
 import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
@@ -390,7 +390,7 @@ export async function updateGoal(form: FormData) {
   const db = await getDb();
   const [cur] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
   if (!cur) return;
-  const next = normaliseGoal({ target: f.target, progress: f.target == null ? 0 : cur.progress, done: cur.done, doneAt: cur.doneAt }, await today());
+  const next = editGoalTarget(cur, f.target, await today());
   await db.update(schema.goals).set({ title: f.title, year: f.year, ...next }).where(eq(schema.goals.id, id));
   refresh("/goals");
 }

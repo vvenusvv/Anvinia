@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupGoals, normaliseGoal, stepGoal } from "@/lib/modules/goals/logic";
+import { editGoalTarget, groupGoals, normaliseGoal, stepGoal } from "@/lib/modules/goals/logic";
 
 const T = "2026-11-25";
 
@@ -30,4 +30,9 @@ describe("groupGoals", () => {
     expect(groupGoals([{ year: 2025 }, { year: null }, { year: 2027 }, { year: 2026 }], 2026).map((g) => g.label)).toEqual(["2026", "2027", "2025", "Long-term"]));
   it("empty gives current and long-term", () =>
     expect(groupGoals([], 2026).map((g) => g.label)).toEqual(["2026", "Long-term"]));
+});
+
+describe("editGoalTarget", () => {
+  it("clamps progress when the target is lowered", () =>
+    expect(editGoalTarget({ target: 5, progress: 3, done: false, doneAt: null }, 2, T)).toEqual({ target: 2, progress: 2, done: true, doneAt: T }));
 });
