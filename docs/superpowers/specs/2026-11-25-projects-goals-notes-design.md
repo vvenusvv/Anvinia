@@ -1,6 +1,6 @@
 # Projects, Goals and Notes — design
 
-Date: 2026-11-25 · Status: draft, awaiting owner approval
+Date: 2026-11-25 · Status: approved by owner 2026-11-25
 
 ## Intent
 
@@ -70,6 +70,7 @@ Success: the owner adds a task, ticks a goal or jots a thought on the phone in a
 - `/projects`: open projects as cards (name, done/total, notes, task checklist, add-task field with optional due), a "No project" card for loose tasks, "+ New project". Done projects collapsed at the bottom with Reopen. Done tasks shown ticked under the open ones in each card.
 - `/goals` (labelled "Achievements"): current year first, then other years, then Long-term. Each group shows "n / m done". Count goals show a bar and +1 / −1.
 - `/notes`: list (pinned first, then by last edited), search box, "+ New". Tapping opens the note editor (textarea, autosave with debounce) and a view with tappable checkboxes.
+- **Phone tab bar (owner's choice, option B):** Home · Projects · Notes · Finance · Habits · More. "More" opens a list of Achievements, Health, Insights, Knowledge and Settings. The desktop rail lists every module (Home, Projects, Notes, Achievements, Finance, Habits, Health, Insights, Knowledge, Settings).
 - Home keeps its "New reminder" form, renamed "New task", with an optional project picker. Ticking from Home stays as today (Undo until reload).
 
 ### Briefing
