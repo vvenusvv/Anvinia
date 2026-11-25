@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { and, eq, max } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
@@ -425,6 +426,43 @@ export async function deleteGoal(id: number) {
   const db = await getDb();
   await db.delete(schema.goals).where(eq(schema.goals.id, id));
   refresh("/goals");
+}
+
+// ───────────── Notes ─────────────
+
+export async function createNote() {
+  await guard();
+  const db = await getDb();
+  const [n] = await db.insert(schema.notes).values({}).returning({ id: schema.notes.id });
+  refresh("/notes");
+  redirect("/notes/" + n.id);
+}
+
+/** Autosave: no revalidation, so typing never resets the editor. */
+export async function saveNote(id: number, body: string) {
+  await guard();
+  Id.parse(id);
+  const text = z.string().max(100_000).parse(body);
+  const db = await getDb();
+  await db.update(schema.notes).set({ body: text, updatedAt: new Date() }).where(eq(schema.notes.id, id));
+}
+
+export async function setNotePinned(id: number, pinned: boolean) {
+  await guard();
+  Id.parse(id);
+  z.boolean().parse(pinned);
+  const db = await getDb();
+  await db.update(schema.notes).set({ pinned }).where(eq(schema.notes.id, id));
+  refresh("/notes");
+}
+
+export async function deleteNote(id: number) {
+  await guard();
+  Id.parse(id);
+  const db = await getDb();
+  await db.delete(schema.notes).where(eq(schema.notes.id, id));
+  refresh("/notes");
+  redirect("/notes");
 }
 
 const CardPaid = z.object({ cardId: z.number().int().positive(), statement: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), paid: z.boolean() });
