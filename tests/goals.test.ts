@@ -35,4 +35,10 @@ describe("groupGoals", () => {
 describe("editGoalTarget", () => {
   it("clamps progress when the target is lowered", () =>
     expect(editGoalTarget({ target: 5, progress: 3, done: false, doneAt: null }, 2, T)).toEqual({ target: 2, progress: 2, done: true, doneAt: T }));
+  it("returns only goal state fields, even from a full row", () => {
+    const row = { id: 1, title: "old", year: 2025, target: 5, progress: 3, done: false, doneAt: null };
+    expect(Object.keys(editGoalTarget(row, 2, T)).sort()).toEqual(["done", "doneAt", "progress", "target"]);
+  });
+  it("raising the target above progress unticks", () =>
+    expect(editGoalTarget({ target: 2, progress: 2, done: true, doneAt: "2026-11-01" }, 5, T)).toEqual({ target: 5, progress: 2, done: false, doneAt: null }));
 });

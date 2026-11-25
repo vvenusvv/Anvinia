@@ -391,7 +391,7 @@ export async function updateGoal(form: FormData) {
   const [cur] = await db.select().from(schema.goals).where(eq(schema.goals.id, id));
   if (!cur) return;
   const next = editGoalTarget(cur, f.target, await today());
-  await db.update(schema.goals).set({ title: f.title, year: f.year, ...next }).where(eq(schema.goals.id, id));
+  await db.update(schema.goals).set({ ...next, title: f.title, year: f.year }).where(eq(schema.goals.id, id));
   refresh("/goals");
 }
 
