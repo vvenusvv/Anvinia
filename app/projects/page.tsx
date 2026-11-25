@@ -34,7 +34,7 @@ function TaskRow({ task, projects, tz, locale }: { task: Task; projects: Opt[]; 
     <li>
       <details className="group">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-          <span onClick={(e) => e.stopPropagation()}><TaskCheck id={task.id} title={task.title} done={task.done} /></span>
+          <TaskCheck id={task.id} title={task.title} done={task.done} />
           <span className={`min-w-0 flex-1 truncate text-sm font-medium ${task.done ? "text-ink-3 line-through" : ""}`}>{task.title}</span>
           {dueLabel && <span className="tabular text-xs text-ink-2">{dueLabel}</span>}
           <span className="sr-only">Edit</span>
@@ -94,7 +94,7 @@ export default async function ProjectsPage() {
       <PageHeader title="Projects" action={
         <form action={addProject} className="flex items-center gap-2">
           <input name="name" aria-label="New project name" placeholder="Project name" className="field" required />
-          <button className="btn"><Plus size={16} aria-hidden /> New project</button>
+          <button className="btn whitespace-nowrap"><Plus size={16} aria-hidden /> New project</button>
         </form>
       } />
       <div className="space-y-6">

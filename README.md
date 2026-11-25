@@ -8,13 +8,17 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 
 | Module | Features |
 |---|---|
-| Home | Clock, weather, a 7-day timetable of calendar events, reminders and bills, habit check-ins, status of each module, news highlights |
+| Home | Clock, weather, a 7-day timetable of calendar events, tasks and bills, habit check-ins, status of each module, news highlights |
+| Projects | Several projects open at once, each a checklist of tasks with optional due dates and notes; loose tasks without a project; finished projects tucked away and reopenable |
+| Achievements | Goals for this year, later years and long-term; tick a goal or count towards a target (+1 / −1) and it ticks itself at the target |
+| Notes | Plain-text notes that save as you type, pinned to the top, searchable; lines starting `[ ]` become tappable checkboxes |
 | Finance | Income and spending by month and category; subscriptions, instalments and credit cards (statement cycles, payment due dates, tick a payment as paid); a currency per item, converted to your home currency; Apple Pay purchases logged by an iOS Shortcut with a category picker |
 | Habits | Daily check-ins, streaks, Discord reminders at a set time |
 | Health | 12-month charts of weight (each weigh-in) and weekly exercise minutes, each with a trend line and its direction; steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health); a by-hand Shortcut re-sends any chosen day (yesterday by default) |
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
-| Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, reminders, bills, repayments, news, unread Gmail (Primary) |
+| Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, tasks (with project), bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
+| Navigation | Phone tab bar: Home, Projects, Notes, Finance, Habits, More (Achievements, Health, Insights, Knowledge, Settings); desktop sidebar lists every module |
 | Appearance | Light, dark or follow the device; switch in the sidebar (desktop) or Settings, remembered per device |
 
 **Next:** Knowledge (note checking and quizzes).
@@ -78,3 +82,8 @@ components/          UI pieces (see DESIGN.md)
 | 2026-11-20 | A briefing or weekly summary that Discord rejects is retried on later ticks, 3 tries in all | Discord outages lost the day's briefing; the cap stops endless retries on a broken webhook |
 | 2026-11-24 | Habit reminders sent as an embed in the theme blue `#75A0B3` | plain Discord text has no colour bar; matches the briefing |
 | 2026-11-23 | Missed Health nights are re-sent by a by-hand Shortcut for a chosen day, no new code | the ingest endpoint already accepts a `date`; a re-send overwrites, so it is safe to repeat |
+| 2026-11-25 | Reminders became tasks in the same table (project, order and done-time columns added) | existing reminders, the Home timeline and the briefing keep working with no data copy |
+| 2026-11-25 | Notes checklists are typed `[ ]` / `[x]` lines in one plain-text body, no editor library | stays close to Markdown so it pastes into Obsidian cleanly; light on the phone |
+| 2026-11-25 | Goals are a plain tick or a count towards a target, which ticks itself at the target | "read 24 books" needs progress; no project link keeps setup short |
+| 2026-11-25 | Phone tab bar: Home, Projects, Notes, Finance, Habits, More (owner's option B) | six tabs fit at 390px; rarely used modules live under More |
+| 2026-11-25 | Notes live in Anvinia, not Obsidian | quick jotting on the phone; Obsidian stays the knowledge centre, no sync built |

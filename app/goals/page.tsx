@@ -50,7 +50,7 @@ function GoalRow({ goal, currentYear, dateFmt }: { goal: Goal; currentYear: numb
         <form action={updateGoal} className="mb-3 flex flex-wrap items-end gap-2">
           <input type="hidden" name="id" value={goal.id} />
           <label className="min-w-40 flex-1"><span className="label">Goal</span><input name="title" defaultValue={goal.title} className="field" required /></label>
-          <label className="flex-1 sm:flex-none"><span className="label">Year</span><YearSelect currentYear={currentYear} value={goal.year} /></label>
+          <label className="min-w-28 flex-1 sm:flex-none"><span className="label">Year</span><YearSelect currentYear={currentYear} value={goal.year} /></label>
           <label className="w-28"><span className="label">Target</span><input name="target" type="number" min={1} defaultValue={goal.target ?? ""} className="field" /></label>
           <button className="btn">Save</button>
         </form>
@@ -77,7 +77,7 @@ export default async function GoalsPage() {
         <Card title="New goal">
           <form action={addGoal} className="flex flex-wrap items-end gap-2">
             <label className="min-w-40 flex-1"><span className="label">Goal</span><input name="title" className="field" required /></label>
-            <label className="flex-1 sm:flex-none"><span className="label">Year</span><YearSelect currentYear={currentYear} value={currentYear} /></label>
+            <label className="min-w-28 flex-1 sm:flex-none"><span className="label">Year</span><YearSelect currentYear={currentYear} value={currentYear} /></label>
             <label className="w-28"><span className="label">Target (optional)</span><input name="target" type="number" min={1} className="field" /></label>
             <button className="btn"><Plus size={16} aria-hidden /> New goal</button>
           </form>

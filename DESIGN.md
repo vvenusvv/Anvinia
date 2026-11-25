@@ -188,7 +188,7 @@ Three inks on paper plus one signal colour; red and green carry meaning only.
 
 ## Layout
 
-A fixed shell and one column of ruled sections. From 1024px the blue rail is fixed at the left (208px wide) and content sits beside it; below that the rail becomes a tab bar fixed to the bottom edge, padded for the iOS home indicator, and Settings moves to an icon in the page header. Content is capped at 72rem and padded 16px, 24px from 640px, 40px from 1024px.
+A fixed shell and one column of ruled sections. From 1024px the blue rail is fixed at the left (208px wide) and content sits beside it; below that the rail becomes a tab bar fixed to the bottom edge, padded for the iOS home indicator, and Settings moves under More (and keeps an icon in the Home header). Content is capped at 72rem and padded 16px, 24px from 640px, 40px from 1024px.
 
 Sections stack with 32px between them. A two-thirds and one-third split (three columns, 32px gap) appears from 1024px; below it everything is a single column.
 
@@ -228,7 +228,7 @@ Square, with a 2px radius on controls, panels, badges and check boxes so corners
 
 ### Navigation
 - **Desktop rail:** blue, full height, 208px wide, hairline right edge. Wordmark at top, then 44px rows with an 18px icon and a 0.875rem weight 600 label. Hover darkens the blue by mixing in 12% ink. The current item is an ink block with blue text.
-- **Mobile tab bar:** blue, fixed bottom, 1px ink top edge, six equal tabs at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. Settings is not in the bar.
+- **Mobile tab bar:** blue, fixed bottom, 1px ink top edge, six equal tabs (Home, Projects, Notes, Finance, Habits, More) at least 56px tall with a 20px icon over an 11px label; current tab inverts the same way. More opens a list of 56px rows (icon, label, chevron) for Achievements, Health, Insights, Knowledge and Settings, and is lit on those pages too.
 - **Theme switch:** at the foot of the rail, a Segmented Switch (System, Light, Dark) drawn in the nav's own pair: ink frame, picked mode an ink block with blue text.
 - **Focus:** the 2px outline is inset by 2px so it stays inside the full-bleed row. On blue it is drawn in Signal Ink in both themes; on the current item it is blue.
 
