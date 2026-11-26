@@ -21,7 +21,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Navigation | Phone tab bar: Home, Projects, Notes, Finance, Habits, More (Achievements, Health, Insights, Knowledge, Settings); desktop sidebar lists every module |
 | Appearance | Light, dark or follow the device; switch in the sidebar (desktop) or Settings, remembered per device |
 
-**Next:** Knowledge (note checking and quizzes).
+**Next:** Knowledge: transcripts and summaries from podcasts, YouTube and any source; checking your Obsidian notes; daily flashcard review. Design in [`docs/superpowers/specs/2026-11-26-knowledge-design.md`](docs/superpowers/specs/2026-11-26-knowledge-design.md), plan in [`docs/superpowers/plans/2026-11-26-knowledge.md`](docs/superpowers/plans/2026-11-26-knowledge.md).
 
 | | |
 |---|---|
@@ -87,3 +87,8 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | 2026-11-25 | Goals are a plain tick or a count towards a target, which ticks itself at the target | "read 24 books" needs progress; no project link keeps setup short |
 | 2026-11-25 | Phone tab bar: Home, Projects, Notes, Finance, Habits, More (owner's option B) | six tabs fit at 390px; rarely used modules live under More |
 | 2026-11-25 | Notes live in Anvinia, not Obsidian | quick jotting on the phone; Obsidian stays the knowledge centre, no sync built |
+| 2026-11-26 | Knowledge transcripts by Gemini in the background (YouTube link read directly; Apple Podcasts audio uploaded to Gemini), in 20-minute windows on a 300 s worker route | no new account or cost; a transcription service can replace just that step later if accuracy falls short |
+| 2026-11-26 | Note checks: against the source when it can be fetched, otherwise Gemini + Google Search; claims without a quote or link shown as "couldn't verify" | the owner's notes also come from books and papers with no transcript; never invent a verdict |
+| 2026-11-26 | Check results kept in Anvinia; the note only gets a `checked:` date property | owner's call; avoids Obsidian Git conflicts while editing on the phone |
+| 2026-11-26 | Testing by flashcards on fixed spaced intervals (1, 3, 7, 21, 60, 120 days), 15 new cards a day | owner chose spaced review and flashcards; fast on the phone |
+| 2026-11-26 | Apple Podcasts links only (no Spotify); generated summaries saved under `90 Anvinia/Knowledge/`, notes read from `30 Knowledge/` | Spotify doesn't expose audio; keeps generated files out of the notes to check |

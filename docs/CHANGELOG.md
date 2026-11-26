@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-26
+
+- **Knowledge module planned (nothing changes in the app yet).** Agreed design: share a YouTube or Apple Podcasts link (or paste text, or upload a PDF) and get a transcript, summary and key points in Anvinia and Obsidian; tap Check on a note in `30 Knowledge/` to see which claims are right, wrong or missing, checked against the source or a Google search; daily flashcard review with a "🧠 cards due" line in the briefing. Design: `docs/superpowers/specs/2026-11-26-knowledge-design.md`; build plan: `docs/superpowers/plans/2026-11-26-knowledge.md`. No action needed until it's built.
+
 ## 2026-11-25
 
 - **Projects, Achievements and Notes.** *Projects*: keep several projects open at once, each with a checklist of tasks, optional notes and optional due dates; mark a project done to tuck it away and reopen it later. Your reminders are now called *tasks* (on Home and in the briefing, which says "⏰ Tasks" and shows the project name next to a task that belongs to one); the ones you already have stay as they were, as tasks with no project. *Achievements*: yearly goals and a long-term list. Tick a goal, or give it a number to count towards (for example 14 of 24 books) and tap +1 as you go; it ticks itself at the target. *Notes*: jot ideas in plain text, search them, pin the ones you want on top, and type `[ ]` at the start of a line to get a checkbox you can tap. The Home "New task" form has a small hint that undated project tasks show on Projects, and a task whose project no longer exists (or is done) is saved without a project instead of failing. The phone tab bar is now Home, Projects, Notes, Finance, Habits and More; More lists Achievements, Health, Insights, Knowledge and Settings. The desktop sidebar lists every module. `npm run db:seed` adds demo projects, goals and notes. *Action: run `docs/migrations/2026-11-25-projects-goals-notes.sql` in the Supabase SQL editor before this version goes live.*
