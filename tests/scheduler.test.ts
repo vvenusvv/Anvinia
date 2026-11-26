@@ -49,14 +49,14 @@ describe("tick: daily briefing", () => {
 });
 
 describe("tick: habit reminders", () => {
-  it("sends the reminder as a blue embed matching the briefing's theme colour", async () => {
+  it("sends the reminder as a red embed matching the briefing", async () => {
     const db = await getDb();
     await db.insert(schema.habits).values({ name: "Colour check habit", emoji: "🧪", days: [0, 1, 2, 3, 4, 5, 6], reminderTime: "00:00" });
     run.mockResolvedValue({ dry: false, date: "2026-11-20", results: { discord: "sent" } });
     send.mockClear();
     await tick(new Date());
     const reminder = send.mock.calls.map((c) => c[0]).find((p) => p.embeds?.[0]?.description?.includes("Colour check habit"));
-    expect(reminder?.embeds?.[0]?.color).toBe(0x75a0b3);
+    expect(reminder?.embeds?.[0]?.color).toBe(0x9e2b25);
     expect(reminder?.embeds?.[0]?.description).toContain("⏰ Habit reminder: 🧪 **Colour check habit**");
   }, 60_000);
 });
