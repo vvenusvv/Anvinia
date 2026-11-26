@@ -10,6 +10,7 @@ import { geminiConfigured } from "@/lib/integrations/gemini";
 import { habitsWithStats } from "@/lib/modules/habits/queries";
 import { rollSubscriptions } from "@/lib/modules/finance/queries";
 import { sendDiscord } from "@/lib/integrations/discord";
+import { PRESS_RED } from "@/lib/brand";
 
 export function localHHMM(tz: string, now = new Date()) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
@@ -90,8 +91,8 @@ export async function tick(now = new Date()) {
   for (const h of due) {
     if (!(await claim(`habit:${h.id}:${today}`))) continue;
     try {
-      // Sent as an embed so it carries the theme blue (the same #75A0B3 as the daily briefing); plain text has no colour bar.
-      await sendDiscord({ embeds: [{ description: `⏰ Habit reminder: ${h.emoji} **${h.name}**${h.current ? ` — keep your 🔥 ${h.current}-day streak going!` : ""}${process.env.APP_URL ? `\n${process.env.APP_URL}/habits` : ""}`, color: 0x75a0b3 }] });
+      // Sent as an embed so it carries the press red (as on the daily briefing); plain text has no colour bar.
+      await sendDiscord({ embeds: [{ description: `⏰ Habit reminder: ${h.emoji} **${h.name}**${h.current ? ` — keep your 🔥 ${h.current}-day streak going!` : ""}${process.env.APP_URL ? `\n${process.env.APP_URL}/habits` : ""}`, color: PRESS_RED }] });
       pinged.push(h.name);
     } catch (e) {
       await release(`habit:${h.id}:${today}`);

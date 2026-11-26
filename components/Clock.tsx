@@ -10,5 +10,5 @@ export function Clock({ timezone, locale }: { timezone: string; locale: string }
   }, []);
   // The server does not know the viewer's "now", so the time appears after mount.
   const time = now ? new Intl.DateTimeFormat(locale, { timeZone: timezone, hour: "2-digit", minute: "2-digit" }).format(now) : "--:--";
-  return <time className="tabular text-lg font-bold" aria-label={now ? `Time ${time}` : undefined}>{time}</time>;
+  return <time className="tabular text-2xl font-semibold" aria-label={now ? `Time ${time}` : undefined}>{time}</time>;
 }

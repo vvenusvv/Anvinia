@@ -8,7 +8,7 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 
 | Module | Features |
 |---|---|
-| Home | Clock, weather, a 7-day timetable of calendar events, tasks and bills, habit check-ins, status of each module, news highlights |
+| Front page | Laid out like a newspaper: a fixed headline ("Eventually it will be good enough, and next time will be even better") over a short summary of the day; weather, clock and briefing status; numbered columns for the Timetable (7 days or a month of events, tasks and bills), Ledger (month spending by category, what comes out next) and Habits & body (check-ins, steps, weight, goal of the year); open projects; news |
 | Projects | Several projects open at once, each a checklist of tasks with optional due dates and notes; loose tasks without a project; finished projects tucked away and reopenable |
 | Achievements | Goals for this year, later years and long-term; tick a goal or count towards a target (+1 / −1) and it ticks itself at the target |
 | Notes | Plain-text notes that save as you type, pinned to the top, searchable; lines starting `[ ]` become tappable checkboxes |
@@ -18,8 +18,8 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, tasks (with project), bills, repayments, news, unread Gmail (Primary) |
 | Knowledge | Coming soon |
-| Navigation | Phone tab bar: Home, Projects, Notes, Finance, Habits, More (Achievements, Health, Insights, Knowledge, Settings); desktop sidebar lists every module |
-| Appearance | Light, dark or follow the device; switch in the sidebar (desktop) or Settings, remembered per device |
+| Navigation | Phone tab bar: Front page, Projects, Notes, Finance, Habits, More (Achievements, Health, Insights, Knowledge, Settings); on desktop a row of section links under the Anvinia nameplate lists every module |
+| Appearance | Newspaper look: warm paper, ink rules, Cambria headings (Caladea where Cambria isn't installed), Public Sans text, one deep-red accent. Light, dark or follow the device; switch in the masthead (desktop) or Settings, remembered per device |
 
 **Next:** Knowledge: transcripts and summaries from podcasts, YouTube and any source; checking your Obsidian notes; daily flashcard review. Design in [`docs/superpowers/specs/2026-11-26-knowledge-design.md`](docs/superpowers/specs/2026-11-26-knowledge-design.md), plan in [`docs/superpowers/plans/2026-11-26-knowledge.md`](docs/superpowers/plans/2026-11-26-knowledge.md).
 
@@ -69,11 +69,15 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | Date | Decision | Why |
 |---|---|---|
 | 2026-11-17 | Vercel + Supabase Postgres; Gmail read-only | owner's call |
+| 2026-11-26 | Redesign as a personal newspaper (chosen over a bento-tile layout from two mock-ups); Home renamed Front page | owner found the timetable look too basic |
+| 2026-11-26 | Headings in Cambria with Caladea as the web font; Public Sans for text; paper `#F4EFE4`, ink `#1C1A16`, accent `#9E2B25` | owner's call; Cambria only ships with Windows/Office, and Caladea has the same metrics so iPhone and Mac match |
+| 2026-11-26 | Front page headline is fixed in code, not a setting | owner's call; no migration needed |
+| 2026-11-26 | Discord embeds use the press red `#9E2B25` (one constant, `lib/brand.ts`) | match the app's new accent |
 | 2026-11-18 | cron-job.org every 15 min, GitHub Actions as a 2-hour backup | GitHub ran the schedule only 2–4 times a day |
 | 2026-11-18 | Gemini only (`gemini-flash-lite-latest`, minimal thinking) | fast enough for the 60 s scheduler limit |
 | 2026-11-18 | Briefings saved to a private Obsidian vault repo | Obsidian is the knowledge centre |
 | 2026-11-19 | Card payments: zero totals hidden, paid ones crossed out | no autopay on any card |
-| 2026-11-20 | Theme colour `#75A0B3` (dimmed to `#5F8A9D` in dark mode), dark text on it | owner's call; white text on this blue fails contrast (2.8:1) |
+| 2026-11-20 | Theme colour `#75A0B3` (dimmed to `#5F8A9D` in dark mode), dark text on it | owner's call; white text on this blue fails contrast (2.8:1). Replaced 2026-11-26 |
 | 2026-11-20 | Light/dark switch saved in the browser (per device), not a cookie or the database | applies before the page draws without making every page server-rendered; no migration |
 | 2026-11-19 | Weekly trends instead of a newsletter/podcast to-do list | the unread pile was the problem; a short summary is enough |
 | 2026-11-19 | Exercise minutes instead of workouts; unused Health fields removed | Shortcuts can't read workouts; only show what the Shortcut sends |

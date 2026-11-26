@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Caladea, Public_Sans } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { themeScript } from "@/components/ThemeSwitch";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const sans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans" });
+// Headings ask for Cambria first (see globals.css); Caladea is its free, metric-compatible twin for devices without it.
+const serif = Caladea({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-caladea" });
 
 export const metadata: Metadata = {
   title: "Anvinia",
@@ -20,18 +22,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0f1416" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f4efe4" }, { media: "(prefers-color-scheme: dark)", color: "#14120e" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
         <a href="#main" className="skip">Skip to content</a>
         <Nav />
-        <main id="main" className="pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 lg:ml-52 lg:pb-12">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">{children}</div>
+        <main id="main" className="pt-6 pb-28 lg:pt-8 lg:pb-12">
+          <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-10">{children}</div>
         </main>
       </body>
     </html>

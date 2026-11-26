@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "@/lib/briefing/render-md";
 import { renderDiscord } from "@/lib/briefing/render-discord";
+import { PRESS_RED } from "@/lib/brand";
 import type { Briefing } from "@/lib/briefing/types";
 import { parseIcsEvents, icsToIso } from "@/lib/integrations/caldav";
 
@@ -42,6 +43,10 @@ describe("briefing renderers", () => {
     expect(p.embeds![0].description).toContain("Light rain");
     expect(p.embeds![0].fields!.find((f) => f.name.includes("Repayments"))!.value).toContain("£50.50");
     for (const f of p.embeds![0].fields!) expect(f.value.length).toBeLessThanOrEqual(1024);
+  });
+  it("colours both embeds with the app's press red", () => {
+    expect(renderDiscord(b).embeds!.map((e) => e.color)).toEqual([PRESS_RED, PRESS_RED]);
+    expect(PRESS_RED).toBe(0x9e2b25);
   });
 });
 
