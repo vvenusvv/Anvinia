@@ -35,7 +35,7 @@ export function TrendChart({ title, value, points, kind, xLabels, unit }: {
           : <rect key={p.x} x={sx(p.x) - barW / 2} y={sy(p.y)} width={barW} height={sy(yMin) - sy(p.y)} fill="var(--ink-3)" />)}
         {/* ink under the yellow keeps the line visible on white paper */}
         <path d={trend} stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        <path d={trend} stroke="var(--signal)" strokeWidth="2" strokeLinecap="round" />
+        <path d={trend} stroke="var(--press)" strokeWidth="2" strokeLinecap="round" />
         <text x={L} y={H - 6} fontSize="9" fill="var(--ink-3)">{xLabels[0]}</text>
         <text x={W - R} y={H - 6} fontSize="9" textAnchor="end" fill="var(--ink-3)">{xLabels[1]}</text>
       </svg>

@@ -3,9 +3,9 @@ import { MODULES, MORE_HREFS, isMoreActive, mobileTabs } from "@/components/modu
 
 describe("navigation", () => {
   it("phone tab bar", () =>
-    expect(mobileTabs().map((t) => t.label)).toEqual(["Home", "Projects", "Notes", "Finance", "Habits", "More"]));
+    expect(mobileTabs().map((t) => t.label)).toEqual(["Front page", "Projects", "Notes", "Finance", "Habits", "More"]));
   it("desktop rail", () =>
-    expect(MODULES.map((m) => m.label)).toEqual(["Home", "Projects", "Notes", "Achievements", "Finance", "Habits", "Health", "Insights", "Knowledge", "Settings"]));
+    expect(MODULES.map((m) => m.label)).toEqual(["Front page", "Projects", "Notes", "Achievements", "Finance", "Habits", "Health", "Insights", "Knowledge", "Settings"]));
   it("More lists the modules without a tab", () =>
     expect(MORE_HREFS).toEqual(["/goals", "/health", "/insights", "/knowledge", "/settings"]));
   it("More is active on its own page and the modules it lists", () => {

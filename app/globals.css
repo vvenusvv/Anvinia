@@ -1,52 +1,45 @@
 @import "tailwindcss";
 
-/* ───────────── Timetable tokens ───────────── */
+/* ───────────── Newspaper tokens ───────────── */
 :root {
-  --paper: #ffffff;
-  --paper-2: #eef3f5;
-  --ink: #10171a;
-  --ink-2: #33414a;
-  --ink-3: #56656e;
-  --hairline: rgba(16, 23, 26, 0.16);
-  --signal: #75a0b3;
-  --signal-ink: #10171a;
-  --shell: var(--signal);
-  --shell-ink: #10171a;
-  --shell-on: #10171a;      /* active nav item */
-  --shell-on-ink: #75a0b3;
-  --accent: #10171a;
-  --accent-ink: #ffffff;
-  --good: #0b6b3a;
+  --paper: #f4efe4;          /* newsprint */
+  --paper-2: #eae3d3;        /* tinted panels, hover */
+  --ink: #1c1a16;
+  --ink-2: #4a4539;
+  --ink-3: #5b5547;          /* labels, muted text: 6.3:1 on paper */
+  --hairline: rgba(28, 26, 22, 0.2);
+  --press: #9e2b25;          /* the one accent: section numbers, current link, Today */
+  --signal: var(--paper-2);  /* hover ground */
+  --signal-ink: var(--ink);
+  --accent: var(--ink);      /* primary button */
+  --accent-ink: var(--paper);
+  --good: #2f6b3f;
   --warn: #8a5a00;
-  --bad: #b3261e;
-  --income: #0b6b3a;
-  --expense: #b3261e;
+  --bad: #9e2b25;
+  --income: #2f6b3f;
+  --expense: #9e2b25;
   color-scheme: light;
 }
 
 /* Dark: follows the device unless a theme is picked (data-theme, set by ThemeSwitch). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1416; --paper-2: #182025;
-    --ink: #e9f0f3; --ink-2: #c4d0d6; --ink-3: #9badb6;
-    --hairline: rgba(233, 240, 243, 0.18);
-    --signal: #5f8a9d;  /* dimmer blue at night */
-    --shell-on-ink: #5f8a9d;
-    --accent: var(--signal); --accent-ink: #10171a;
-    --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
-    --income: #6fd49a; --expense: #ff8a80;
+    --paper: #14120e; --paper-2: #211d17;
+    --ink: #eee7d8; --ink-2: #cfc7b5; --ink-3: #b3ab98;
+    --hairline: rgba(238, 231, 216, 0.2);
+    --press: #f0907a;
+    --good: #8fcb9b; --warn: #f0b84a; --bad: #f0907a;
+    --income: #8fcb9b; --expense: #f0907a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0f1416; --paper-2: #182025;
-  --ink: #e9f0f3; --ink-2: #c4d0d6; --ink-3: #9badb6;
-  --hairline: rgba(233, 240, 243, 0.18);
-  --signal: #5f8a9d;  /* dimmer blue at night */
-  --shell-on-ink: #5f8a9d;
-  --accent: var(--signal); --accent-ink: #10171a;
-  --good: #6fd49a; --warn: #f0b84a; --bad: #ff8a80;
-  --income: #6fd49a; --expense: #ff8a80;
+  --paper: #14120e; --paper-2: #211d17;
+  --ink: #eee7d8; --ink-2: #cfc7b5; --ink-3: #b3ab98;
+  --hairline: rgba(238, 231, 216, 0.2);
+  --press: #f0907a;
+  --good: #8fcb9b; --warn: #f0b84a; --bad: #f0907a;
+  --income: #8fcb9b; --expense: #f0907a;
   color-scheme: dark;
 }
 
@@ -57,22 +50,25 @@
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-accent: var(--accent);
+  --color-press: var(--press);
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-hairline: var(--hairline);
-  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* Cambria where installed (Windows, Office); Caladea, its metric twin, everywhere else. */
+  --font-serif: Cambria, var(--font-caladea), Georgia, serif;
 }
 
 html { min-height: 100%; background: var(--paper); }
+main { counter-reset: section; }
 body {
   min-height: 100%;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-stretch: 90%;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-::selection { background: var(--signal); color: var(--signal-ink); }
+::selection { background: var(--press); color: var(--paper); }
 @layer base { :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } } /* layered so utilities can recolour the ring */
 a { text-underline-offset: 0.18em; }
 
@@ -80,7 +76,7 @@ a { text-underline-offset: 0.18em; }
 .skip:focus { transform: none; }
 
 @layer components {
-/* Boxed surface: square, ruled, flat */
+/* Boxed surface: ruled, flat */
 .panel { position: relative; background: var(--paper); border: 1px solid var(--hairline); border-radius: 2px; }
 .panel-2 { background: var(--paper-2); }
 
@@ -91,10 +87,11 @@ a { text-underline-offset: 0.18em; }
   background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent);
   transition: background 0.15s ease-out, color 0.15s ease-out;
 }
-.btn:hover { background: var(--signal); color: var(--signal-ink); border-color: var(--ink); }
-.btn:active { background: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--press); color: var(--paper); border-color: var(--press); }
+.btn:active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btn:disabled { opacity: 0.5; pointer-events: none; }
-.btn-ghost { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-ghost:hover { background: var(--paper-2); color: var(--ink); border-color: var(--ink); }
 .btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 0.8rem; }
 
 .field {
@@ -111,7 +108,7 @@ input.field::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; 
 .field::placeholder { color: var(--ink-3); opacity: 1; }
 .field:focus-visible { border-color: var(--ink); outline-offset: 0; }
 select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2rem; }
-.label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); margin-bottom: 0.3rem; }
+.label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); margin-bottom: 0.3rem; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-3); }
@@ -123,9 +120,20 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .seg > :is(a[aria-current], [aria-pressed="true"]) { background: var(--ink); color: var(--paper); }
 .seg > :is(a:not([aria-current]), [aria-pressed="false"]):hover { background: var(--signal); color: var(--signal-ink); }
 
-/* Timetable day bands */
-.dayband { padding: 0.3rem 0.5rem; font-size: 0.8rem; font-weight: 700; border-top: 2px solid var(--ink); }
-.dayband[data-today="true"] { background: var(--signal); color: var(--signal-ink); border-top-color: var(--signal); }
+/* Timetable day heads: italic serif over a 1px ink rule; Today in the press colour */
+.dayband { padding: 0.5rem 0 0.15rem; font-family: var(--font-serif); font-style: italic; font-size: 1.05rem; border-bottom: 1px solid var(--ink); }
+.dayband[data-today="true"] { color: var(--press); font-weight: 700; border-bottom-color: var(--press); }
+
+/* Section numbers: every Card title on a page counts up */
+.sec-n::before { counter-increment: section; content: counter(section); }
+
+/* Dotted leaders between a label and its figure */
+.leader { display: flex; align-items: baseline; gap: 0.5rem; }
+.leader::after { content: ""; order: 1; flex: 1; border-bottom: 1px dotted var(--ink-3); transform: translateY(-0.25em); }
+.leader > :last-child { order: 2; }
+
+/* Masthead double rule: thick, gap, thin */
+.rule-double { box-sizing: content-box; height: 3px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
 
 /* Safe areas for the iOS home indicator */
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
@@ -134,12 +142,12 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .check {
   width: 44px; height: 44px; border-radius: 2px; flex: none;
   display: grid; place-items: center; font-size: 1.25rem;
-  background: var(--paper); border: 2px solid var(--ink); color: var(--ink);
+  background: transparent; border: 2px solid var(--ink); color: var(--ink);
   transition: background 0.15s ease-out, transform 0.15s ease-out;
 }
 .check[data-on="true"] { background: var(--ink); color: var(--paper); }
 .check:active { transform: scale(0.94); }
-button:hover > .check:not([data-on="true"]), button.check:hover:not([data-on="true"]) { background: var(--signal); color: var(--signal-ink); }
+button:hover > .check:not([data-on="true"]), button.check:hover:not([data-on="true"]) { background: var(--paper-2); }
 .check-sm { width: 28px; height: 28px; font-size: 0.9rem; }
 @media (prefers-reduced-motion: reduce) { .check, .btn { transition: none; } }
 }
