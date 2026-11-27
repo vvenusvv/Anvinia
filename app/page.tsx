@@ -46,7 +46,7 @@ function Timetable({ items, locale, currency, today }: { items: AgendaItem[]; lo
                   {i.overdueSince && <span className="block text-xs font-semibold text-press">Overdue · was due {formatDay(i.overdueSince, locale)}</span>}
                   <span className="block text-xs text-ink-2 sm:hidden lg:block">{i.detail ?? KIND[i.kind]}</span>
                 </span>
-                <span className="flex items-center gap-3">
+                <span className="flex min-w-0 items-center gap-3">
                   {i.amount != null && <span className="row-amount tabular text-expense font-semibold">{formatMoney(i.amount, currency, locale)}</span>}
                   {i.card && <CardPaidCheck {...i.card} title={i.title} />}
                   {i.reminderId != null && <ReminderCheck id={i.reminderId} title={i.title} />}
@@ -101,8 +101,8 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <section aria-label="The day ahead" className="grid gap-8 border-b border-ink pb-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <section aria-label="The day ahead" className="grid grid-cols-1 gap-8 border-b border-ink pb-8 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           <div className="flex items-start justify-between gap-3">
             <p className="font-serif text-base text-press italic">
               {`The day ahead · ${formatDay(today, s.locale, { weekday: "long", day: "numeric", month: "long" })}`}
@@ -110,10 +110,10 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
             <Link href="/settings" aria-label="Settings" className="-mt-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center lg:hidden"><Settings size={20} strokeWidth={1.8} /></Link>
           </div>
           <h1 className="mt-2 font-serif text-[1.75rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-[2.25rem] lg:text-[2.5rem]">{HEADLINE}</h1>
-          <p role="status" className="mt-4 max-w-[62ch] text-base leading-relaxed text-ink-2 sm:text-lg">{deck}</p>
+          <p role="status" className="mt-4 max-w-[62ch] break-words text-base leading-relaxed text-ink-2 sm:text-lg">{deck}</p>
         </div>
-        <aside className="space-y-5 border-t border-hairline pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-          <div className="flex items-end justify-between gap-4">
+        <aside className="min-w-0 space-y-5 border-t border-hairline pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <Suspense fallback={<span className="muted">Loading weather…</span>}>
               <Weather lat={Number(s.latitude)} lon={Number(s.longitude)} tz={s.timezone} city={s.city} />
             </Suspense>
@@ -127,7 +127,7 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
         </aside>
       </section>
 
-      <div className="grid gap-y-10 py-8 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-y-10 py-8 lg:grid-cols-3">
         <Card title="Timetable" className="lg:pr-8"
           action={
             <nav className="seg" aria-label="Range">
@@ -157,7 +157,7 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
 
         <Card title="Ledger" href="/finance" className="lg:border-l lg:border-l-hairline lg:px-8">
           <div className="text-xs font-bold">Spent this month</div>
-          <div className="tabular font-serif text-5xl leading-tight font-bold tracking-tight">{money(fin.summary.expense)}</div>
+          <div className="tabular font-serif text-4xl leading-tight font-bold tracking-tight break-words sm:text-5xl">{money(fin.summary.expense)}</div>
           <p className="mt-1 mb-4 text-sm text-ink-2">
             Against <b className="text-income">{money(fin.summary.income)}</b> income. {money(fin.repayment.upcoming)} in repayments to come
             {fin.repayment.dueToDate > 0 && <>, {money(fin.repayment.dueToDate)} already due</>}.
@@ -193,13 +193,13 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
           ) : <Empty><Link href="/habits" className="underline">Add a habit</Link> to start a streak</Empty>}
           <Link href="/health" className="mt-6 grid grid-cols-2 gap-4 border-t border-hairline pt-3 hover:[&_.fig]:underline">
             <span>
-              <span className="block text-xs font-bold">Steps</span>
-              <span className="fig tabular block font-serif text-3xl font-bold">{health?.steps != null ? health.steps.toLocaleString(s.locale) : "–"}</span>
+              <span className="block min-w-0 text-xs font-bold">Steps</span>
+              <span className="fig tabular block font-serif text-2xl font-bold sm:text-3xl">{health?.steps != null ? health.steps.toLocaleString(s.locale) : "–"}</span>
               <span className="text-xs text-ink-2">{health ? (health.date === today ? "Today" : formatDay(health.date, s.locale)) : "No data received yet"}</span>
             </span>
             <span>
               <span className="block text-xs font-bold">Weight</span>
-              <span className="fig tabular block font-serif text-3xl font-bold">{health?.weightKg != null ? <>{Number(health.weightKg).toFixed(1)}<span className="text-lg"> kg</span></> : "–"}</span>
+              <span className="fig tabular block font-serif text-2xl font-bold sm:text-3xl">{health?.weightKg != null ? <>{Number(health.weightKg).toFixed(1)}<span className="text-lg"> kg</span></> : "–"}</span>
             </span>
           </Link>
           {goal && goal.target != null && (
@@ -221,7 +221,7 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
           {desk.map((p) => (
             <Link key={p.id} href="/projects" className="group inline-flex min-h-11 flex-wrap items-center gap-x-2">
               <b className="group-hover:underline">{p.name}</b>
-              <span className="tabular text-ink-2">{p.done} of {p.total}{p.next && ` · next: ${p.next}`}</span>
+              <span className="tabular min-w-0 break-words text-ink-2">{p.done} of {p.total}{p.next && ` · next: ${p.next}`}</span>
             </Link>
           ))}
         </section>
@@ -230,12 +230,12 @@ export default async function FrontPage({ searchParams }: { searchParams: Promis
       {(news.highlight || news.items.length > 0) && (
         <Card title="From the wires" href="/insights" className="mt-8">
           {news.highlight && <p className="mb-5 max-w-[70ch] font-serif text-xl leading-snug text-ink-2 italic">{news.highlight}</p>}
-          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {news.items.slice(0, 6).map((n) => (
               <li key={n.id} className="border-t border-ink">
                 <a href={n.url} target="_blank" rel="noreferrer" className="group block py-3">
                   <div className="text-xs font-bold text-ink-2">{n.source}</div>
-                  <div className="mt-1 font-serif text-xl leading-snug font-bold group-hover:underline">{n.title}</div>
+                  <div className="mt-1 font-serif text-xl leading-snug font-bold break-words group-hover:underline">{n.title}</div>
                   {n.summary && <div className="mt-1 line-clamp-3 text-sm text-ink-2">{n.summary}</div>}
                 </a>
               </li>
@@ -256,10 +256,10 @@ async function Weather({ lat, lon, tz, city }: { lat: number; lon: number; tz: s
   const weather = await getWeather(lat, lon, tz).catch(() => null);
   if (!weather) return <span className="muted">Weather unavailable</span>;
   return (
-    <div>
+    <div className="min-w-0">
       <div className="text-xs font-bold">Weather · {city}</div>
-      <div className="mt-1 flex items-baseline gap-3">
-        <span className="tabular font-serif text-6xl leading-none">{weather.tempNow}°</span>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span className="tabular font-serif text-5xl leading-none sm:text-6xl">{weather.tempNow}°</span>
         <span className="text-sm text-ink-2">{weather.summary}<br />{weather.tempMin}–{weather.tempMax}° · rain {weather.rainChance}%</span>
       </div>
     </div>

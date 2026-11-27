@@ -72,6 +72,8 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | 2026-11-26 | Redesign as a personal newspaper (chosen over a bento-tile layout from two mock-ups); Home renamed Front page | owner found the timetable look too basic |
 | 2026-11-26 | Headings in Cambria with Caladea as the web font; Public Sans for text; paper `#F4EFE4`, ink `#1C1A16`, accent `#9E2B25` | owner's call; Cambria only ships with Windows/Office, and Caladea has the same metrics so iPhone and Mac match |
 | 2026-11-26 | Front page headline is fixed in code, not a setting | owner's call; no migration needed |
+| 2026-11-27 | Page grids declare `grid-cols-1` below `lg` and cards carry `min-w-0` | an implicit grid column grows to its widest child, so one long figure or row stretched Front page and Finance past the phone screen |
+| 2026-11-27 | App icon: ink serif A with a press-red rule on newsprint (chosen over an ink tile and a double-rule monogram) | the old blue tile no longer matched the newspaper look; stays legible at 16px |
 | 2026-11-26 | Discord embeds use the press red `#9E2B25` (one constant, `lib/brand.ts`) | match the app's new accent |
 | 2026-11-18 | cron-job.org every 15 min, GitHub Actions as a 2-hour backup | GitHub ran the schedule only 2–4 times a day |
 | 2026-11-18 | Gemini only (`gemini-flash-lite-latest`, minimal thinking) | fast enough for the 60 s scheduler limit |

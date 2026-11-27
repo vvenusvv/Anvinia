@@ -6,7 +6,7 @@ export function Card({ title, icon, action, children, className = "", href }: {
   title?: ReactNode; icon?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; href?: string;
 }) {
   return (
-    <section className={`border-t-2 border-ink pt-2 ${className}`}>
+    <section className={`min-w-0 border-t-2 border-ink pt-2 ${className}`}>
       {(title || action) && (
         <header className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
           {title && (
@@ -19,7 +19,7 @@ export function Card({ title, icon, action, children, className = "", href }: {
           {action}
         </header>
       )}
-      <div className="relative">{children}</div>
+      <div className="relative min-w-0">{children}</div>
     </section>
   );
 }
