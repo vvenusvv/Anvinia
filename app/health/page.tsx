@@ -47,7 +47,7 @@ export default async function HealthPage() {
         <Stat label="Avg steps" value={avg(thisWeek.map((d) => d.steps))?.toLocaleString(s.locale) ?? "—"} hint={delta("steps")} />
         <Stat label="Avg exercise" value={avg(thisWeek.map((d) => d.exerciseMin)) != null ? `${avg(thisWeek.map((d) => d.exerciseMin))} min` : "—"} hint={delta("exerciseMin")} />
       </div>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div className="grid gap-4 lg:grid-cols-2">
           <TrendChart title="Weight · 12 months" unit="kg" kind="dots"
             value={weighIns.length ? `${Number(weighIns[weighIns.length - 1].weightKg).toFixed(1)} kg` : undefined}

@@ -2,6 +2,11 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-27
+
+- **Front page and Finance no longer spill off the side of the phone.** A long amount, a foreign-currency figure, or a long task or transaction name used to widen the whole page so you had to scroll sideways. Everything now stays inside the screen: long figures shrink a little on small phones, and long names and amounts wrap or shorten. Checked at 320, 360 and 390 px wide. No action needed.
+- **New app icon.** A bold black serif "A" with a small red rule on newsprint, matching the newspaper look, replacing the blue tile. It shows in the browser tab, on the iPhone home screen and as the installed app icon. *Action: if you added Anvinia to your home screen, remove it and add it again to see the new icon (iOS caches the old one).*
+
 ## 2026-11-26
 
 - **Discord messages now carry the red accent.** The daily briefing, its news highlights, the weekly trends summary and habit reminders all show the same deep red (#9E2B25) side bar as the app, instead of the old blue. The wording is unchanged. No action needed.

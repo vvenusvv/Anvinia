@@ -148,14 +148,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         </div>
       } />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 [&>*]:min-w-0 lg:grid-cols-4">
         <Stat label="Income" value={money(sum.income)} tone="income" />
         <Stat label="Expenditure" value={money(sum.expense)} tone="expense" />
         <Stat label="Net" value={money(sum.net)} tone={sum.net >= 0 ? "income" : "expense"} />
         <Stat label="Repayments (as of today)" value={money(ov.repayment.dueToDate)} hint={`${money(ov.repayment.total)} this month · ${money(ov.repayment.upcoming)} to come`} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3" title="Transactions" icon={<ListOrdered size={16} />}>
           <form action={addTransaction} className="mb-4 grid grid-cols-2 gap-2">
             <TransactionFields cats={cats} cards={cardOptions} today={isCurrent ? today : viewDay} home={s.currency} />
@@ -166,15 +166,15 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               {txs.map((t) => (
                 <li key={t.id} className="py-2">
                   <div className="flex items-center gap-3">
-                    <span className="muted w-14 shrink-0 text-xs">{formatDay(t.date, s.locale, { day: "numeric", month: "short" })}</span>
+                    <span className="muted w-11 shrink-0 text-xs">{formatDay(t.date, s.locale, { day: "numeric", month: "short" })}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{t.description || "—"}</span>
                       <span className="muted text-xs">{t.category ?? "Uncategorised"}{t.card ? ` · ${t.card}` : ""}{t.source !== "manual" ? ` · ${t.source}` : ""}</span>
                     </span>
-                    <span className={`tabular font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>{t.type === "income" ? "+" : "−"}{shown(t, t.amount, t.orig.amount)}</span>
+                    <span className={`tabular max-w-[45%] shrink-0 text-right font-semibold break-words ${t.type === "income" ? "text-income" : "text-expense"}`}>{t.type === "income" ? "+" : "−"}{shown(t, t.amount, t.orig.amount)}</span>
                     <form action={deleteTransaction.bind(null, t.id)}><button className="muted grid size-9 place-items-center hover:text-expense" aria-label={`Delete ${t.description || "transaction"}`}><Trash2 size={14} /></button></form>
                   </div>
-                  <details className="ml-[4.25rem]">
+                  <details className="ml-14">
                     <summary className="muted inline-flex min-h-9 items-center text-xs underline">Edit</summary>
                     <form action={updateTransaction.bind(null, t.id)} className="mt-2 mb-2 grid grid-cols-2 gap-2">
                       <TransactionFields t={{ ...t, ...t.orig }} cats={cats} cards={cardOptions} today={today} home={s.currency} />
@@ -187,7 +187,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           ) : <Empty>No transactions in {monthLabel}</Empty>}
         </Card>
 
-        <div className="space-y-4 lg:col-span-2">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <Card title="Spending by category">
             {sum.byCategory.length ? (
               <ul className="space-y-2 text-sm">
@@ -214,15 +214,15 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Subscriptions" icon={<Repeat2 size={16} />} action={<Badge tone="accent">{money(ov.subscriptionMonthly)}/mo</Badge>}>
           <ul className="divide-hair text-sm">
             {ov.subscriptions.map((x) => (
               <li key={x.id} className="py-2">
-                <div className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 flex-1 basis-40">
                     <span className="block truncate font-medium">{x.url ? <a href={x.url} target="_blank" rel="noreferrer" className="hover:underline">{x.name}</a> : x.name}{x.card && <span className="muted font-normal"> · on {x.card.name}</span>}</span>
-                    <span className="muted text-xs">{shown(x, x.amount, x.orig.amount)} {x.cycle} · next {formatDay(x.nextBillDate, s.locale)}</span>
+                    <span className="muted block text-xs break-words">{shown(x, x.amount, x.orig.amount)} {x.cycle} · next {formatDay(x.nextBillDate, s.locale)}</span>
                   </span>
                   {x.status !== "active" && <Badge tone="warn">{x.status}</Badge>}
                   <form action={setSubscriptionStatus.bind(null, x.id, x.status === "active" ? "paused" : "active")}>
@@ -258,13 +258,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 <li key={p.id} className="py-2.5">
                   <div className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate font-medium">{p.name}{p.card && <span className="muted font-normal"> · on {p.card.name}</span>}</span>
-                    {st.done ? <Badge tone="good">paid off</Badge> : <span className="tabular text-xs">{shown(p, st.monthly, p.orig.monthlyAmount)}/mo</span>}
+                    {st.done ? <Badge tone="good">paid off</Badge> : <span className="tabular max-w-[50%] text-right text-xs break-words">{shown(p, st.monthly, p.orig.monthlyAmount)}/mo</span>}
                     <form action={deleteInstalment.bind(null, p.id)}><button className="muted p-1 hover:text-expense" aria-label="Delete"><Trash2 size={14} /></button></form>
                   </div>
                   <div className="mt-1.5 h-2 bg-[var(--hairline)]">
                     <div className="h-2 bg-income" style={{ width: `${(st.paid / p.monthsTotal) * 100}%` }} />
                   </div>
-                  <div className="muted mt-1 flex justify-between text-xs">
+                  <div className="muted mt-1 flex flex-wrap justify-between gap-x-3 text-xs">
                     <span>{st.paid}/{p.monthsTotal} paid · {money(st.remainingBalance)} left</span>
                     {st.nextDue && <span>next {formatDay(st.nextDue, s.locale)}</span>}
                   </div>
@@ -297,7 +297,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 <span className="min-w-0 flex-1 font-medium">{c.name}{c.last4 && <span className="muted font-normal"> ·{c.last4}</span>}</span>
                 <span className="muted text-xs">Statement on day {c.statementDay} · due day {c.dueDay}</span>
               </div>
-              <dl className="mt-1.5 grid grid-cols-2 gap-x-4 text-xs">
+              <dl className="mt-1.5 grid grid-cols-2 gap-x-4 text-xs [&>*]:min-w-0">
                 <div>
                   <dt className="muted">This cycle (closes {formatDay(c.current.end, s.locale)})</dt>
                   <dd className="tabular text-sm font-semibold">{money(c.current.total)}</dd>
