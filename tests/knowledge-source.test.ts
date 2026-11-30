@@ -90,6 +90,24 @@ describe("transcribe", () => {
     expect(parts[0]).toEqual({ fileData: yt, videoMetadata: { startOffset: "1200s", endOffset: "2400s" } });
     expect(opts).toEqual({ timeoutS: 240, generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW" } });
   });
+  it("YouTube ignores reachedEnd and stops only on an empty later window", async () => {
+    const s = await newSource({ kind: "youtube" });
+    const yt = { fileUri: "https://www.youtube.com/watch?v=abc", mimeType: "video/mp4" };
+    generateJson
+      .mockResolvedValueOnce({ text: "one", reachedEnd: true })
+      .mockResolvedValueOnce({ text: "two", reachedEnd: true })
+      .mockResolvedValueOnce({ text: "", reachedEnd: true });
+    let state: Record<string, unknown> = { ...yt };
+    const nexts: (string | null | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      const r = (await sourceSteps.transcribe(job({ refId: s.id, state }))) as { next?: string | null; state?: Record<string, unknown> };
+      nexts.push(r.next);
+      state = { ...state, ...r.state };
+    }
+    expect(nexts).toEqual(["transcribe", "transcribe", "summarise"]);
+    expect(generateJson.mock.calls[1][1][1].text).toBe("This clip is 20:00 to 40:00 of a longer video. Transcribe all speech in it verbatim. Reply { text, reachedEnd }.");
+    expect((await getSource(s.id)).transcript).toBe("one\n\ntwo");
+  });
   it("sends uploaded audio without video options", async () => {
     const s = await newSource();
     generateJson.mockResolvedValueOnce({ text: "a", reachedEnd: false });

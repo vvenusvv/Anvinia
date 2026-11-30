@@ -14,7 +14,7 @@ import { sendDiscord } from "@/lib/integrations/discord";
 import { upsertFile } from "@/lib/integrations/github";
 import { insertCards } from "./cards";
 import { enqueue, type Job, type StepFn } from "./jobs";
-import { CARDS_SYSTEM, CardsOut, SUMMARISE_SYSTEM, SummariseOut, TRANSCRIBE_SYSTEM, TranscribeOut, cardsSchema, summariseSchema, transcribePrompt, transcribeSchema } from "./prompts";
+import { CARDS_SYSTEM, CardsOut, SUMMARISE_SYSTEM, SummariseOut, TRANSCRIBE_SYSTEM, TranscribeOut, cardsSchema, summariseSchema, transcribePrompt, transcribeSchema, youtubeClipPrompt } from "./prompts";
 import { renderSourceMd, sourcePath } from "./render";
 
 const { knowledgeSources: sources, flashcards } = schema;
@@ -203,14 +203,15 @@ const transcribeStep: StepFn = async (job) => {
     : { fileData: { fileUri: st.fileUri, mimeType: st.mimeType } };
   const out = TranscribeOut.parse(await generateJson(
     TRANSCRIBE_SYSTEM,
-    [media, { text: transcribePrompt(start, start + WINDOW_S) }],
+    [media, { text: (youtube ? youtubeClipPrompt : transcribePrompt)(start, start + WINDOW_S) }],
     transcribeSchema, youtube ? { ...GEMINI, generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW" } } : GEMINI,
   ));
   const empty = !out.text.trim();
   if (!empty && !pieces.some((p) => p.start === start)) pieces.push({ start, text: out.text });
   const nextStart = start + WINDOW_S;
   // An empty later window means the audio ended (YouTube has no known duration, and every window re-reads the audio).
-  const done = out.reachedEnd || (empty && start > 0) || (st.durationS != null && nextStart >= st.durationS) || nextStart >= MAX_AUDIO_S;
+  // A YouTube clip always "ends" at its own end, so its reachedEnd means nothing: only an empty later window stops it.
+  const done = (!youtube && out.reachedEnd) || (empty && start > 0) || (st.durationS != null && nextStart >= st.durationS) || nextStart >= MAX_AUDIO_S;
   if (!done) return { next: "transcribe", state: { pieces, nextStart } };
   const transcript = joinPieces(pieces);
   if (!transcript) throw new Error("Transcription returned no text");

@@ -21,6 +21,9 @@ const clock = (sec: number) => {
 export const transcribePrompt = (fromSeconds: number, toSeconds: number) =>
   `Transcribe verbatim from ${clock(fromSeconds)} to ${clock(toSeconds)}. Reply { text, reachedEnd }. ` +
   "Include only speech inside that range; set reachedEnd to true if the audio ends before it does.";
+/** For a clipped YouTube window: the model sees only the clip, so it can't tell where the video ends (reachedEnd is ignored). */
+export const youtubeClipPrompt = (fromSeconds: number, toSeconds: number) =>
+  `This clip is ${clock(fromSeconds)} to ${clock(toSeconds)} of a longer video. Transcribe all speech in it verbatim. Reply { text, reachedEnd }.`;
 export const TranscribeOut = z.object({ text: z.string(), reachedEnd: z.boolean() });
 export const transcribeSchema = {
   type: "OBJECT",
