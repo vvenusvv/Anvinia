@@ -162,4 +162,48 @@ describe("note check", () => {
     expect(await getCheck(id)).toMatchObject({ status: "failed" });
     expect((await getCheck(id)).result).toMatchObject({ error: "boom" });
   });
+
+  it("mark error keeps the finished result", async () => {
+    const { id } = await startCheck("30 Knowledge/e.md");
+    await (await getDb()).update(schema.noteChecks).set({ mode: "search", result: { claims: [{ text: "c", verdict: "correct", explanation: "" }], missed: [] } }).where(eq(schema.noteChecks.id, id));
+    upsertFile.mockRejectedValueOnce(new Error("GitHub 502"));
+    await checkSteps.mark(job(id, { state: { content: "x", sha: "s" } }));
+    const c = await getCheck(id);
+    expect(c.status).toBe("done");
+    expect(c.result).toMatchObject({ markSkipped: true, markError: "GitHub 502", claims: [{ verdict: "correct" }] });
+  });
+
+  it("failCheck keeps an existing result", async () => {
+    const { id } = await startCheck("30 Knowledge/k.md");
+    await (await getDb()).update(schema.noteChecks).set({ result: { claims: [{ text: "c", verdict: "correct", explanation: "" }], missed: [] } }).where(eq(schema.noteChecks.id, id));
+    await onJobFailed(job(id, { error: "boom", status: "failed" }));
+    expect((await getCheck(id)).result).toMatchObject({ error: "boom", claims: [{ text: "c" }] });
+  });
+
+  it("existing failed source is not re-queued; goes to search with a note", async () => {
+    const url = "https://www.youtube.com/watch?v=oldfail";
+    const db = await getDb();
+    const [src] = await db.insert(schema.knowledgeSources).values({ kind: "youtube", url, status: "failed", error: "no captions" }).returning();
+    const { id } = await startCheck("30 Knowledge/rf.md");
+    const jobsBefore = (await db.select().from(schema.knowledgeJobs).where(eq(schema.knowledgeJobs.kind, "source"))).length;
+    readFile.mockResolvedValue({ content: note(url), sha: "s6" });
+    const out = await checkSteps.read(job(id));
+    expect(out).toMatchObject({ next: "verify", state: { sourceNote: "Couldn't fetch the source (no captions), so this was checked with a web search instead" } });
+    expect(await getCheck(id)).toMatchObject({ mode: "search", sourceId: src.id });
+    expect((await db.select().from(schema.knowledgeJobs).where(eq(schema.knowledgeJobs.kind, "source"))).length).toBe(jobsBefore);
+    expect((await db.select().from(schema.knowledgeSources).where(eq(schema.knowledgeSources.id, src.id)))[0].status).toBe("failed");
+  });
+
+  it("ready source with empty transcript falls back to search", async () => {
+    const db = await getDb();
+    const [src] = await db.insert(schema.knowledgeSources).values({ kind: "youtube", url: "https://www.youtube.com/watch?v=empty1", status: "ready" }).returning();
+    const { id } = await startCheck("30 Knowledge/em.md");
+    await db.update(schema.noteChecks).set({ sourceId: src.id, mode: "source" }).where(eq(schema.noteChecks.id, id));
+    generateGrounded.mockResolvedValue({ text: "g", urls: [] });
+    generateJson.mockResolvedValueOnce({ claims: [], missed: [] });
+    await drive(id, "verify", { content: note(), sha: "s7" });
+    const c = await getCheck(id);
+    expect(c.mode).toBe("search");
+    expect((c.result as { sourceNote: string }).sourceNote).toBe("The source had no text, so this was checked with a web search instead");
+  });
 });

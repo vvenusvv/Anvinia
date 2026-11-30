@@ -21,7 +21,7 @@ const GEMINI = { timeoutS: 240 };
 const MAX_WAIT_MS = 2 * 3600_000;
 
 /** What is stored in `note_checks.result`: the check plus two small notes for the screen. */
-export type StoredCheck = CheckResult & { markSkipped?: boolean; sourceNote?: string };
+export type StoredCheck = CheckResult & { markSkipped?: boolean; sourceNote?: string; markError?: string; error?: string };
 
 const GROUNDED_SYSTEM =
   "You fact-check a learner's notes using Google Search. Go through the notes claim by claim and say whether each is correct, wrong (and what is true instead), or can't be verified. Cite what you found.";
@@ -45,13 +45,22 @@ async function patch(id: number, fields: Partial<typeof noteChecks.$inferInsert>
   await (await getDb()).update(noteChecks).set(fields).where(eq(noteChecks.id, id));
 }
 
+const failedNote = (why: string) => `Couldn't fetch the source (${why}), so this was checked with a web search instead`;
+
 const readStep: StepFn = async (job) => {
   const c = await load(job);
   await patch(c.id, { status: "working" });
   const { content, sha } = await readFile(c.path);
   await patch(c.id, { sha });
   const url = noteSource(content);
-  if (url && !("error" in classifyUrl(url))) {
+  const cls = url ? classifyUrl(url) : null;
+  if (url && cls && !("error" in cls)) {
+    const [existing] = await (await getDb()).select().from(sources).where(eq(sources.url, cls.normalised));
+    if (existing?.status === "failed") {
+      // Don't re-queue a failed source from a check.
+      await patch(c.id, { sourceId: existing.id, mode: "search" });
+      return { next: "verify", state: { content, sha, sourceNote: failedNote(existing.error ?? "unknown error") } };
+    }
     const s = await createSource({ url });
     if (!("error" in s)) {
       await patch(c.id, { sourceId: s.id, mode: "source" });
@@ -67,7 +76,7 @@ const waitSourceStep: StepFn = async (job) => {
   const [s] = c.sourceId ? await (await getDb()).select().from(sources).where(eq(sources.id, c.sourceId)) : [];
   const fallback = async (why: string) => {
     await patch(c.id, { mode: "search" });
-    return { next: "verify", state: { sourceNote: `Couldn't fetch the source (${why}), so this was checked with a web search instead` } };
+    return { next: "verify", state: { sourceNote: failedNote(why) } };
   };
   if (!s) return fallback("it was deleted");
   if (s.status === "ready") return { next: "verify" };
@@ -86,6 +95,8 @@ const verifyStep: StepFn = async (job) => {
     const [s] = await (await getDb()).select().from(sources).where(eq(sources.id, c.sourceId));
     transcript = s?.transcript ?? "";
   }
+  let sourceNote = typeof job.state.sourceNote === "string" ? job.state.sourceNote : undefined;
+  if (c.mode === "source" && !transcript) sourceNote = "The source had no text, so this was checked with a web search instead";
   if (c.mode === "source" && transcript) {
     const out = CheckSourceOut.parse(await generateJson(CHECK_SOURCE_SYSTEM, checkSourcePrompt(transcript, recall), checkSourceSchema, GEMINI));
     result = applySourceRules(out, transcript);
@@ -97,7 +108,7 @@ const verifyStep: StepFn = async (job) => {
     result = applySearchRules(linksFromIndexes(out, grounded.urls), new Set(grounded.urls.map((u) => u.url)));
     if (c.mode === "source") await patch(c.id, { mode: "search" }); // source had no text to check against
   }
-  if (typeof job.state.sourceNote === "string") result.sourceNote = job.state.sourceNote;
+  if (sourceNote) result.sourceNote = sourceNote;
   await patch(c.id, { result });
   return { next: "cards" };
 };
@@ -121,8 +132,14 @@ const markStep: StepFn = async (job) => {
   } else {
     const today = todayIn((await getSettings()).timezone);
     const updated = setCheckedProp(String(job.state.content ?? ""), today);
-    const r = await upsertFile(c.path, updated, "Anvinia: checked note", String(job.state.sha ?? c.sha));
-    if (r === "conflict") result.markSkipped = true;
+    try {
+      const r = await upsertFile(c.path, updated, "Anvinia: checked note", String(job.state.sha ?? c.sha));
+      if (r === "conflict") result.markSkipped = true;
+    } catch (e) {
+      // The check itself is finished; a failed property write must not throw it away.
+      result.markSkipped = true;
+      result.markError = e instanceof Error ? e.message : String(e);
+    }
   }
   await patch(c.id, { result, status: "done", checkedAt: new Date() });
   return { next: null };
@@ -130,7 +147,9 @@ const markStep: StepFn = async (job) => {
 
 /** Called when the runner gives up on a check job. No Discord ping: the owner is watching the screen. */
 export async function failCheck(job: Job): Promise<void> {
-  await patch(job.refId, { status: "failed", result: { claims: [], missed: [], error: job.error ?? "Unknown error" } });
+  const [row] = await (await getDb()).select().from(noteChecks).where(eq(noteChecks.id, job.refId));
+  if (!row) return;
+  await patch(row.id, { status: "failed", result: { ...((row.result as object | null) ?? { claims: [], missed: [] }), error: job.error ?? "Unknown error" } });
 }
 
 export const checkSteps = {
