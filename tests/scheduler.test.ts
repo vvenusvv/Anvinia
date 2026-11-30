@@ -9,6 +9,7 @@ vi.mock("@/lib/modules/insights/news", () => ({ ensureTodayNews: vi.fn(async () 
 vi.mock("@/lib/modules/insights/trends", () => ({ collectTrendItems: vi.fn(async () => ({ added: 0 })), runWeeklyTrends: vi.fn() }));
 vi.mock("@/lib/integrations/gemini", () => ({ geminiConfigured: () => false }));
 vi.mock("@/lib/integrations/discord", () => ({ sendDiscord: vi.fn() }));
+vi.mock("@/lib/modules/knowledge/jobs", () => ({ hasOpenJob: vi.fn(async () => false), kickWorker: vi.fn() }));
 
 process.env.DATABASE_URL = `pglite:${mkdtempSync(path.join(tmpdir(), "anvinia-tick-"))}`;
 process.env.DISCORD_WEBHOOK_URL = "https://discord.test/webhook";

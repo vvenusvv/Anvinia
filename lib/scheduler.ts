@@ -11,6 +11,7 @@ import { habitsWithStats } from "@/lib/modules/habits/queries";
 import { rollSubscriptions } from "@/lib/modules/finance/queries";
 import { sendDiscord } from "@/lib/integrations/discord";
 import { PRESS_RED } from "@/lib/brand";
+import { hasOpenJob, kickWorker } from "@/lib/modules/knowledge/jobs";
 
 export function localHHMM(tz: string, now = new Date()) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
@@ -100,5 +101,8 @@ export async function tick(now = new Date()) {
     }
   }
   log.habitReminders = pinged;
+
+  // Knowledge jobs: a stalled or waiting job gets another worker run.
+  if (await hasOpenJob(now)) { log.knowledge = "poked"; kickWorker(); }
   return log;
 }

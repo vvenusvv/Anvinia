@@ -186,7 +186,7 @@ export const knowledgeJobs = pgTable("knowledge_jobs", {
   kind: text("kind").notNull(),
   refId: integer("ref_id").notNull(),
   step: text("step").notNull(),
-  state: jsonb("state").notNull().default({}),
+  state: jsonb("state").$type<Record<string, unknown>>().notNull().default({}),
   status: text("status").notNull().default("queued"),
   attempts: integer("attempts").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
