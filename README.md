@@ -17,17 +17,17 @@ Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`d
 | Health | 12-month charts of weight (each weigh-in) and weekly exercise minutes, each with a trend line and its direction; steps, exercise minutes and active energy from the Apple Watch; weight, body fat and BMI from the smart scale (all via Apple Health); a by-hand Shortcut re-sends any chosen day (yesterday by default) |
 | Insights | Daily news from your RSS feeds, picked and summarised by Gemini, fetched an hour before the briefing; a weekly AI & tech-tools trends summary (3–5 trends from several sources, new tools) at the day and time you set, also sent to Discord and Obsidian |
 | Briefing | Every morning to Discord and as Markdown in your Obsidian vault: weather, events, tasks (with project), bills, repayments, news, unread Gmail (Primary) |
-| Knowledge | Coming soon |
+| Knowledge | Share a YouTube or Apple Podcasts link, a web page, pasted text or a PDF/text file (up to 4 MB) from the iPhone Share sheet or the page; Gemini makes a transcript, summary and key points in the background, and the summary is saved to your vault (`90 Anvinia/Knowledge/`). Check a note from `30 Knowledge/` against its source or a Google search: each claim is right, wrong or unverified, with what you missed. Daily flashcard review on fixed spaced intervals, and "🧠 N cards due" in the briefing. Spotify links aren't supported |
 | Navigation | Phone tab bar: Front page, Projects, Notes, Finance, Habits, More (Achievements, Health, Insights, Knowledge, Settings); on desktop a row of section links under the Anvinia nameplate lists every module |
 | Appearance | Newspaper look: warm paper, ink rules, Cambria headings (Caladea where Cambria isn't installed), Public Sans text, one deep-red accent. Light, dark or follow the device; switch in the masthead (desktop) or Settings, remembered per device |
 
-**Next:** Knowledge: transcripts and summaries from podcasts, YouTube and any source; checking your Obsidian notes; daily flashcard review. Design in [`docs/superpowers/specs/2026-11-26-knowledge-design.md`](docs/superpowers/specs/2026-11-26-knowledge-design.md), plan in [`docs/superpowers/plans/2026-11-26-knowledge.md`](docs/superpowers/plans/2026-11-26-knowledge.md).
+**Next:** Knowledge is built; what comes next is open. Design in [`docs/superpowers/specs/2026-11-26-knowledge-design.md`](docs/superpowers/specs/2026-11-26-knowledge-design.md).
 
 | | |
 |---|---|
 | Stack | Next.js 15 · Tailwind 4 · Drizzle ORM · Supabase (Postgres + Auth) · Vercel |
 | Scheduling | cron-job.org (every 15 min) and GitHub Actions (backup, every 2 h) call `/api/cron/tick`; the app decides what is due |
-| AI | Gemini API: news selection and summaries, weekly trends |
+| AI | Gemini API: news selection and summaries, weekly trends, Knowledge transcripts, summaries, note checks and flashcards |
 | Phone data | iOS Shortcuts → `/api/ingest/*` (see [`shortcuts/README.md`](shortcuts/README.md)) |
 
 ## Run locally
@@ -55,9 +55,10 @@ See [`docs/SETUP.md`](docs/SETUP.md).
 app/                 pages, server actions (app/actions.ts), API routes
   api/ingest/*       iOS Shortcuts webhooks (Bearer INGEST_TOKEN)
   api/cron/*         scheduler endpoints (Bearer CRON_SECRET)
+  api/knowledge/work background worker for the Knowledge queue (Bearer CRON_SECRET, 300 s)
 lib/
   db/schema.ts       all tables
-  modules/           finance, habits, insights, projects, goals, notes logic + queries
+  modules/           finance, habits, insights, projects, goals, notes, knowledge logic + queries
   integrations/      weather, discord, github, gmail, caldav, rss, gemini, fx
   briefing/          compose → render Markdown / Discord → send
   scheduler.ts       the tick: news, trends, briefing, habit reminders
@@ -98,3 +99,4 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | 2026-11-26 | Check results kept in Anvinia; the note only gets a `checked:` date property | owner's call; avoids Obsidian Git conflicts while editing on the phone |
 | 2026-11-26 | Testing by flashcards on fixed spaced intervals (1, 3, 7, 21, 60, 120 days), 15 new cards a day | owner chose spaced review and flashcards; fast on the phone |
 | 2026-11-26 | Apple Podcasts links only (no Spotify); generated summaries saved under `90 Anvinia/Knowledge/`, notes read from `30 Knowledge/` | Spotify doesn't expose audio; keeps generated files out of the notes to check |
+| 2026-11-30 | A note check whose source already failed goes straight to a web search; Retry from the source page re-runs it | saves YouTube quota |

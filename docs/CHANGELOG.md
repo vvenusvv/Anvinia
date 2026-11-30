@@ -2,6 +2,18 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-30
+
+- **Knowledge is built.** Share a YouTube or Apple Podcasts link (or a web page, pasted text, or a PDF or text file up to 4 MB) and Anvinia makes a transcript, a summary and key points in the background. Find them on the new **Knowledge** page, and the summary is saved to your vault under `90 Anvinia/Knowledge/`. Spotify links aren't supported, because Spotify doesn't give out its audio.
+- **Check your notes.** Open a note from `30 Knowledge/` on the Knowledge page and tap Check. Each claim comes back as right, wrong or couldn't verify, with the quote or link behind it, plus the points your note missed. It checks against the source when the note has a `source:` property with a link, and against a Google search otherwise. If the source itself failed earlier, the check goes straight to a web search, and Retry on the source page runs it again. The note itself only gets a `checked:` date; the results stay in Anvinia.
+- **Flashcards.** Claims you got wrong and points you missed become flashcards, and so can key points from a source. Review them daily on the Knowledge page (1, 3, 7, 21, 60 then 120 days apart, up to 15 new cards a day). The daily briefing shows "🧠 N cards due" when there are any.
+- **Demo data.** `npm run db:seed` adds a made-up sleep podcast, a checked note and 12 flashcards, so the Knowledge page looks lived-in.
+- *Actions, in order:*
+  1. Run `docs/migrations/2026-11-26-knowledge.sql` in the Supabase SQL editor **before** this version goes live.
+  2. Check that Vercel allows 300 s functions (Project → Settings → Functions). If it doesn't, tell Claude so the transcript windows can be shortened.
+  3. Build the Share Shortcut (`shortcuts/README.md` §3).
+  4. Put your notes in `30 Knowledge/`, with a `source:` property where you have a link.
+
 ## 2026-11-27
 
 - **Front page and Finance no longer spill off the side of the phone.** A long amount, a foreign-currency figure, or a long task or transaction name used to widen the whole page so you had to scroll sideways. Everything now stays inside the screen: long figures shrink a little on small phones, and long names and amounts wrap or shorten. Checked at 320, 360 and 390 px wide. No action needed.

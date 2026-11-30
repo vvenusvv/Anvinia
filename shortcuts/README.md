@@ -136,6 +136,35 @@ Sends the same six values as recipe 2, for a day you pick. If you just tap **Don
 
 8. **Show Notification** with *Contents of URL* (optional). The reply looks like `{"ok":true,"date":"2026-11-22","saved":["steps","activeKcal","exerciseMin"]}`.
 
+## 3. Share to Anvinia Knowledge (Share Sheet)
+
+Share a YouTube video, an Apple Podcasts episode, a web page or a piece of text to Anvinia, and it makes a transcript, summary and key points in the background. Spotify links aren't supported. Files (PDF or text, up to 4 MB) are uploaded from the Knowledge page, not from here.
+
+**Trigger:** a regular Shortcut with **Show in Share Sheet** on, **Share Sheet Input** set to *URLs* and *Text*.
+
+**Actions:**
+1. **Get Contents of URL** `https://anvinia.vercel.app/api/ingest/knowledge`, POST, with a header `Authorization` = `Bearer ` followed by your `INGEST_TOKEN` (or the `token` field below, which avoids the invisible line break problem), Request Body JSON:
+
+   | Key | Type | Value |
+   |---|---|---|
+   | `url` | Text | *Shortcut Input* (for a link) |
+   | `token` | Text | your `INGEST_TOKEN` (instead of the header) |
+
+   For shared text, send `text` instead of `url` (and an optional `title`):
+
+   | Key | Type | Value |
+   |---|---|---|
+   | `text` | Text | *Shortcut Input* |
+   | `title` | Text | optional name for it |
+
+   Use **If** *Shortcut Input* **is** *URL* to pick which body to send, or make two Shortcuts.
+2. **Get Dictionary Value** → key `title` from *Contents of URL*.
+3. **Show Notification** with that title (for example "Queued: Why we sleep"). The reply looks like `{"id":3,"title":"Why we sleep","status":"queued"}`.
+
+Notes:
+- Sending the same link twice doesn't make a second copy.
+- The transcript takes a few minutes. Watch its progress on the Knowledge page; failed sources have a Retry button.
+
 ---
 
 ### Testing from a terminal
@@ -143,4 +172,8 @@ Sends the same six values as recipe 2, for a day you pick. If you just tap **Don
 curl -X POST https://anvinia.vercel.app/api/ingest/transaction \
   -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/json" \
   -d '{"amount":"4.50","merchant":"Coffee"}'
+
+curl -X POST https://anvinia.vercel.app/api/ingest/knowledge \
+  -H "Authorization: Bearer $INGEST_TOKEN" -H "Content-Type: application/json" \
+  -d '{"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}'
 ```

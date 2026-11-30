@@ -51,6 +51,8 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
    - `GITHUB_TOKEN` to the token
    - `OBSIDIAN_REPO` to `owner/repo`
    - `OBSIDIAN_FOLDER` (optional) to the folder name; the default is `Daily Briefings`
+   - `OBSIDIAN_KNOWLEDGE_FOLDER` (optional) to the folder holding the notes the Knowledge page can check; the default is `30 Knowledge`
+   The same token (Contents read and write on the vault) is used for Knowledge: it reads notes from `30 Knowledge/`, saves summaries to `90 Anvinia/Knowledge/` and adds a `checked:` date to a note you check.
 4. Redeploy in Vercel, then Settings → "Send today's briefing now" and check the file appears in the repo.
 
 **Connecting Obsidian (Mac + iPhone).** Make a second fine-grained token (`Obsidian devices`, same repo, Contents read/write) so either can be revoked alone.
@@ -107,3 +109,10 @@ In the app, open **Settings** and set:
 - briefing time
 - news topics and RSS feeds
 - weekly trends day and time (rounded down to a quarter hour) and the trends RSS feeds (empty turns trends off). No new keys are needed: it uses the Gemini, Discord and Obsidian settings above
+
+## 11. Knowledge
+Uses the Gemini key (section 6) and the Obsidian settings (section 5); no new keys.
+1. Run `docs/migrations/2026-11-26-knowledge.sql` in the Supabase SQL editor before deploying.
+2. **300 s functions:** in Vercel, Project → Settings → Functions, check that the maximum duration allows 300 seconds. Transcripts are made by `/api/knowledge/work`, which needs that long. If your plan doesn't allow it, tell Claude so the transcript windows can be shortened.
+3. `/api/knowledge/work` is called by the scheduler with `CRON_SECRET`, like `/api/cron/tick`, and calls itself again to carry on, so `APP_URL` must be set in Vercel.
+4. Build the Share Shortcut: [`../shortcuts/README.md`](../shortcuts/README.md) §3.

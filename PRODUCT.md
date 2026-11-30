@@ -28,8 +28,7 @@ It merges the owner's own sources (Apple Pay purchases, subscriptions, instalmen
 ## Capabilities and Constraints
 
 - Stack: Next.js 15, Tailwind 4, Drizzle ORM, Supabase, Vercel; PGlite locally.
-- Built: dashboard, Finance, Habits, Projects, Achievements, Notes, daily briefing, Health ingest, news, weekly AI & tech-tools trends, Health charts.
-- Planned: Knowledge notes and quizzes (phase 3).
+- Built: dashboard, Finance, Habits, Projects, Achievements, Notes, daily briefing, Health ingest, news, weekly AI & tech-tools trends, Health charts, Knowledge (transcripts and summaries, note checks, flashcard review).
 - Sections without credentials show "not connected".
 
 ## Brand Commitments

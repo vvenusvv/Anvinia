@@ -159,6 +159,66 @@ await db.insert(schema.trendDigests).values({
   week: meta.week, periodStart: meta.start, periodEnd: meta.end, digest, markdown: renderTrendsMarkdown(digest, meta), sentAt: new Date(),
 }).onConflictDoNothing();
 
+// Knowledge: one finished podcast source, a finished note check and 12 flashcards (6 due today).
+const [kSource] = await db.insert(schema.knowledgeSources).values({
+  kind: "podcast", url: "https://podcasts.apple.com/gb/podcast/example/id000000001?i=1000000001",
+  title: "Why we sleep: the basics", status: "ready", durationS: 2460,
+  summary: "A short, practical talk on how sleep works. Adults need seven to nine hours, and the time you go to bed matters less than keeping it regular. Deep sleep early in the night helps the body recover, and REM sleep later helps memory. Caffeine taken after midday can still cut deep sleep, and bright screens late at night push the body clock later.",
+  keyPoints: [
+    "Most adults need seven to nine hours of sleep a night.",
+    "A regular bedtime and wake time matters more than the exact hours.",
+    "Deep sleep comes mostly early in the night and helps the body recover.",
+    "REM sleep comes mostly later in the night and helps memory.",
+    "Caffeine has a half-life of about five to six hours, so an afternoon coffee can still cut deep sleep.",
+    "Bright light in the evening delays the body clock.",
+    "A cool, dark bedroom (around 18 degrees) helps you fall asleep.",
+    "A short nap before 3pm rarely harms night sleep.",
+  ],
+  transcript: "Host: Welcome back. Today we are talking about the basics of sleep.\nGuest: Most adults need between seven and nine hours. What matters most is regularity: the same bedtime and wake time, even at weekends.\nHost: What happens during the night?\nGuest: Deep sleep comes mostly in the first half and helps the body recover. REM sleep comes later and helps memory.\nHost: And caffeine?\nGuest: Its half-life is five to six hours, so a coffee at 3pm is still half there at bedtime. Evening light also pushes the body clock later, so dim the lights and keep the bedroom cool and dark.",
+  obsidianPath: "90 Anvinia/Knowledge/Why we sleep - the basics.md",
+}).returning();
+
+const [kCheck] = await db.insert(schema.noteChecks).values({
+  path: "30 Knowledge/Sleep basics.md", sha: "seed-sleep-basics", mode: "source", sourceId: kSource.id, status: "done", checkedAt: new Date(),
+  result: {
+    claims: [
+      { text: "Adults need seven to nine hours of sleep.", verdict: "correct", explanation: "The talk gives the same range.", quote: "Most adults need between seven and nine hours." },
+      { text: "A regular bedtime matters more than the exact hours.", verdict: "correct", explanation: "The guest stresses regularity above all.", quote: "What matters most is regularity" },
+      { text: "Deep sleep comes mostly early in the night.", verdict: "correct", explanation: "Deep sleep is mostly in the first half.", quote: "Deep sleep comes mostly in the first half" },
+      { text: "REM sleep helps memory.", verdict: "correct", explanation: "Stated in the talk.", quote: "REM sleep comes later and helps memory." },
+      { text: "Evening light delays the body clock.", verdict: "correct", explanation: "The guest says it pushes the clock later.", quote: "Evening light also pushes the body clock later" },
+      { text: "Caffeine wears off within an hour.", verdict: "wrong", explanation: "Its half-life is five to six hours, so a 3pm coffee is still half there at bedtime.", quote: "its half-life is five to six hours" },
+    ],
+    missed: [
+      { point: "A cool, dark bedroom helps you fall asleep.", card: { front: "What bedroom conditions help you fall asleep?", back: "Cool (around 18 degrees) and dark." } },
+      { point: "A short nap before 3pm rarely harms night sleep.", card: { front: "When is a nap unlikely to harm night sleep?", back: "A short one taken before 3pm." } },
+    ],
+  },
+}).returning();
+
+const cardTexts: [string, string][] = [
+  ["How many hours of sleep do most adults need?", "Seven to nine hours a night."],
+  ["What matters more than the exact number of hours?", "A regular bedtime and wake time."],
+  ["When does most deep sleep happen?", "Early in the night, in the first half."],
+  ["What does REM sleep help with?", "Memory."],
+  ["What is caffeine's half-life?", "About five to six hours."],
+  ["What does bright evening light do?", "Delays the body clock."],
+  ["What bedroom conditions help you fall asleep?", "Cool (around 18 degrees) and dark."],
+  ["When is a nap unlikely to harm night sleep?", "A short one taken before 3pm."],
+  ["Does a 3pm coffee affect bedtime?", "Yes: about half of it is still in the body."],
+  ["Why keep the same wake time at weekends?", "It keeps the body clock steady."],
+  ["What does deep sleep do for the body?", "Helps it recover."],
+  ["Which sleep stage comes mostly later in the night?", "REM sleep."],
+];
+await db.insert(schema.flashcards).values(cardTexts.map(([front, back], i) => ({
+  sourceId: i < 6 || i === 8 || i === 9 ? kSource.id : null,
+  checkId: i === 6 || i === 7 ? kCheck.id : null,
+  notePath: i === 6 || i === 7 ? "30 Knowledge/Sleep basics.md" : null,
+  front, back, step: i < 6 ? 0 : 1,
+  dueOn: i < 6 ? today : addDays(today, 2 + i),
+  lastReviewedOn: i < 6 ? null : addDays(today, -1),
+})));
+
 // Shows the briefing as sent at 07:31 on the dashboard (the real text comes from the scheduler).
 await db.insert(schema.briefings).values({ date: today, markdown: "", sentAt: new Date(`${today}T07:31:00Z`) }).onConflictDoNothing();
 
