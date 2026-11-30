@@ -13,6 +13,10 @@ import { runDailyBriefing } from "@/lib/briefing/run";
 import { refreshNews } from "@/lib/modules/insights/news";
 import { runWeeklyTrends } from "@/lib/modules/insights/trends";
 import { authEnabled, supabaseServer, isAllowedEmail } from "@/lib/auth/supabase";
+import { createSource } from "@/lib/modules/knowledge/source-steps";
+import { startCheck } from "@/lib/modules/knowledge/check-steps";
+import { deleteCard as deleteFlashcard, reviewCard, setPaused, updateCard as updateFlashcard } from "@/lib/modules/knowledge/cards";
+import { checkRunning, knowledgeFolder, removeSource, requeueSource } from "@/lib/modules/knowledge/queries";
 
 /** Server actions are public POST endpoints: re-check the session on every call. */
 async function guard() {
@@ -531,4 +535,94 @@ export async function sendTrendsNow(): Promise<string> {
   if (r instanceof Error) return `Weekly trends failed: ${r.message}`;
   refresh("/insights");
   return JSON.stringify(r.results);
+}
+
+// ---------- Knowledge ----------
+// These return errors as values: production hides thrown server-action messages.
+
+function refreshKnowledge() {
+  revalidatePath("/");
+  revalidatePath("/knowledge", "layout");
+}
+
+/** Adds a source from a link, pasted text (with an optional title) or an uploaded file. */
+export async function addKnowledgeSource(form: FormData): Promise<{ id?: number; error?: string }> {
+  await guard();
+  const file = form.get("file");
+  const url = str(form, "url");
+  const text = String(form.get("text") ?? "").trim();
+  let r: Awaited<ReturnType<typeof createSource>>;
+  if (file instanceof File && file.size > 0) {
+    r = await createSource({ file: { name: file.name, type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) } });
+  } else if (url) {
+    r = await createSource({ url });
+  } else if (text) {
+    r = await createSource({ text, title: str(form, "title") || undefined });
+  } else {
+    return { error: "Add a link, some text or a file" };
+  }
+  if ("error" in r) return { error: r.error };
+  refreshKnowledge();
+  return { id: r.id };
+}
+
+/** Runs a failed source again from the step that failed. */
+export async function retrySource(id: number): Promise<{ error?: string }> {
+  await guard();
+  Id.parse(id);
+  const r = await requeueSource(id);
+  refreshKnowledge();
+  return r;
+}
+
+export async function deleteSource(id: number) {
+  await guard();
+  Id.parse(id);
+  await removeSource(id);
+  refreshKnowledge();
+  redirect("/knowledge");
+}
+
+/** Starts a check of one note in the vault's knowledge folder. */
+export async function checkNote(path: string): Promise<{ error?: string }> {
+  await guard();
+  const p = z.string().min(1).max(1000).parse(path);
+  const root = knowledgeFolder().replace(/\/+$/, "") + "/";
+  if (!p.startsWith(root) || !p.toLowerCase().endsWith(".md") || p.split("/").includes("..")) return { error: "That note is not in the knowledge folder" };
+  if (!process.env.OBSIDIAN_REPO) return { error: "The Obsidian vault is not connected (OBSIDIAN_REPO is not set)" };
+  if (!process.env.GEMINI_API_KEY) return { error: "Gemini is not connected (GEMINI_API_KEY is not set)" };
+  if (await checkRunning(p)) return {};
+  await startCheck(p);
+  refreshKnowledge();
+  return {};
+}
+
+/** Records one review. No revalidation, so the review screen keeps its place. */
+export async function reviewCardAction(id: number, knew: boolean) {
+  await guard();
+  Id.parse(id);
+  await reviewCard(id, z.boolean().parse(knew));
+}
+
+export async function editCard(form: FormData) {
+  await guard();
+  const id = Id.parse(num(form, "id"));
+  const front = str(form, "front"), back = str(form, "back");
+  if (!front || !back) return;
+  await updateFlashcard(id, { front, back });
+  refreshKnowledge();
+}
+
+export async function removeCard(id: number) {
+  await guard();
+  Id.parse(id);
+  await deleteFlashcard(id);
+  refreshKnowledge();
+}
+
+export async function pauseCard(id: number, paused: boolean) {
+  await guard();
+  Id.parse(id);
+  await setPaused(id, z.boolean().parse(paused));
+  refreshKnowledge();
 }
