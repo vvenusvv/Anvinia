@@ -158,7 +158,7 @@ Knowledge is now built (transcripts, summaries, note checks and flashcards), so 
 
 All come in light and dark, from the seeded demo data (made-up figures, London, GBP), so none of it is real personal data.
 
-Suggested carousel order and captions:
+Suggested carousel order and captions (add the two briefing mockups at the end):
 
 | # | File | Caption |
 |---|---|---|
@@ -179,7 +179,14 @@ Suggested carousel order and captions:
 | 15 | `iphone/health` | Health on iPhone |
 | 16 | `iphone/knowledge-review` | Flashcard review on iPhone |
 
-Not included: the **Discord and Obsidian briefing images**. They aren't screens of this app, and the current page already has mock-ups built from real output. Keep those unless you want them redone in the new red accent (the Discord embed colour changed from blue to `#9E2B25` on 26 Nov).
+**Briefing mockups** are in `briefing-mockups/` (separate from the zip), 2× PNGs in light and dark:
+
+| File | What it shows | Caption |
+|---|---|---|
+| `discord-light.png`, `discord-dark.png` (1280 × ~1750) | The morning briefing as two embeds in a `#daily-briefing` channel, with the red side bar | The daily briefing on Discord |
+| `obsidian-light.png`, `obsidian-dark.png` (2200 × 3318) | The same briefing as a note in an Obsidian vault, with its properties, checkboxes and table | The daily briefing in Obsidian |
+
+They are mockups, not real screenshots of Discord or Obsidian. The content, though, is the app's real output: I ran the app's own briefing renderers on the demo data and drew Discord and Obsidian around the result. `discord-payload.json` and `obsidian-note.md` in the same folder are that raw output. The calendar event ("Design review") and the three unread emails are invented, since the demo has no calendar or Gmail connected. The Discord embed's red bar is the current accent `#9E2B25`, so these replace the older blue ones on your page.
 
 Two things to know about the pictures:
 
