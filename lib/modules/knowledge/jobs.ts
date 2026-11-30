@@ -71,9 +71,9 @@ export async function runOne(steps: Record<string, Record<string, StepFn>>, now 
   return { ran: job.id, more: await hasOpenJob(finished) };
 }
 
-export async function enqueue(kind: "source" | "check", refId: number, step: string): Promise<void> {
+export async function enqueue(kind: "source" | "check", refId: number, step: string, state: Record<string, unknown> = {}): Promise<void> {
   const db = await getDb();
-  await db.insert(schema.knowledgeJobs).values({ kind, refId, step });
+  await db.insert(schema.knowledgeJobs).values({ kind, refId, step, state });
   kickWorker();
 }
 
