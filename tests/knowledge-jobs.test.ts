@@ -88,4 +88,14 @@ describe("db runner", () => {
     expect(first?.refId).toBe(9);
     expect(await claimJob(new Date())).toBeNull();
   }, 60_000);
+
+  it("backs off from when the step finished, not when it was claimed", async () => {
+    await enqueue("source", 10, "slow");
+    const start = new Date(Date.now() + 10 * 60_000); // after any earlier leases
+    await runOne({ source: { x: async () => ({ next: null }), slow: async () => { await new Promise((r) => setTimeout(r, 200)); throw new Error("late"); } }, check: {} }, start);
+    await runOne({ source: { x: async () => ({ next: null }), slow: async () => { await new Promise((r) => setTimeout(r, 200)); throw new Error("late"); } }, check: {} }, start);
+    const db = await getDb();
+    const j = (await db.select().from(schema.knowledgeJobs)).find((r) => r.refId === 10)!;
+    expect(j.lockedUntil!.getTime()).toBeGreaterThanOrEqual(start.getTime() + 200 + 60_000 - 20);
+  }, 60_000);
 });

@@ -103,6 +103,7 @@ export async function tick(now = new Date()) {
   log.habitReminders = pinged;
 
   // Knowledge jobs: a stalled or waiting job gets another worker run.
-  if (await hasOpenJob(now)) { log.knowledge = "poked"; kickWorker(); }
+  try { if (await hasOpenJob(now)) { log.knowledge = "poked"; kickWorker(); } }
+  catch (e) { log.knowledge = { error: e instanceof Error ? e.message : String(e) }; }
   return log;
 }

@@ -16,6 +16,7 @@ process.env.DISCORD_WEBHOOK_URL = "https://discord.test/webhook";
 
 const { tick } = await import("@/lib/scheduler");
 const { runDailyBriefing } = await import("@/lib/briefing/run");
+const { hasOpenJob } = await import("@/lib/modules/knowledge/jobs");
 const { sendDiscord } = await import("@/lib/integrations/discord");
 const { getDb, schema } = await import("@/lib/db");
 const run = vi.mocked(runDailyBriefing);
@@ -59,5 +60,14 @@ describe("tick: habit reminders", () => {
     const reminder = send.mock.calls.map((c) => c[0]).find((p) => p.embeds?.[0]?.description?.includes("Colour check habit"));
     expect(reminder?.embeds?.[0]?.color).toBe(0x9e2b25);
     expect(reminder?.embeds?.[0]?.description).toContain("⏰ Habit reminder: 🧪 **Colour check habit**");
+  }, 60_000);
+});
+
+describe("tick: knowledge poke", () => {
+  it("survives a failing job check and still returns the other log keys", async () => {
+    vi.mocked(hasOpenJob).mockRejectedValueOnce(new Error("relation does not exist"));
+    const log = await tick(at("03:00", "2026-11-22"));
+    expect(log.knowledge).toEqual({ error: "relation does not exist" });
+    expect(log.habitReminders).toBeDefined();
   }, 60_000);
 });

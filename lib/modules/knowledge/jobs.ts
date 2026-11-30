@@ -53,19 +53,22 @@ export async function hasOpenJob(now = new Date()): Promise<boolean> {
 export async function runOne(steps: Record<string, Record<string, StepFn>>, now = new Date()): Promise<{ ran: number | null; more: boolean }> {
   const job = await claimJob(now);
   if (!job) return { ran: null, more: false };
+  const startedAt = Date.now();
   const fn = steps[job.kind]?.[job.step];
   let outcome: StepOutcome | { error: string };
   if (!fn) outcome = { error: `Unknown step ${job.kind}/${job.step}` };
   else {
-    try { outcome = await fn(job); } catch (e) { outcome = { error: (e as Error).message }; }
+    try { outcome = await fn(job); } catch (e) { outcome = { error: e instanceof Error ? e.message : String(e) }; }
   }
-  const patch = advance(job, outcome, now);
+  // The step may have run for minutes: back off and re-check from when it finished, not when it was claimed.
+  const finished = new Date(now.getTime() + (Date.now() - startedAt));
+  const patch = advance(job, outcome, finished);
   const db = await getDb();
-  await db.update(schema.knowledgeJobs).set({ ...patch, updatedAt: now }).where(eq(schema.knowledgeJobs.id, job.id));
+  await db.update(schema.knowledgeJobs).set({ ...patch, updatedAt: finished }).where(eq(schema.knowledgeJobs.id, job.id));
   if (patch.status === "failed") {
     try { await onJobFailed({ ...job, ...patch } as Job); } catch { /* the job is already marked failed */ }
   }
-  return { ran: job.id, more: await hasOpenJob(now) };
+  return { ran: job.id, more: await hasOpenJob(finished) };
 }
 
 export async function enqueue(kind: "source" | "check", refId: number, step: string): Promise<void> {
