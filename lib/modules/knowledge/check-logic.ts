@@ -21,9 +21,12 @@ export function normaliseForMatch(s: string): string {
     .toLowerCase();
 }
 
+const MIN_QUOTE_WORDS = 4, MIN_QUOTE_CHARS = 20;
+
+/** True when the quote is long enough to mean something (4+ words, 20+ characters) and appears in the source. */
 export function quoteInSource(quote: string, source: string): boolean {
   const q = normaliseForMatch(quote);
-  if (!q) return false;
+  if (q.length < MIN_QUOTE_CHARS || q.split(" ").length < MIN_QUOTE_WORDS) return false;
   return normaliseForMatch(source).includes(q);
 }
 
@@ -42,7 +45,8 @@ export function applySourceRules(r: CheckResult, transcript: string): CheckResul
 export function applySearchRules(r: CheckResult, groundedUrls: Set<string>): CheckResult {
   const claims = r.claims.map((c): Claim => {
     const links = (c.links ?? []).filter((l) => groundedUrls.has(l.url));
-    const verdict: Verdict = isVerdictClaim(c) && links.length === 0 ? "unverified" : c.verdict;
+    // Search mode has no source, so "unsupported" (no matching quote) means the same as unverified here.
+    const verdict: Verdict = c.verdict === "unsupported" || (isVerdictClaim(c) && links.length === 0) ? "unverified" : c.verdict;
     return { ...c, links, verdict };
   });
   return { claims, missed: [] };

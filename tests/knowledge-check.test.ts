@@ -8,6 +8,7 @@ import {
   type CheckResult,
   type Claim,
 } from "@/lib/modules/knowledge/check-logic";
+import { CHECK_SOURCE_SYSTEM, CHECK_STRUCTURE_SYSTEM } from "@/lib/modules/knowledge/prompts";
 
 const card = (n: string) => ({ front: `f${n}`, back: `b${n}` });
 const claim = (over: Partial<Claim>): Claim => ({
@@ -19,7 +20,7 @@ const claim = (over: Partial<Claim>): Claim => ({
 
 describe("quote matching", () => {
   it("quote match ignores quotes and spacing", () => {
-    expect(quoteInSource("It’s  the  BEST", "it's the best part")).toBe(true);
+    expect(quoteInSource("It’s  the  BEST part of the day", "so it's the best part of the day")).toBe(true);
   });
   it("normalises dashes, nbsp and case", () => {
     expect(normaliseForMatch("  A – B —\nC “x” ")).toBe('a - b - c "x"');
@@ -27,6 +28,14 @@ describe("quote matching", () => {
   it("rejects empty quotes and absent quotes", () => {
     expect(quoteInSource("   ", "anything")).toBe(false);
     expect(quoteInSource("nope", "something else")).toBe(false);
+  });
+  it("needs at least 4 words and 20 characters", () => {
+    const src = "the cat sat on the mat and then the dog barked loudly at everyone";
+    expect(quoteInSource("the", src)).toBe(false);
+    expect(quoteInSource("the cat sat", src)).toBe(false); // 3 words
+    expect(quoteInSource("the cat sat on", src)).toBe(false); // 4 words, 14 characters
+    expect(quoteInSource("the dog barked loudly", src)).toBe(true); // 4 words, 21 characters
+    expect(quoteInSource("barked loudly at everyone", src)).toBe(true);
   });
 });
 
@@ -44,11 +53,11 @@ describe("applySourceRules", () => {
   });
   it("keeps a valid quote and does not invent links", () => {
     const out = applySourceRules(
-      { claims: [claim({ quote: "Real  Transcript" })], missed: [] },
-      "the real transcript",
+      { claims: [claim({ quote: "Real  Transcript of the talk" })], missed: [] },
+      "the real transcript of the talk",
     );
     expect(out.claims[0].verdict).toBe("correct");
-    expect(out.claims[0].quote).toBe("Real  Transcript");
+    expect(out.claims[0].quote).toBe("Real  Transcript of the talk");
     expect("links" in out.claims[0]).toBe(false);
   });
   it("downgrades correct with no quote; leaves other verdicts", () => {
@@ -87,6 +96,13 @@ describe("applySearchRules", () => {
     expect(out.claims[0].verdict).toBe("correct");
     expect(out.claims[0].links).toEqual([{ title: "a", url: "https://x" }]);
   });
+  it("an unsupported verdict becomes unverified (search has no source)", () => {
+    const out = applySearchRules(
+      { claims: [claim({ verdict: "unsupported", links: [{ title: "a", url: "https://x" }] })], missed: [] },
+      new Set(["https://x"]),
+    );
+    expect(out.claims[0].verdict).toBe("unverified");
+  });
   it("search mode has no missed list", () => {
     const out = applySearchRules({ claims: [], missed: [{ point: "p" }] }, new Set());
     expect(out.missed).toEqual([]);
@@ -120,5 +136,12 @@ describe("cardsFromCheck", () => {
       1,
     );
     expect(out).toHaveLength(1);
+  });
+});
+
+describe("check prompts", () => {
+  it("ask for a card on correct claims too (correct cards feed the review deck)", () => {
+    for (const p of [CHECK_SOURCE_SYSTEM, CHECK_STRUCTURE_SYSTEM]) expect(p).toMatch(/card[^.]*for every claim judged correct or wrong/i);
+    expect(CHECK_SOURCE_SYSTEM).toMatch(/missed[^.]*each with a card/i);
   });
 });

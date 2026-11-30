@@ -115,6 +115,13 @@ describe("frontmatter", () => {
     );
     expect(setCheckedProp("a\r\nb", "d")).toBe("---\r\nchecked: d\r\n---\r\na\r\nb");
   });
+  it("a leading byte-order mark does not hide the frontmatter", () => {
+    const md = "\uFEFF---\nsource: https://e.com/a\n---\nBody";
+    expect(readFrontmatter(md)).toMatchObject({ props: { source: "https://e.com/a" }, body: "Body" });
+    expect(noteSource(md)).toBe("https://e.com/a");
+    expect(setCheckedProp(md, "2026-11-30")).toBe("\uFEFF---\nsource: https://e.com/a\nchecked: 2026-11-30\n---\nBody");
+    expect(setCheckedProp("\uFEFFBody", "2026-11-30")).toBe("\uFEFF---\nchecked: 2026-11-30\n---\nBody");
+  });
   it("empty frontmatter is not extended over a later --- in the body", () => {
     expect(setCheckedProp("---\n---\nbody\n---\nx", "d")).toBe("---\nchecked: d\n---\nbody\n---\nx");
     expect(setCheckedProp("---\r\n---\r\nbody\r\n---\r\nx", "d")).toBe(

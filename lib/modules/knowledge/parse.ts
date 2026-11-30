@@ -154,11 +154,16 @@ function detectEol(s: string): "\n" | "\r\n" {
   return i > 0 && s[i - 1] === "\r" ? "\r\n" : "\n";
 }
 
-export function readFrontmatter(md: string): {
+const BOM = "\uFEFF";
+/** Splits off a leading byte-order mark, which would stop the frontmatter matching at the start. */
+const splitBom = (md: string): [string, string] => (md.startsWith(BOM) ? [BOM, md.slice(1)] : ["", md]);
+
+export function readFrontmatter(input: string): {
   props: Record<string, string | string[]>;
   body: string;
   eol: "\n" | "\r\n";
 } {
+  const [, md] = splitBom(input);
   const eol = detectEol(md);
   const m = matchFrontmatter(md);
   if (!m) return { props: {}, body: md, eol };
@@ -200,12 +205,13 @@ export function noteSource(md: string): string | null {
   return link ? link[1] : null;
 }
 
-export function setCheckedProp(md: string, date: string): string {
+export function setCheckedProp(input: string, date: string): string {
+  const [bom, md] = splitBom(input);
   const line = `checked: ${date}`;
   const m = matchFrontmatter(md);
   if (!m) {
     const eol = detectEol(md);
-    return `---${eol}${line}${eol}---${eol}${md}`;
+    return `${bom}---${eol}${line}${eol}---${eol}${md}`;
   }
   const { whole, open, inner, innerEol, close } = m;
   const eol = detectEol(whole);
@@ -217,5 +223,5 @@ export function setCheckedProp(md: string, date: string): string {
   } else {
     out = open + inner + innerEol + line + eol + close;
   }
-  return out + md.slice(whole.length);
+  return bom + out + md.slice(whole.length);
 }

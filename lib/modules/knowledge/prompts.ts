@@ -60,7 +60,8 @@ export const CHECK_SOURCE_SYSTEM =
   "You check a learner's written recall against a source transcript. Split the recall into claims. For each claim give a verdict: " +
   "correct (the source supports it), wrong (the source contradicts it), or unsupported (the source doesn't cover it). " +
   "For correct and wrong claims, quote the supporting or contradicting passage verbatim from the source in quote. " +
-  "Add a flashcard (card) for each wrong claim, and list important points from the source the learner missed in missed, each with a card.";
+  "Add a flashcard (card) for every claim judged correct or wrong (for a wrong claim the card teaches the right fact), " +
+  "and list important points from the source the learner missed in missed, each with a card.";
 export const checkSourcePrompt = (source: string, recall: string) => `SOURCE:\n${source}\n\nLEARNER'S RECALL:\n${recall}`;
 
 const ClaimOut = z.object({
@@ -99,7 +100,8 @@ export const checkSourceSchema = {
 // --- Check against the web: structure grounded text ----------------------
 export const CHECK_STRUCTURE_SYSTEM =
   "You turn a web-grounded fact-check into structured claims. Use only the grounded text and the numbered URLs. " +
-  "Verdicts: correct, wrong, or unverified. For each claim list the numbers of the URLs that support the verdict in links. Add a card for each wrong claim.";
+  "Verdicts: correct, wrong, or unverified. For each claim list the numbers of the URLs that support the verdict in links. " +
+  "Add a flashcard (card) for every claim judged correct or wrong (for a wrong claim the card teaches the right fact).";
 export const checkStructurePrompt = (recall: string, grounded: string, urls: { title: string; url: string }[]) =>
   `LEARNER'S RECALL:\n${recall}\n\nGROUNDED FACT-CHECK:\n${grounded}\n\nURLS:\n${urls.map((u, i) => `[${i}] ${u.title} ${u.url}`).join("\n")}`;
 
