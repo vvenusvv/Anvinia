@@ -17,5 +17,6 @@ export type Briefing = {
   news: { highlight: string | null; items: { title: string; url: string; source: string; summary: string | null }[] } | null;
   mail: UnreadMail | null;
   habits: { name: string; emoji: string; streak: number; done: boolean }[];
+  cardsDue: number;
   errors: string[];
 };

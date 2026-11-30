@@ -1,7 +1,7 @@
 import { PRESS_RED } from "@/lib/brand";
 import type { DiscordPayload } from "@/lib/integrations/discord";
 import type { Briefing } from "./types";
-import { localTime, longDate, money } from "./format";
+import { cardsDueText, localTime, longDate, money } from "./format";
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const field = (name: string, lines: string[], fallback: string) => ({
@@ -37,6 +37,7 @@ export function renderDiscord(b: Briefing, dashboardUrl?: string): DiscordPayloa
         title: `☀️ ${longDate(b)}`,
         url: dashboardUrl,
         description: [
+          ...(b.cardsDue > 0 ? [`${cardsDueText(b.cardsDue)}${process.env.APP_URL ? ` — ${process.env.APP_URL}/knowledge/review` : ""}`] : []),
           `🕐 ${localTime(b)} · ${b.city}`,
           w ? `${w.emoji} **${w.summary}** · ${w.tempNow}°C (${w.tempMin}–${w.tempMax}°C) · 🌧️ ${w.rainChance}%` : "Weather unavailable",
         ].join("\n"),

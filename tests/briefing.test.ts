@@ -15,6 +15,7 @@ const b: Briefing = {
   news: { highlight: "Markets calm.", items: [{ title: "A [big] story", url: "https://example.com/a", source: "BBC", summary: "Summary." }] },
   mail: { count: 3, top: [{ from: "Bank", subject: "Statement ready" }] },
   habits: [{ name: "Run", emoji: "🏃", streak: 4, done: false }],
+  cardsDue: 0,
   errors: [],
 };
 
@@ -47,6 +48,28 @@ describe("briefing renderers", () => {
   it("colours both embeds with the app's press red", () => {
     expect(renderDiscord(b).embeds!.map((e) => e.color)).toEqual([PRESS_RED, PRESS_RED]);
     expect(PRESS_RED).toBe(0x9e2b25);
+  });
+});
+
+describe("cards due line", () => {
+  it("cards due line shown only when due", () => {
+    const old = process.env.APP_URL;
+    process.env.APP_URL = "https://app.example.com";
+    try {
+      expect(renderMarkdown(b)).not.toContain("🧠");
+      expect(JSON.stringify(renderDiscord(b))).not.toContain("🧠");
+      const md = renderMarkdown({ ...b, cardsDue: 12 });
+      expect(md).toContain("🧠 12 cards due");
+      expect(md).toContain("https://app.example.com/knowledge/review");
+      expect(md.indexOf("🧠")).toBeLessThan(md.indexOf("## 📰 News"));
+      expect(renderMarkdown({ ...b, cardsDue: 1 })).toContain("🧠 1 card due");
+      expect(renderMarkdown({ ...b, cardsDue: 1 })).not.toContain("1 cards");
+      expect(renderDiscord({ ...b, cardsDue: 3 }).embeds![0].description).toContain("🧠 3 cards due");
+      delete process.env.APP_URL;
+      expect(renderMarkdown({ ...b, cardsDue: 2 })).toMatch(/🧠 2 cards due\n/);
+    } finally {
+      if (old === undefined) delete process.env.APP_URL; else process.env.APP_URL = old;
+    }
   });
 });
 

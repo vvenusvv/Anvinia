@@ -1,5 +1,5 @@
 import type { Briefing } from "./types";
-import { localTime, longDate, money } from "./format";
+import { cardsDueText, localTime, longDate, money } from "./format";
 
 const esc = (s: string) => s.replace(/([\[\]])/g, "\\$1");
 const yamlStr = (s: string) => JSON.stringify(s);
@@ -48,6 +48,11 @@ export function renderMarkdown(b: Briefing): string {
     L.push("## ✅ Habits");
     for (const h of b.habits) L.push(`- [${h.done ? "x" : " "}] ${h.emoji} ${h.name} · 🔥 ${h.streak}`);
     L.push("");
+  }
+
+  if (b.cardsDue > 0) {
+    const url = process.env.APP_URL;
+    L.push(`${cardsDueText(b.cardsDue)}${url ? ` — ${url}/knowledge/review` : ""}`, "");
   }
 
   L.push("## 📰 News");

@@ -12,3 +12,7 @@ export function longDate(b: Pick<Briefing, "locale" | "timezone" | "generatedAt"
 export function localTime(b: Pick<Briefing, "locale" | "timezone" | "generatedAt">) {
   return new Intl.DateTimeFormat(b.locale, { timeZone: b.timezone, hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(new Date(b.generatedAt));
 }
+
+export function cardsDueText(n: number) {
+  return `🧠 ${n} ${n === 1 ? "card" : "cards"} due`;
+}
