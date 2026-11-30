@@ -81,6 +81,22 @@ describe("transcribe", () => {
     expect(r.next).toBe("summarise");
     expect((await getSource(s.id)).transcript).toBe("one\n\ntwo");
   });
+  it("sends YouTube one window at a time, at low resolution", async () => {
+    const s = await newSource({ kind: "youtube" });
+    const yt = { fileUri: "https://www.youtube.com/watch?v=abc", mimeType: "video/mp4" };
+    generateJson.mockResolvedValueOnce({ text: "w2", reachedEnd: false });
+    await sourceSteps.transcribe(job({ refId: s.id, state: { ...yt, nextStart: 1200 } }));
+    const [, parts, , opts] = generateJson.mock.calls[0];
+    expect(parts[0]).toEqual({ fileData: yt, videoMetadata: { startOffset: "1200s", endOffset: "2400s" } });
+    expect(opts).toEqual({ timeoutS: 240, generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW" } });
+  });
+  it("sends uploaded audio without video options", async () => {
+    const s = await newSource();
+    generateJson.mockResolvedValueOnce({ text: "a", reachedEnd: false });
+    await sourceSteps.transcribe(job({ refId: s.id, state: { ...base, nextStart: 1200 } }));
+    expect(generateJson.mock.calls[0][1][0]).toEqual({ fileData: base });
+    expect(generateJson.mock.calls[0][3]).toEqual({ timeoutS: 240 });
+  });
   it("stops at duration", async () => {
     const s = await newSource();
     generateJson.mockResolvedValueOnce({ text: "tail", reachedEnd: false });
@@ -112,16 +128,39 @@ describe("transcribe", () => {
 });
 
 describe("upload", () => {
+  const settle = async <T,>(p: Promise<T>, ms: number) => { await vi.advanceTimersByTimeAsync(ms); return p; };
   it("uploads, then waits while PROCESSING, then moves on when ACTIVE", async () => {
-    const st = { audioUrl: "https://x/a.mp3", mimeType: "audio/mpeg" };
-    const r1 = await sourceSteps.upload(job({ step: "upload", state: st }));
-    expect(uploadFromUrl).toHaveBeenCalledOnce();
-    expect(r1).toMatchObject({ next: "upload", state: { fileUri: "files/uri1", fileName: "files/n1" } });
-    const s1 = { ...st, ...(r1 as { state: object }).state };
-    fileState.mockResolvedValueOnce("PROCESSING");
-    expect(await sourceSteps.upload(job({ step: "upload", state: s1 }))).toEqual({ wait: true });
-    expect(await sourceSteps.upload(job({ step: "upload", state: s1 }))).toMatchObject({ next: "transcribe" });
-    expect(uploadFromUrl).toHaveBeenCalledOnce();
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+    try {
+      const st = { audioUrl: "https://x/a.mp3", mimeType: "audio/mpeg" };
+      const r1 = await sourceSteps.upload(job({ step: "upload", state: st }));
+      expect(uploadFromUrl).toHaveBeenCalledOnce();
+      expect(r1).toMatchObject({ next: "upload", state: { fileUri: "files/uri1", fileName: "files/n1" } });
+      const s1 = { ...st, ...(r1 as { state: object }).state };
+      fileState.mockResolvedValue("PROCESSING");
+      expect(await settle(sourceSteps.upload(job({ step: "upload", state: s1 })), 70_000)).toEqual({ wait: true });
+      fileState.mockResolvedValue("ACTIVE");
+      expect(await sourceSteps.upload(job({ step: "upload", state: s1 }))).toMatchObject({ next: "transcribe" });
+      expect(uploadFromUrl).toHaveBeenCalledOnce();
+    } finally { vi.useRealTimers(); }
+  });
+  it("polls every 5 s for up to a minute before waiting", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+    try {
+      const st = { fileUri: "u", fileName: "n", uploadedAt: new Date().toISOString() };
+      fileState.mockResolvedValueOnce("PROCESSING").mockResolvedValueOnce("PROCESSING").mockResolvedValueOnce("PROCESSING");
+      expect(await settle(sourceSteps.upload(job({ step: "upload", state: st })), 15_000)).toMatchObject({ next: "transcribe" });
+      expect(fileState).toHaveBeenCalledTimes(4);
+      fileState.mockReset(); fileState.mockResolvedValue("PROCESSING");
+      expect(await settle(sourceSteps.upload(job({ step: "upload", state: { ...st, uploadedAt: new Date().toISOString() } })), 70_000)).toEqual({ wait: true });
+      expect(fileState.mock.calls.length).toBeGreaterThanOrEqual(12);
+      expect(fileState.mock.calls.length).toBeLessThanOrEqual(13);
+    } finally { vi.useRealTimers(); }
+  });
+  it("gives up when Gemini is still PROCESSING 30 minutes after the upload", async () => {
+    fileState.mockResolvedValue("PROCESSING");
+    const st = { fileUri: "u", fileName: "n", uploadedAt: new Date(Date.now() - 31 * 60_000).toISOString() };
+    await expect(sourceSteps.upload(job({ step: "upload", state: st }))).rejects.toThrow("Gemini couldn't process the audio");
   });
   it("re-uploads after 47 hours", async () => {
     const old = new Date(Date.now() - 48 * 3600_000).toISOString();
@@ -222,7 +261,7 @@ describe("summarise, cards, publish", () => {
     const s = await getSource(id);
     expect(s).toMatchObject({ status: "ready", summary: "S.", title: "Sleep" });
     expect(s.keyPoints).toHaveLength(5);
-    expect(s.obsidianPath).toMatch(/^90 Anvinia\/Knowledge\/\d{4}-\d{2}-\d{2} Sleep\.md$/);
+    expect(s.obsidianPath).toMatch(new RegExp(`^90 Anvinia/Knowledge/\\d{4}-\\d{2}-\\d{2} Sleep \\(${id}\\)\\.md$`));
     expect(upsertFile).toHaveBeenCalledOnce();
     const cards = await (await getDb()).select().from(schema.flashcards).where(eq(schema.flashcards.sourceId, id));
     expect(cards).toHaveLength(2);
@@ -246,7 +285,24 @@ describe("onJobFailed", () => {
     const s = await newSource({ title: "Podcast X" });
     await onJobFailed(job({ refId: s.id, status: "failed", error: "Gemini 500" }));
     expect(await getSource(s.id)).toMatchObject({ status: "failed", error: "Gemini 500" });
-    expect((sendDiscord.mock.calls[0] as unknown as [{ embeds: { title: string; color: number }[] }])[0].embeds[0]).toMatchObject({ title: "📚 Couldn't process Podcast X: Gemini 500", color: 0x9e2b25 });
+    expect((sendDiscord.mock.calls[0] as unknown as [{ embeds: { title: string; color: number }[] }])[0].embeds[0]).toMatchObject({ title: "📚 Couldn't process Podcast X", description: "Gemini 500", color: 0x9e2b25 });
+  });
+  it("clips a long title and error to Discord's limits", async () => {
+    process.env.DISCORD_WEBHOOK_URL = "https://hook";
+    const s = await newSource({ title: "T".repeat(400) });
+    await onJobFailed(job({ refId: s.id, status: "failed", error: "E".repeat(3000) }));
+    const embed = (sendDiscord.mock.calls[0] as unknown as [{ embeds: { title: string; description: string }[] }])[0].embeds[0];
+    expect(embed.title).toBe(`📚 Couldn't process ${"T".repeat(200)}`);
+    expect(embed.title.length).toBeLessThanOrEqual(256);
+    expect(embed.description.length).toBeLessThanOrEqual(1500);
+    expect(embed.description.startsWith("EEE")).toBe(true);
+  });
+  it("clips a long title in the ready ping", async () => {
+    process.env.DISCORD_WEBHOOK_URL = "https://hook";
+    const s = await newSource({ kind: "article", title: "R".repeat(400), summary: "x", keyPoints: ["1"], transcript: "t" });
+    await sourceSteps.publish(job({ step: "publish", refId: s.id }));
+    const embed = (sendDiscord.mock.calls[0] as unknown as [{ embeds: { title: string }[] }])[0].embeds[0];
+    expect(embed.title).toBe(`📚 Ready: ${"R".repeat(200)}`);
   });
 });
 
@@ -256,7 +312,10 @@ describe("render", () => {
     expect(md).toBe('---\nsource: "https://e.com/a"\nkind: article\nadded: 2026-11-26\n---\n\n# T\n\n## Summary\n\nSum.\n\n## Key points\n\n1. x\n2. y\n\n## Transcript\n\nBody\n');
   });
   it("sourcePath strips unsafe characters", () => {
-    expect(sourcePath('A/B\\C:D*E?F"G<H>I|J#K^L[M]N', "2026-11-26")).toBe("90 Anvinia/Knowledge/2026-11-26 ABCDEFGHIJKLMN.md");
-    expect(sourcePath("x".repeat(100), "2026-11-26")).toBe(`90 Anvinia/Knowledge/2026-11-26 ${"x".repeat(80)}.md`);
+    expect(sourcePath('A/B\\C:D*E?F"G<H>I|J#K^L[M]N', "2026-11-26", 7)).toBe("90 Anvinia/Knowledge/2026-11-26 ABCDEFGHIJKLMN (7).md");
+    expect(sourcePath("x".repeat(100), "2026-11-26", 42)).toBe(`90 Anvinia/Knowledge/2026-11-26 ${"x".repeat(80)} (42).md`);
+  });
+  it("sourcePath keeps two same-day sources with the same title apart", () => {
+    expect(sourcePath("Same", "2026-11-26", 1)).not.toBe(sourcePath("Same", "2026-11-26", 2));
   });
 });

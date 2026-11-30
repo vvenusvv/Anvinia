@@ -77,6 +77,16 @@ describe("Gemini knowledge calls", () => {
     expect(await generateJson("sys", parts, { type: "OBJECT" }, { timeoutS: 240 })).toEqual({ a: 1 });
     expect(JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts).toEqual(parts);
   });
+  it("generateJson passes videoMetadata parts and extra generationConfig through", async () => {
+    process.env.GEMINI_API_KEY = "test";
+    const fetch = vi.fn().mockResolvedValue(ok({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }));
+    vi.stubGlobal("fetch", fetch);
+    const parts = [{ fileData: { fileUri: "https://www.youtube.com/watch?v=abc" }, videoMetadata: { startOffset: "1200s", endOffset: "2400s" } }, { text: "go" }];
+    await generateJson("sys", parts, { type: "OBJECT" }, { generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW" } });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.contents[0].parts).toEqual(parts);
+    expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", responseSchema: { type: "OBJECT" }, mediaResolution: "MEDIA_RESOLUTION_LOW" });
+  });
   it("generateJson still accepts a plain string prompt", async () => {
     process.env.GEMINI_API_KEY = "test";
     const fetch = vi.fn().mockResolvedValue(ok({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }));

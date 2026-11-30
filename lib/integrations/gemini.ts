@@ -60,10 +60,11 @@ const schema = {
 
 export type Part =
   | { text: string }
-  | { fileData: { fileUri: string; mimeType?: string } }
+  | { fileData: { fileUri: string; mimeType?: string }; videoMetadata?: { startOffset?: string; endOffset?: string } }
   | { inlineData: { mimeType: string; data: string } };
 
-type GeminiOpts = { timeoutS?: number };
+/** `generationConfig` adds fields to the request's generationConfig (e.g. mediaResolution). */
+type GeminiOpts = { timeoutS?: number; generationConfig?: Record<string, unknown> };
 
 /** One call to the Gemini REST API (no SDK needed) with the retries shared by every caller; returns the response JSON. */
 async function callGemini(system: string, parts: Part[], generationConfig: object, tools: object[] | undefined, opts: GeminiOpts) {
@@ -102,7 +103,7 @@ async function callGemini(system: string, parts: Part[], generationConfig: objec
 /** One structured-JSON call; returns the parsed JSON. */
 export async function generateJson(system: string, parts: Part[] | string, responseSchema: object, opts: GeminiOpts = {}): Promise<unknown> {
   const p = typeof parts === "string" ? [{ text: parts }] : parts;
-  const { text } = await callGemini(system, p, { responseMimeType: "application/json", responseSchema }, undefined, opts);
+  const { text } = await callGemini(system, p, { ...opts.generationConfig, responseMimeType: "application/json", responseSchema }, undefined, opts);
   return JSON.parse(text);
 }
 

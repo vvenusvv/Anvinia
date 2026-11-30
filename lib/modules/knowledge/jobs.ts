@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { waitUntil } from "@vercel/functions";
 import { getDb, schema } from "@/lib/db";
+import { appUrl } from "@/lib/app-url";
 import { onJobFailed } from "./steps";
 
 export type Job = typeof schema.knowledgeJobs.$inferSelect;
@@ -99,7 +100,7 @@ export async function enqueue(kind: "source" | "check", refId: number, step: str
 
 /** Asks the worker route to run the next job in a fresh invocation. No-op without APP_URL. */
 export function kickWorker(): void {
-  const base = process.env.APP_URL;
+  const base = appUrl();
   if (!base) return;
   waitUntil(fetch(`${base}/api/knowledge/work`, {
     method: "POST",

@@ -65,6 +65,9 @@ describe("cards due line", () => {
       expect(renderMarkdown({ ...b, cardsDue: 1 })).toContain("🧠 1 card due");
       expect(renderMarkdown({ ...b, cardsDue: 1 })).not.toContain("1 cards");
       expect(renderDiscord({ ...b, cardsDue: 3 }).embeds![0].description).toContain("🧠 3 cards due");
+      process.env.APP_URL = "https://app.example.com/";
+      expect(renderMarkdown({ ...b, cardsDue: 2 })).toContain(" — https://app.example.com/knowledge/review");
+      expect(renderDiscord({ ...b, cardsDue: 2 }).embeds![0].description).toContain(" — https://app.example.com/knowledge/review");
       delete process.env.APP_URL;
       expect(renderMarkdown({ ...b, cardsDue: 2 })).toMatch(/🧠 2 cards due\n/);
     } finally {

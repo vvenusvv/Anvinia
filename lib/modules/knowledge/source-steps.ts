@@ -1,10 +1,11 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { appUrl } from "@/lib/app-url";
 import { getSettings } from "@/lib/settings";
 import { todayIn } from "@/lib/dates";
 import { PRESS_RED } from "@/lib/brand";
-import { generateJson } from "@/lib/integrations/gemini";
+import { generateJson, type Part } from "@/lib/integrations/gemini";
 import { fileState, uploadFromUrl } from "@/lib/integrations/gemini-files";
 import { appleIds, classifyUrl, htmlToText } from "./parse";
 import { appleSlug, lookupEpisode } from "@/lib/integrations/apple-podcasts";
@@ -24,7 +25,9 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MIN_TEXT = 200;
 const MIN_ARTICLE = 500;
 const UPLOAD_MAX_AGE_MS = 47 * 3600_000;
+const POLL_EVERY_MS = 5_000, POLL_FOR_MS = 60_000, PROCESSING_MAX_MS = 30 * 60_000;
 const GEMINI = { timeoutS: 240 };
+const YOUTUBE = /^https?:\/\/([a-z0-9-]+\.)?(youtube\.com|youtu\.be)\//i;
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
 type Created = { id: number; title: string; status: string } | { error: string };
@@ -154,10 +157,16 @@ const uploadStep: StepFn = async (job) => {
     // Return here so the processing check runs with a fresh time budget.
     return { next: "upload", state: { fileUri: up.uri, fileName: up.name, uploadedAt: new Date().toISOString() } };
   }
-  const state = await fileState(st.fileName!);
-  if (state === "PROCESSING") return { wait: true };
-  if (state === "FAILED") throw new Error("Gemini couldn't process the audio file");
-  return { next: "transcribe" };
+  // Gemini usually finishes within a minute: poll here rather than costing a 30 s wait and a fresh run each time.
+  const polledFrom = Date.now();
+  for (;;) {
+    const state = await fileState(st.fileName!);
+    if (state === "FAILED") throw new Error("Gemini couldn't process the audio file");
+    if (state !== "PROCESSING") return { next: "transcribe" };
+    if (Date.now() - new Date(st.uploadedAt!).getTime() >= PROCESSING_MAX_MS) throw new Error("Gemini couldn't process the audio");
+    if (Date.now() - polledFrom >= POLL_FOR_MS) return { wait: true };
+    await new Promise((r) => setTimeout(r, POLL_EVERY_MS));
+  }
 };
 
 type Piece = { start: number; text: string };
@@ -187,10 +196,15 @@ const transcribeStep: StepFn = async (job) => {
 
   const start = st.nextStart ?? 0;
   const pieces = [...(st.pieces ?? [])];
+  // A YouTube link is read whole unless clipped: send only this window, at low resolution (speech is all we need).
+  const youtube = YOUTUBE.test(st.fileUri);
+  const media: Part = youtube
+    ? { fileData: { fileUri: st.fileUri, mimeType: st.mimeType }, videoMetadata: { startOffset: `${start}s`, endOffset: `${start + WINDOW_S}s` } }
+    : { fileData: { fileUri: st.fileUri, mimeType: st.mimeType } };
   const out = TranscribeOut.parse(await generateJson(
     TRANSCRIBE_SYSTEM,
-    [{ fileData: { fileUri: st.fileUri, mimeType: st.mimeType } }, { text: transcribePrompt(start, start + WINDOW_S) }],
-    transcribeSchema, GEMINI,
+    [media, { text: transcribePrompt(start, start + WINDOW_S) }],
+    transcribeSchema, youtube ? { ...GEMINI, generationConfig: { mediaResolution: "MEDIA_RESOLUTION_LOW" } } : GEMINI,
   ));
   const empty = !out.text.trim();
   if (!empty && !pieces.some((p) => p.start === start)) pieces.push({ start, text: out.text });
@@ -230,11 +244,16 @@ const cardsStep: StepFn = async (job) => {
   return { next: "publish" };
 };
 
-const sourceLink = (id: number) => (process.env.APP_URL ? `${process.env.APP_URL.replace(/\/+$/, "")}/knowledge/source/${id}` : undefined);
+const sourceLink = (id: number) => { const base = appUrl(); return base ? `${base}/knowledge/source/${id}` : undefined; };
 
-async function ping(title: string, url?: string) {
+/** Cuts to `n` characters (whole code points, so an emoji is never split). */
+const clip = (s: string, n: number) => Array.from(s).slice(0, n).join("");
+
+// Discord rejects an embed title over 256 characters (and a description over 4096).
+async function ping(title: string, url?: string, description?: string) {
   if (!process.env.DISCORD_WEBHOOK_URL) return;
-  try { await sendDiscord({ embeds: [{ title, ...(url ? { url } : {}), color: PRESS_RED }] }); } catch { /* a missed ping must not fail the source */ }
+  const embed = { title, ...(description ? { description: clip(description, 1500) } : {}), ...(url ? { url } : {}), color: PRESS_RED };
+  try { await sendDiscord({ embeds: [embed] }); } catch { /* a missed ping must not fail the source */ }
 }
 
 const publishStep: StepFn = async (job) => {
@@ -244,13 +263,13 @@ const publishStep: StepFn = async (job) => {
   let obsidianPath: string | null = s.obsidianPath;
   let error: string | null = null;
   if (process.env.OBSIDIAN_REPO) {
-    obsidianPath = sourcePath(s.title, added);
+    obsidianPath = sourcePath(s.title, added, s.id);
     await upsertFile(obsidianPath, renderSourceMd({ ...s, added }), `Add source: ${s.title}`);
   } else {
     error = "Not saved to the vault: OBSIDIAN_REPO is not set";
   }
   await patch(s.id, { status: "ready", error, obsidianPath });
-  await ping(`📚 Ready: ${s.title}`, sourceLink(s.id));
+  await ping(`📚 Ready: ${clip(s.title, 200)}`, sourceLink(s.id));
   return { next: null };
 };
 
@@ -260,7 +279,7 @@ export async function failSource(job: Job): Promise<void> {
   const [s] = await (await getDb()).select().from(sources).where(eq(sources.id, job.refId));
   if (!s) return;
   await patch(s.id, { status: "failed", error });
-  await ping(`📚 Couldn't process ${s.title || s.url || "a source"}: ${error}`, sourceLink(s.id));
+  await ping(`📚 Couldn't process ${clip(s.title || s.url || "a source", 200)}`, sourceLink(s.id), error);
 }
 
 export const sourceSteps = {

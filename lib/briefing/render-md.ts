@@ -1,5 +1,6 @@
 import type { Briefing } from "./types";
 import { cardsDueText, localTime, longDate, money } from "./format";
+import { appUrl } from "@/lib/app-url";
 
 const esc = (s: string) => s.replace(/([\[\]])/g, "\\$1");
 const yamlStr = (s: string) => JSON.stringify(s);
@@ -51,7 +52,7 @@ export function renderMarkdown(b: Briefing): string {
   }
 
   if (b.cardsDue > 0) {
-    const url = process.env.APP_URL;
+    const url = appUrl();
     L.push(`${cardsDueText(b.cardsDue)}${url ? ` — ${url}/knowledge/review` : ""}`, "");
   }
 

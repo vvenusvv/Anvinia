@@ -9,7 +9,7 @@ process.env.DATABASE_URL = `pglite:${mkdtempSync(path.join(tmpdir(), "anvinia-jo
 const onJobFailed = vi.fn(async () => {});
 vi.mock("@/lib/modules/knowledge/steps", () => ({ onJobFailed: (...a: unknown[]) => onJobFailed(...(a as [])) }));
 
-const { advance, claimJob, runOne, enqueue } = await import("@/lib/modules/knowledge/jobs");
+const { advance, claimJob, runOne, enqueue, kickWorker } = await import("@/lib/modules/knowledge/jobs");
 const { getDb, schema } = await import("@/lib/db");
 const { eq } = await import("drizzle-orm");
 type Job = typeof schema.knowledgeJobs.$inferSelect;
@@ -166,4 +166,20 @@ describe("db runner", () => {
     expect(await rowFor(14)).toMatchObject({ status: "working", error: null });
     expect(onJobFailed).not.toHaveBeenCalled();
   }, 60_000);
+});
+
+describe("kickWorker", () => {
+  it("does not double the slash when APP_URL ends with one", () => {
+    const f = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", f);
+    const old = process.env.APP_URL;
+    process.env.APP_URL = "https://app.test/";
+    try {
+      kickWorker();
+      expect((f.mock.calls[0] as unknown as [string])[0]).toBe("https://app.test/api/knowledge/work");
+    } finally {
+      if (old === undefined) delete process.env.APP_URL; else process.env.APP_URL = old;
+      vi.unstubAllGlobals();
+    }
+  });
 });

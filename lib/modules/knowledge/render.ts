@@ -13,10 +13,13 @@ export type RenderableSource = {
 
 const UNSAFE = /[\/\\:*?"<>|#^\[\]]/g;
 
-/** `90 Anvinia/Knowledge/<added> <title>.md` with file-name-unsafe characters removed and the title capped at 80. */
-export function sourcePath(title: string, added: string): string {
+/**
+ * `90 Anvinia/Knowledge/<added> <title> (<id>).md` with file-name-unsafe characters removed and the title capped at 80.
+ * The id keeps two same-day sources with the same title from overwriting each other.
+ */
+export function sourcePath(title: string, added: string, id: number): string {
   const clean = title.replace(UNSAFE, "").replace(/\s+/g, " ").trim().slice(0, 80).trim() || "Untitled";
-  return `90 Anvinia/Knowledge/${added} ${clean}.md`;
+  return `90 Anvinia/Knowledge/${added} ${clean} (${id}).md`;
 }
 
 const yamlString = (s: string) => JSON.stringify(s);
