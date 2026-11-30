@@ -115,4 +115,16 @@ describe("frontmatter", () => {
     );
     expect(setCheckedProp("a\r\nb", "d")).toBe("---\r\nchecked: d\r\n---\r\na\r\nb");
   });
+  it("empty frontmatter is not extended over a later --- in the body", () => {
+    expect(setCheckedProp("---\n---\nbody\n---\nx", "d")).toBe("---\nchecked: d\n---\nbody\n---\nx");
+    expect(setCheckedProp("---\r\n---\r\nbody\r\n---\r\nx", "d")).toBe(
+      "---\r\nchecked: d\r\n---\r\nbody\r\n---\r\nx",
+    );
+    expect(readFrontmatter("---\n---\nbody\n\n---\nmore")).toEqual({
+      props: {},
+      body: "body\n\n---\nmore",
+      eol: "\n",
+    });
+    expect(readFrontmatter("---\r\n---\r\nb\r\n---\r\nm").body).toBe("b\r\n---\r\nm");
+  });
 });

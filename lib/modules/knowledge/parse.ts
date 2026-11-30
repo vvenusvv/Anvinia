@@ -127,7 +127,19 @@ export function htmlToText(html: string): { title: string; text: string } {
 
 // ---------- frontmatter ----------
 
-const FM = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
+const FM_EMPTY = /^(---[ \t]*\r?\n)(---[ \t]*(?:\r?\n|$))/;
+const FM_FULL = /^(---[ \t]*\r?\n)([\s\S]*?)(\r?\n)(---[ \t]*(?:\r?\n|$))/;
+
+// The empty block (`---` straight after `---`) must win over a later `---` in the body.
+function matchFrontmatter(
+  md: string,
+): { whole: string; open: string; inner: string | undefined; innerEol: string; close: string } | null {
+  const e = md.match(FM_EMPTY);
+  if (e) return { whole: e[0], open: e[1], inner: undefined, innerEol: "", close: e[2] };
+  const f = md.match(FM_FULL);
+  if (f) return { whole: f[0], open: f[1], inner: f[2], innerEol: f[3], close: f[4] };
+  return null;
+}
 
 function unquote(v: string): string {
   const t = v.trim();
@@ -148,11 +160,11 @@ export function readFrontmatter(md: string): {
   eol: "\n" | "\r\n";
 } {
   const eol = detectEol(md);
-  const m = md.match(FM);
+  const m = matchFrontmatter(md);
   if (!m) return { props: {}, body: md, eol };
   const props: Record<string, string | string[]> = {};
   let listKey: string | null = null;
-  for (const line of (m[1] ?? "").split(/\r?\n/)) {
+  for (const line of (m.inner ?? "").split(/\r?\n/)) {
     const item = line.match(/^\s+-\s+(.*)$/) ?? line.match(/^-\s+(.*)$/);
     if (item && listKey) {
       (props[listKey] as string[]).push(unquote(item[1]));
@@ -176,7 +188,7 @@ export function readFrontmatter(md: string): {
       listKey = null;
     }
   }
-  return { props, body: md.slice(m[0].length), eol };
+  return { props, body: md.slice(m.whole.length), eol };
 }
 
 export function noteSource(md: string): string | null {
@@ -190,12 +202,12 @@ export function noteSource(md: string): string | null {
 
 export function setCheckedProp(md: string, date: string): string {
   const line = `checked: ${date}`;
-  const m = md.match(/^(---[ \t]*\r?\n)(?:([\s\S]*?)(\r?\n))?(---[ \t]*(?:\r?\n|$))/);
+  const m = matchFrontmatter(md);
   if (!m) {
     const eol = detectEol(md);
     return `---${eol}${line}${eol}---${eol}${md}`;
   }
-  const [whole, open, inner, innerEol, close] = m;
+  const { whole, open, inner, innerEol, close } = m;
   const eol = detectEol(whole);
   let out: string;
   if (inner === undefined) {
