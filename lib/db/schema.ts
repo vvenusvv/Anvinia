@@ -1,5 +1,5 @@
 import {
-  pgTable, serial, text, integer, numeric, boolean, date, timestamp, jsonb, uniqueIndex, time,
+  pgTable, serial, text, integer, numeric, boolean, date, timestamp, jsonb, uniqueIndex, index, time,
 } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
@@ -161,6 +161,67 @@ export const notes = pgTable("notes", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+// ---------- Knowledge ----------
+/** Things Anvinia learns from: a video link, pasted article text, etc. Text unions are checked in zod. */
+export const knowledgeSources = pgTable("knowledge_sources", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  url: text("url"),
+  title: text("title").notNull().default(""),
+  status: text("status").notNull().default("queued"),
+  error: text("error"),
+  transcript: text("transcript"),
+  summary: text("summary"),
+  keyPoints: jsonb("key_points").$type<string[]>(),
+  durationS: integer("duration_s"),
+  obsidianPath: text("obsidian_path"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("knowledge_sources_url_unique").on(t.url)]);
+
+/** Background work queue for the knowledge pipeline (one row per source or note check). */
+export const knowledgeJobs = pgTable("knowledge_jobs", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  refId: integer("ref_id").notNull(),
+  step: text("step").notNull(),
+  state: jsonb("state").notNull().default({}),
+  status: text("status").notNull().default("queued"),
+  attempts: integer("attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  error: text("error"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("knowledge_jobs_status_locked_idx").on(t.status, t.lockedUntil)]);
+
+/** A check of one Obsidian note (by path and content hash). */
+export const noteChecks = pgTable("note_checks", {
+  id: serial("id").primaryKey(),
+  path: text("path").notNull(),
+  sha: text("sha").notNull(),
+  sourceId: integer("source_id").references(() => knowledgeSources.id, { onDelete: "set null" }),
+  mode: text("mode"),
+  status: text("status").notNull().default("queued"),
+  result: jsonb("result"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+/** Spaced-repetition flashcards. (Named flashcards: `cards` is already the credit cards table.) */
+export const flashcards = pgTable("flashcards", {
+  id: serial("id").primaryKey(),
+  sourceId: integer("source_id").references(() => knowledgeSources.id, { onDelete: "cascade" }),
+  checkId: integer("check_id").references(() => noteChecks.id, { onDelete: "cascade" }),
+  notePath: text("note_path"),
+  front: text("front").notNull(),
+  back: text("back").notNull(),
+  step: integer("step").notNull().default(0),
+  dueOn: date("due_on").notNull(),
+  paused: boolean("paused").notNull().default(false),
+  lastReviewedOn: date("last_reviewed_on"),
+  createdAt: createdAt(),
+}, (t) => [index("flashcards_due_on_idx").on(t.dueOn)]);
 
 // ---------- Shared ----------
 export const reminders = pgTable("reminders", {
