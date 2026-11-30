@@ -2,7 +2,7 @@
 
 A personal assistant dashboard with a daily briefing sent to Discord and saved to Obsidian.
 
-Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+Live at **anvinia.vercel.app** (private, single user). Progress is logged in [`docs/CHANGELOG.md`](docs/CHANGELOG.md). Portfolio copy and screenshots are in [`docs/portfolio/`](docs/portfolio/).
 
 ## What it does today
 
@@ -99,4 +99,5 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | 2026-11-26 | Check results kept in Anvinia; the note only gets a `checked:` date property | owner's call; avoids Obsidian Git conflicts while editing on the phone |
 | 2026-11-26 | Testing by flashcards on fixed spaced intervals (1, 3, 7, 21, 60, 120 days), 15 new cards a day | owner chose spaced review and flashcards; fast on the phone |
 | 2026-11-26 | Apple Podcasts links only (no Spotify); generated summaries saved under `90 Anvinia/Knowledge/`, notes read from `30 Knowledge/` | Spotify doesn't expose audio; keeps generated files out of the notes to check |
+| 2026-11-30 | Portfolio screenshots come from the seeded demo data (London, GBP), phone shots at screen size with the tab bar, a dev-badge-free capture; animations deferred | no real personal data in public images; a full-page phone capture puts the fixed tab bar mid-page |
 | 2026-11-30 | A note check whose source already failed goes straight to a web search; Retry on the source page picks the source up again from the step that failed | saves YouTube quota |

@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-11-30 (portfolio)
+
+- **Portfolio material.** `docs/portfolio/` now holds `anvinia-portfolio-text.md` (new summary, features, automations, product decisions and screenshot captions for your portfolio page, written to match the app as it is now) and `anvinia-screenshots.zip` (every page in light and dark: desktop screen-sized, desktop full page, and iPhone size, taken from the demo data). No change to the app. *Action: give both files to the session that updates the portfolio page. Check the lines marked **[check]** in the text, since only you know why you built it and what's next. Animations come later.*
+
 ## 2026-11-30
 
 - **Handoff notes.** `handoff-anvinia.md` at the top of the repo sums up the Knowledge module work and what's left (run the SQL, check 300 s functions, try real links), so a new chat can pick up from there. No change to the app.
