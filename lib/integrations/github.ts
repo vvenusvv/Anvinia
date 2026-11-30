@@ -19,7 +19,9 @@ export async function readFile(path: string): Promise<{ content: string; sha: st
   const r = await fetch(`${url}?ref=${branch}`, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!r.ok) throw new Error(`GitHub ${r.status}: ${await r.text()}`);
   const j = await r.json();
-  return { content: Buffer.from(j.content ?? "", "base64").toString("utf8"), sha: j.sha };
+  if (!j || Array.isArray(j) || j.type === "dir") throw new Error("Not a file");
+  if (j.encoding !== "base64" || typeof j.content !== "string") throw new Error("Note is too large to read (over 1 MB)");
+  return { content: Buffer.from(j.content, "base64").toString("utf8"), sha: j.sha };
 }
 
 /** Every .md file under `folder` (recursive), with its blob sha. */

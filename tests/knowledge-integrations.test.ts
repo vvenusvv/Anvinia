@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const parseURL = vi.fn();
 vi.mock("rss-parser", () => ({ default: class { parseURL = parseURL; } }));
 
-import { lookupEpisode } from "@/lib/integrations/apple-podcasts";
+import { appleSlug, lookupEpisode } from "@/lib/integrations/apple-podcasts";
+import { uploadFromUrl } from "@/lib/integrations/gemini-files";
 import { listMarkdown, readFile, upsertFile } from "@/lib/integrations/github";
 import { linksFromIndexes } from "@/lib/modules/knowledge/prompts";
 
@@ -34,12 +35,12 @@ describe("lookupEpisode", () => {
       { title: "Wanted Episode", enclosure: { url: "https://w.mp3" }, itunes: { duration: "1:01:01" } },
     ] });
     // trackId 99 not in results: apple's own 200 cap; the title comes from the caller via the feed lookup by id
-    await expect(lookupEpisode("1", "99", "Wanted Episode")).resolves.toEqual({ title: "Wanted Episode", show: "Show", audioUrl: "https://w.mp3", durationS: 3661 });
+    await expect(lookupEpisode("1", "99", { title: "Wanted Episode" })).resolves.toEqual({ title: "Wanted Episode", show: "Show", audioUrl: "https://w.mp3", durationS: 3661 });
   });
   it("errors when nothing matches", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ results: [{ kind: "podcast", feedUrl: "https://feed" }] })));
     parseURL.mockResolvedValue({ title: "Show", items: [] });
-    await expect(lookupEpisode("1", "99", "x")).rejects.toThrow("Episode not found in the show's feed");
+    await expect(lookupEpisode("1", "99", { title: "x" })).rejects.toThrow("Episode not found in the show's feed");
   });
 });
 
@@ -58,7 +59,7 @@ describe("vault", () => {
     expect(fetch.mock.calls[0][0]).toContain("/repos/o/vault/git/trees/main?recursive=1");
   });
   it("readFile decodes content", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ content: Buffer.from("héllo").toString("base64"), sha: "s" })));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ type: "file", encoding: "base64", content: Buffer.from("héllo").toString("base64"), sha: "s" })));
     expect(await readFile("a.md")).toEqual({ content: "héllo", sha: "s" });
   });
   it("upsertFile returns conflict on 409", async () => {
@@ -87,5 +88,48 @@ describe("linksFromIndexes", () => {
     const urls = [{ title: "A", url: "https://a" }, { title: "B", url: "https://b" }];
     const r = linksFromIndexes({ claims: [{ text: "t", verdict: "correct", explanation: "e", links: [1, 7, 0] }], missed: [] }, urls);
     expect(r.claims[0].links).toEqual([urls[1], urls[0]]);
+  });
+});
+
+describe("lookupEpisode slug and row title", () => {
+  const feed = { title: "Show", items: [{ title: "The Sleep Episode!", enclosure: { url: "https://s.mp3" } }] };
+  it("appleSlug reads the segment before /id", () => {
+    expect(appleSlug("https://podcasts.apple.com/gb/podcast/the-sleep-episode/id123?i=456")).toBe("the-sleep-episode");
+    expect(appleSlug("https://example.com/nothing")).toBeNull();
+  });
+  it("matches the feed by slug when no title is known", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ results: [{ kind: "podcast", feedUrl: "https://feed" }] })));
+    parseURL.mockResolvedValue(feed);
+    expect((await lookupEpisode("1", "9", { slug: "the-sleep-episode" })).audioUrl).toBe("https://s.mp3");
+  });
+  it("uses the trackId row's name when it has no audio url", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ results: [{ kind: "podcast", feedUrl: "https://feed" }, { trackId: 9, trackName: "the sleep episode!" }] })));
+    parseURL.mockResolvedValue(feed);
+    expect((await lookupEpisode("1", "9")).audioUrl).toBe("https://s.mp3");
+  });
+});
+
+describe("readFile guards", () => {
+  it("rejects files over 1 MB and directories", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ type: "file", encoding: "none", content: "", sha: "s" })));
+    await expect(readFile("big.md")).rejects.toThrow("too large");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json([{ name: "a" }])));
+    await expect(readFile("dir")).rejects.toThrow("Not a file");
+  });
+});
+
+describe("uploadFromUrl cap", () => {
+  it("aborts and cancels when a source without content-length passes 300 MB", async () => {
+    process.env.GEMINI_API_KEY = "k";
+    const cancel = vi.fn();
+    const chunk = new Uint8Array(100 * 1024 * 1024);
+    let n = 0;
+    const body = new ReadableStream({ pull(c) { c.enqueue(chunk); n++; }, cancel });
+    const fetch = vi.fn().mockResolvedValue(new Response(body));
+    vi.stubGlobal("fetch", fetch);
+    await expect(uploadFromUrl("https://a/x.mp3", "audio/mpeg")).rejects.toThrow("too large");
+    expect(cancel).toHaveBeenCalled();
+    expect(n).toBeLessThan(6);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

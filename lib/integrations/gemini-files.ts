@@ -5,7 +5,7 @@ const MAX_BUFFER = 300 * 1024 * 1024;
 const key = () => process.env.GEMINI_API_KEY!;
 
 export async function uploadFromUrl(url: string, mimeType: string): Promise<{ uri: string; name: string }> {
-  const src = await fetch(url, { redirect: "follow" });
+  const src = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(120_000) });
   if (!src.ok || !src.body) throw new Error(`Couldn't download the audio (${src.status})`);
   const len = Number(src.headers.get("content-length"));
   let body: BodyInit;
@@ -16,10 +16,21 @@ export async function uploadFromUrl(url: string, mimeType: string): Promise<{ ur
     size = len;
   } else {
     // No length from the source: Gemini needs one up front, so buffer (capped).
-    const buf = await src.arrayBuffer();
-    if (buf.byteLength > MAX_BUFFER) throw new Error("Audio file is too large (over 300 MB)");
-    body = buf;
-    size = buf.byteLength;
+    const reader = src.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BUFFER) {
+        await reader.cancel().catch(() => {});
+        throw new Error("Audio file is too large (over 300 MB)");
+      }
+      chunks.push(value);
+    }
+    body = new Blob(chunks as BlobPart[]);
+    size = total;
   }
   const start = await fetch(`${BASE}/upload/v1beta/files`, {
     method: "POST",
