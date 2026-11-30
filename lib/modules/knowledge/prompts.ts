@@ -13,10 +13,14 @@ const VERDICTS = ["correct", "wrong", "unsupported", "unverified"] as const;
 export const TRANSCRIBE_SYSTEM =
   "You transcribe audio. Output the speech verbatim, word for word, with no summary, commentary or timestamps. " +
   "Set reachedEnd to true only if your text reaches the end of the audio.";
-export const transcribePrompt = (fromSeconds?: number) =>
-  fromSeconds
-    ? `Transcribe verbatim, starting at ${Math.floor(fromSeconds)} seconds into the audio and continuing as far as you can.`
-    : "Transcribe the whole audio verbatim.";
+const clock = (sec: number) => {
+  const t = Math.floor(sec), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), r = t % 60;
+  const mm = h ? String(m).padStart(2, "0") : String(m);
+  return `${h ? `${h}:` : ""}${mm}:${String(r).padStart(2, "0")}`;
+};
+export const transcribePrompt = (fromSeconds: number, toSeconds: number) =>
+  `Transcribe verbatim from ${clock(fromSeconds)} to ${clock(toSeconds)}. Reply { text, reachedEnd }. ` +
+  "Include only speech inside that range; set reachedEnd to true if the audio ends before it does.";
 export const TranscribeOut = z.object({ text: z.string(), reachedEnd: z.boolean() });
 export const transcribeSchema = {
   type: "OBJECT",

@@ -59,6 +59,28 @@ describe("transcribe", () => {
     expect((await getSource(s.id)).transcript).toBe("one\n\ntwo");
     expect(generateJson.mock.calls[0][3]).toEqual({ timeoutS: 240 });
   });
+  it("asks for an explicit window", async () => {
+    const s = await newSource();
+    generateJson.mockResolvedValueOnce({ text: "x", reachedEnd: false });
+    await sourceSteps.transcribe(job({ refId: s.id, state: { ...base, nextStart: 1200 } }));
+    expect(generateJson.mock.calls[0][1][1].text).toContain("from 20:00 to 40:00");
+    generateJson.mockResolvedValueOnce({ text: "y", reachedEnd: false });
+    await sourceSteps.transcribe(job({ refId: s.id, state: { ...base, nextStart: 3000 } }));
+    expect(generateJson.mock.calls[1][1][1].text).toContain("from 50:00 to 1:10:00");
+  });
+  it("stops when a later window comes back empty", async () => {
+    const s = await newSource();
+    generateJson.mockResolvedValueOnce({ text: "one", reachedEnd: false }).mockResolvedValueOnce({ text: "two", reachedEnd: false }).mockResolvedValueOnce({ text: "  ", reachedEnd: false });
+    let state: Record<string, unknown> = { ...base };
+    let r: { next?: string | null; state?: Record<string, unknown> } = {};
+    for (let i = 0; i < 3; i++) {
+      r = (await sourceSteps.transcribe(job({ refId: s.id, state }))) as typeof r;
+      state = { ...state, ...r.state };
+    }
+    expect(generateJson).toHaveBeenCalledTimes(3);
+    expect(r.next).toBe("summarise");
+    expect((await getSource(s.id)).transcript).toBe("one\n\ntwo");
+  });
   it("stops at duration", async () => {
     const s = await newSource();
     generateJson.mockResolvedValueOnce({ text: "tail", reachedEnd: false });
@@ -73,7 +95,7 @@ describe("transcribe", () => {
     expect((await getSource(s.id)).transcript).toBe("first");
   });
   it("sends a PDF inline in one window", async () => {
-    const s = await newSource({ kind: "pdf" });
+    const s = await newSource({ kind: "file" });
     generateJson.mockResolvedValueOnce({ text: "pdf text", reachedEnd: true });
     const r = await sourceSteps.transcribe(job({ refId: s.id, state: { pdfB64: "QUJD" } }));
     expect(r).toMatchObject({ next: "summarise" });
@@ -140,6 +162,8 @@ describe("createSource", () => {
     const f = await createSource({ file: { name: "notes.md", type: "", bytes: new TextEncoder().encode(text) } });
     expect(f).toMatchObject({ title: "notes" });
     expect((await getSource((f as { id: number }).id)).transcript).toBe(text);
+    expect((await getSource((f as { id: number }).id)).kind).toBe("file");
+    expect((await getSource((t as { id: number }).id)).kind).toBe("text");
     const r = await sourceSteps.fetch(job({ step: "fetch", refId: (t as { id: number }).id }));
     expect(r).toMatchObject({ next: "summarise" });
   });
@@ -149,6 +173,7 @@ describe("createSource", () => {
     const j = (await db.select().from(schema.knowledgeJobs)).find((x) => x.refId === (p as { id: number }).id && x.kind === "source")!;
     expect(j.state).toMatchObject({ pdfB64: "QUJD" });
     expect(await sourceSteps.fetch(j)).toMatchObject({ next: "transcribe" });
+    expect((await getSource((p as { id: number }).id)).kind).toBe("file");
   });
 });
 

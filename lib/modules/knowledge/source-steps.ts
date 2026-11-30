@@ -77,13 +77,13 @@ export async function createSource(input: SourceInput): Promise<Created> {
   const isText = type === "text/plain" || type === "text/markdown" || n.endsWith(".txt") || n.endsWith(".md");
   if (!isPdf && !isText) return { error: "Upload a PDF, .txt or .md file" };
   if (isPdf) {
-    const row = await insertSource({ kind: "pdf", title: stem(name) });
+    const row = await insertSource({ kind: "file", title: stem(name) });
     await enqueue("source", row.id, "fetch", { pdfB64: Buffer.from(bytes).toString("base64") });
     return { id: row.id, title: row.title, status: row.status };
   }
   const text = new TextDecoder().decode(bytes).trim();
   if (text.length < MIN_TEXT) return { error: "Too short to summarise" };
-  const row = await insertSource({ kind: "text", title: stem(name), transcript: text });
+  const row = await insertSource({ kind: "file", title: stem(name), transcript: text });
   await enqueue("source", row.id, "fetch");
   return { id: row.id, title: row.title, status: row.status };
 }
@@ -112,7 +112,7 @@ const fetchStep: StepFn = async (job) => {
   await patch(s.id, { status: "working", error: null });
 
   if (s.transcript) return { next: "summarise" }; // pasted text or a .txt/.md file
-  if (s.kind === "pdf") return { next: "transcribe", state: { pdf: true } };
+  if (job.state.pdfB64) return { next: "transcribe" };
   if (!s.url) throw new Error("Source has no link");
 
   if (s.kind === "youtube") {
@@ -165,12 +165,11 @@ const joinPieces = (pieces: Piece[]) => [...pieces].sort((a, b) => a.start - b.s
 
 const transcribeStep: StepFn = async (job) => {
   const st = job.state as {
-    pdf?: boolean; pdfB64?: string; fileUri?: string; mimeType?: string; audioUrl?: string; uploadedAt?: string;
+    pdfB64?: string | null; fileUri?: string; mimeType?: string; audioUrl?: string; uploadedAt?: string;
     durationS?: number | null; nextStart?: number; pieces?: Piece[];
   };
 
-  if (st.pdf || st.pdfB64) {
-    if (!st.pdfB64) throw new Error("The PDF is no longer stored — upload it again");
+  if (st.pdfB64) {
     const out = TranscribeOut.parse(await generateJson(
       "You extract text from documents. Output the full text verbatim with no commentary. Set reachedEnd to true.",
       [{ inlineData: { mimeType: "application/pdf", data: st.pdfB64 } }, { text: "Extract the full text of this document." }],
@@ -178,7 +177,7 @@ const transcribeStep: StepFn = async (job) => {
     ));
     if (!out.text.trim()) throw new Error("Couldn't read any text in this PDF");
     await patch(job.refId, { transcript: out.text.trim() });
-    return { next: "summarise", state: { pdfB64: null, pdf: false } };
+    return { next: "summarise", state: { pdfB64: null } };
   }
 
   if (st.audioUrl && st.uploadedAt && Date.now() - new Date(st.uploadedAt).getTime() >= UPLOAD_MAX_AGE_MS) {
@@ -190,12 +189,14 @@ const transcribeStep: StepFn = async (job) => {
   const pieces = [...(st.pieces ?? [])];
   const out = TranscribeOut.parse(await generateJson(
     TRANSCRIBE_SYSTEM,
-    [{ fileData: { fileUri: st.fileUri, mimeType: st.mimeType } }, { text: `${transcribePrompt(start)} Stop after about ${Math.round(WINDOW_S / 60)} minutes of audio.` }],
+    [{ fileData: { fileUri: st.fileUri, mimeType: st.mimeType } }, { text: transcribePrompt(start, start + WINDOW_S) }],
     transcribeSchema, GEMINI,
   ));
-  if (!pieces.some((p) => p.start === start)) pieces.push({ start, text: out.text });
+  const empty = !out.text.trim();
+  if (!empty && !pieces.some((p) => p.start === start)) pieces.push({ start, text: out.text });
   const nextStart = start + WINDOW_S;
-  const done = out.reachedEnd || (st.durationS != null && nextStart >= st.durationS) || nextStart >= MAX_AUDIO_S;
+  // An empty later window means the audio ended (YouTube has no known duration, and every window re-reads the audio).
+  const done = out.reachedEnd || (empty && start > 0) || (st.durationS != null && nextStart >= st.durationS) || nextStart >= MAX_AUDIO_S;
   if (!done) return { next: "transcribe", state: { pieces, nextStart } };
   const transcript = joinPieces(pieces);
   if (!transcript) throw new Error("Transcription returned no text");
