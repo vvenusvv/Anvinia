@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { summariseNewsGemini, summariseTrendsGemini } from "@/lib/integrations/gemini";
+import { generateGrounded, generateJson, summariseNewsGemini, summariseTrendsGemini } from "@/lib/integrations/gemini";
 
 const items = [
   { title: "A", url: "https://a", source: "BBC", snippet: "a" },
@@ -64,5 +64,37 @@ describe("Gemini busy", () => {
     expect((await p).highlight).toBe("H");
     expect(fetch).toHaveBeenCalledTimes(2);
     vi.useRealTimers();
+  });
+});
+
+describe("Gemini knowledge calls", () => {
+  const ok = (body: unknown) => new Response(JSON.stringify(body));
+  it("generateJson sends file parts and honours timeoutS", async () => {
+    process.env.GEMINI_API_KEY = "test";
+    const fetch = vi.fn().mockResolvedValue(ok({ candidates: [{ content: { parts: [{ text: '{"a":1}' }] } }] }));
+    vi.stubGlobal("fetch", fetch);
+    const parts = [{ fileData: { fileUri: "https://g/files/x", mimeType: "audio/mpeg" } }, { text: "go" }];
+    expect(await generateJson("sys", parts, { type: "OBJECT" }, { timeoutS: 240 })).toEqual({ a: 1 });
+    expect(JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts).toEqual(parts);
+  });
+  it("generateJson still accepts a plain string prompt", async () => {
+    process.env.GEMINI_API_KEY = "test";
+    const fetch = vi.fn().mockResolvedValue(ok({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }));
+    vi.stubGlobal("fetch", fetch);
+    await generateJson("sys", "hello", { type: "OBJECT" });
+    expect(JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts).toEqual([{ text: "hello" }]);
+  });
+  it("generateGrounded returns grounding urls", async () => {
+    process.env.GEMINI_API_KEY = "test";
+    const fetch = vi.fn().mockResolvedValue(ok({ candidates: [{
+      content: { parts: [{ text: "answer" }] },
+      groundingMetadata: { groundingChunks: [{ web: { uri: "https://a.com", title: "A" } }, { web: { uri: "https://b.com", title: "B" } }, {}] },
+    }] }));
+    vi.stubGlobal("fetch", fetch);
+    const r = await generateGrounded("sys", "q");
+    expect(r).toEqual({ text: "answer", urls: [{ title: "A", url: "https://a.com" }, { title: "B", url: "https://b.com" }] });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.tools).toEqual([{ google_search: {} }]);
+    expect(body.generationConfig?.responseSchema).toBeUndefined();
   });
 });

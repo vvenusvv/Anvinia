@@ -58,23 +58,32 @@ const schema = {
   required: ["highlight", "items"],
 };
 
-/** One structured-JSON call to the Gemini REST API (no SDK needed); returns the parsed JSON. */
-async function generateJson(system: string, prompt: string, responseSchema: object): Promise<unknown> {
+export type Part =
+  | { text: string }
+  | { fileData: { fileUri: string; mimeType?: string } }
+  | { inlineData: { mimeType: string; data: string } };
+
+type GeminiOpts = { timeoutS?: number };
+
+/** One call to the Gemini REST API (no SDK needed) with the retries shared by every caller; returns the response JSON. */
+async function callGemini(system: string, parts: Part[], generationConfig: object, tools: object[] | undefined, opts: GeminiOpts) {
+  const timeoutS = opts.timeoutS ?? TIMEOUT_S;
   const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts }],
+      ...(tools ? { tools } : {}),
       generationConfig: {
-        responseMimeType: "application/json", responseSchema,
+        ...generationConfig,
         // Default dynamic thinking made this take over a minute; summaries don't need it.
         ...(thinking ? { thinkingConfig: { thinkingLevel: "minimal" } } : {}),
       },
     }),
-    signal: AbortSignal.timeout(TIMEOUT_S * 1000),
+    signal: AbortSignal.timeout(timeoutS * 1000),
   }).catch((e: Error) => {
-    throw new Error(e.name === "TimeoutError" ? `Gemini (${MODEL}) didn't answer within ${TIMEOUT_S}s` : `Gemini request failed: ${e.message}`);
+    throw new Error(e.name === "TimeoutError" ? `Gemini (${MODEL}) didn't answer within ${timeoutS}s` : `Gemini request failed: ${e.message}`);
   });
   let thinking = true;
   let res = await call(thinking);
@@ -85,9 +94,24 @@ async function generateJson(system: string, prompt: string, responseSchema: obje
   }
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${j?.error?.message ?? res.statusText}`);
-  const text = j?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
+  const text: string = j?.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? "").join("");
   if (!text) throw new Error(`Gemini returned no text (${j?.candidates?.[0]?.finishReason ?? j?.promptFeedback?.blockReason ?? "unknown"})`);
+  return { j, text };
+}
+
+/** One structured-JSON call; returns the parsed JSON. */
+export async function generateJson(system: string, parts: Part[] | string, responseSchema: object, opts: GeminiOpts = {}): Promise<unknown> {
+  const p = typeof parts === "string" ? [{ text: parts }] : parts;
+  const { text } = await callGemini(system, p, { responseMimeType: "application/json", responseSchema }, undefined, opts);
   return JSON.parse(text);
+}
+
+/** A Google-Search-grounded call (no schema: the API doesn't allow JSON mode with tools); returns the text and the pages it drew on. */
+export async function generateGrounded(system: string, prompt: string, opts: GeminiOpts = {}): Promise<{ text: string; urls: { title: string; url: string }[] }> {
+  const { j, text } = await callGemini(system, [{ text: prompt }], {}, [{ google_search: {} }], opts);
+  const chunks: { web?: { uri?: string; title?: string } }[] = j?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+  const urls = chunks.filter((c) => c.web?.uri).map((c) => ({ title: c.web!.title ?? c.web!.uri!, url: c.web!.uri! }));
+  return { text, urls };
 }
 
 /** Picks and summarises stories via Gemini. */
