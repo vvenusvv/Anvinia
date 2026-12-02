@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-02
+
+- **Two plain-language manuals.** `docs/USER-MANUAL.md` explains every page of Anvinia step by step, and `docs/SETUP-MANUAL.md` takes a complete beginner from nothing to a working copy: first a safe try-out on their own computer with demo data, then the online setup (Supabase, Vercel, scheduler) and each optional connection (Discord, Gemini, Obsidian, Gmail, Apple Calendar, iPhone Shortcuts), with troubleshooting. Both are written for readers with no technical background. The older `docs/SETUP.md` stays as the short reference. No change to the app; no action needed.
+
 ## 2026-11-30
 
 - **Handoff notes.** `handoff-anvinia.md` at the top of the repo sums up the Knowledge module work and what's left (run the SQL, check 300 s functions, try real links), so a new chat can pick up from there. No change to the app.
