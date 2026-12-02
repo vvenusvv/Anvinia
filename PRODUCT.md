@@ -23,7 +23,7 @@ It merges the owner's own sources (Apple Pay purchases, subscriptions, instalmen
 - Modules: Projects, Notes, Achievements, Finance, Habits, Health, Insights, Knowledge, Settings. On the phone, Projects, Notes, Finance and Habits have tabs and the rest sit under More.
 - Phone data arrives through iOS Shortcuts calling `/api/ingest/*`.
 - A scheduler tick every 30 minutes decides what is due; the daily briefing goes to Discord and is saved as Markdown.
-- Sign-in is a 6-digit email code (Supabase), limited to allowed emails.
+- Sign-in is an emailed code (Supabase), limited to allowed emails.
 
 ## Capabilities and Constraints
 
@@ -37,7 +37,7 @@ None binding. The name, icon, themes and current look are all open to change; da
 
 ## Evidence on Hand
 
-Seeded demo data (`npm run db:seed`) and screenshots in `docs/screenshots/`. No external users, testimonials or metrics exist.
+Seeded demo data (`npm run db:seed`). No external users, testimonials or metrics exist.
 
 ## Product Principles
 

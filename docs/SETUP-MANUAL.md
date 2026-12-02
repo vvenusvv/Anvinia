@@ -108,11 +108,11 @@ git --version
 In the terminal, type these lines one at a time:
 
 ```
-git clone https://github.com/vvenusvv/anvinia.git
+git clone https://github.com/your-username/anvinia.git
 cd anvinia
 ```
 
-> **Note:** `vvenusvv/anvinia` is the project's address. If you were given a different address (for example a copy in your own GitHub account), use that one instead.
+> **Note:** `your-username/anvinia` is the project's address. If you were given a different address (for example a copy in your own GitHub account), use that one instead.
 >
 > If GitHub asks for a username and password, the project is private. Ask the owner for access first.
 
@@ -392,7 +392,7 @@ Obsidian is a notes app. Anvinia stores briefings and summaries in a private Git
 <figure class="mock"><img src="manual-images/briefing-obsidian-light.jpg" alt="A briefing file in Obsidian"><figcaption>A briefing file in Obsidian</figcaption></figure>
 </div>
 
-1. On GitHub, make a **new private repository** called, for example, `obsidian-vault`.
+1. On GitHub, make a **new private repository** called, for example, `your-vault`.
    - ⚠️ Tick **Add a README file** when you make it. Anvinia cannot save into a completely empty repository.
 2. Go to **github.com/settings/tokens** and make a **fine-grained token**:
    - **Repository access:** *Only select repositories* → choose just your vault.
@@ -403,7 +403,7 @@ Obsidian is a notes app. Anvinia stores briefings and summaries in a private Git
    | Name | Value |
    |---|---|
    | `GITHUB_TOKEN` | The token |
-   | `OBSIDIAN_REPO` | `your-username/obsidian-vault` |
+   | `OBSIDIAN_REPO` | `your-username/your-vault` |
    | `OBSIDIAN_FOLDER` | *(optional)* folder name for briefings. Default: `Daily Briefings` |
    | `OBSIDIAN_KNOWLEDGE_FOLDER` | *(optional)* folder holding notes to check. Default: `30 Knowledge` |
 

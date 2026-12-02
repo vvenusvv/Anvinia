@@ -63,7 +63,7 @@ You do **not** have to use every part. Use the ones you like and ignore the rest
 
 There is **no password**. Instead, Anvinia emails you a short code each time you sign in on a new device.
 
-1. Open your Anvinia web address in your browser (for example `anvinia.vercel.app`, or whatever address you were given).
+1. Open your Anvinia web address in your browser (for example `your-app.vercel.app`, or whatever address you were given).
 2. Type your **email address**.
 3. Press **Send code**.
 4. Open your email. You will find a message with a **code** (a short number).
