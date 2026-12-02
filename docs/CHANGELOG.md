@@ -2,6 +2,11 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-02
+
+- **The sign-in page and manuals no longer say how many digits the code has.** The email code is longer than 6 digits, so the login page now just says "Enter the code sent to you" (the box that showed `123456` now shows `Code`), and both manuals say "the code from the email". Signing in itself is unchanged: the app already accepted codes of 6 to 10 digits. No action needed.
+- **Two plain-language manuals.** `docs/USER-MANUAL.md` explains every page of Anvinia step by step, and `docs/SETUP-MANUAL.md` takes a complete beginner from nothing to a working copy: first a safe try-out on their own computer with demo data, then the online setup (Supabase, Vercel, scheduler) and each optional connection (Discord, Gemini, Obsidian, Gmail, Apple Calendar, iPhone Shortcuts), with troubleshooting. Both are written for readers with no technical background. The older `docs/SETUP.md` stays as the short reference. Both manuals are also ready to print or share as PDFs in `docs/pdf/` (`USER-MANUAL.pdf`, `SETUP-MANUAL.pdf`), with screenshots of the real app. *To rebuild the PDFs after editing a manual: `node scripts/build-manual-pdfs.mjs` (needs pandoc and Playwright's Chromium).* No change to the app; no action needed.
+
 ## 2026-11-30
 
 - **Handoff notes.** `handoff-anvinia.md` at the top of the repo sums up the Knowledge module work and what's left (run the SQL, check 300 s functions, try real links), so a new chat can pick up from there. No change to the app.

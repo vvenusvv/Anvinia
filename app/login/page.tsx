@@ -11,13 +11,13 @@ export default function LoginPage() {
         <div>
           <h1 className="font-serif text-4xl font-bold tracking-tight">Anvinia</h1>
           {codeStep ? (
-            <p className="muted text-sm">Enter the 6-digit code sent to {state?.email}.</p>
+            <p className="muted text-sm">Enter the code sent to {state?.email}.</p>
           ) : (
             <>
               <p className="mt-1 text-sm">Your personal dashboard: money, habits, health and the day&apos;s news in one place, with a briefing every morning.</p>
               <ol className="muted mt-3 list-decimal space-y-1 pl-5 text-sm">
                 <li>Enter your email address.</li>
-                <li>We email you a 6-digit code. There&apos;s no password.</li>
+                <li>We email you a code. There&apos;s no password.</li>
                 <li>Type the code here to sign in. You stay signed in on this device.</li>
               </ol>
             </>
@@ -35,7 +35,7 @@ export default function LoginPage() {
             <form action={action} className="space-y-3">
               <input type="hidden" name="email" value={state?.email ?? ""} />
               <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={12}
-                placeholder="123456" className="field text-center text-2xl tracking-[0.4em]" autoFocus required />
+                placeholder="Code" className="field text-center text-2xl tracking-[0.4em]" autoFocus required />
               <button className="btn w-full" disabled={pending}>{pending ? "Checking…" : "Sign in"}</button>
             </form>
             <form action={action} className="flex items-center justify-between text-xs">
