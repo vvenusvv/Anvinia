@@ -4,7 +4,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-12-02
 
-- **Two plain-language manuals.** `docs/USER-MANUAL.md` explains every page of Anvinia step by step, and `docs/SETUP-MANUAL.md` takes a complete beginner from nothing to a working copy: first a safe try-out on their own computer with demo data, then the online setup (Supabase, Vercel, scheduler) and each optional connection (Discord, Gemini, Obsidian, Gmail, Apple Calendar, iPhone Shortcuts), with troubleshooting. Both are written for readers with no technical background. The older `docs/SETUP.md` stays as the short reference. No change to the app; no action needed.
+- **Two plain-language manuals.** `docs/USER-MANUAL.md` explains every page of Anvinia step by step, and `docs/SETUP-MANUAL.md` takes a complete beginner from nothing to a working copy: first a safe try-out on their own computer with demo data, then the online setup (Supabase, Vercel, scheduler) and each optional connection (Discord, Gemini, Obsidian, Gmail, Apple Calendar, iPhone Shortcuts), with troubleshooting. Both are written for readers with no technical background. The older `docs/SETUP.md` stays as the short reference. Both manuals are also ready to print or share as PDFs in `docs/pdf/` (`USER-MANUAL.pdf`, `SETUP-MANUAL.pdf`), with screenshots of the real app. *To rebuild the PDFs after editing a manual: `node scripts/build-manual-pdfs.mjs` (needs pandoc and Playwright's Chromium).* No change to the app; no action needed.
 
 ## 2026-11-30
 

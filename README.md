@@ -53,6 +53,7 @@ See [`docs/SETUP.md`](docs/SETUP.md) for the short reference.
 
 - [`docs/SETUP-MANUAL.md`](docs/SETUP-MANUAL.md): try it on your own computer, then put it online, with troubleshooting
 - [`docs/USER-MANUAL.md`](docs/USER-MANUAL.md): how to use every page
+- PDF copies with screenshots: [`docs/pdf/SETUP-MANUAL.pdf`](docs/pdf/SETUP-MANUAL.pdf) and [`docs/pdf/USER-MANUAL.pdf`](docs/pdf/USER-MANUAL.pdf). Rebuild with `node scripts/build-manual-pdfs.mjs` (needs pandoc and Playwright's Chromium); styling is in `docs/manual.css`
 
 ## Layout
 
@@ -105,4 +106,5 @@ components/          UI pieces (see DESIGN.md); modules.ts lists the sections fo
 | 2026-11-26 | Testing by flashcards on fixed spaced intervals (1, 3, 7, 21, 60, 120 days), 15 new cards a day | owner chose spaced review and flashcards; fast on the phone |
 | 2026-11-26 | Apple Podcasts links only (no Spotify); generated summaries saved under `90 Anvinia/Knowledge/`, notes read from `30 Knowledge/` | Spotify doesn't expose audio; keeps generated files out of the notes to check |
 | 2026-12-02 | Manuals written as two new files, with the short `SETUP.md` kept | beginners need every step and a safe try-out path; the owner still needs a quick reference |
+| 2026-12-02 | Manual PDFs built from the Markdown with pandoc and Chromium; screenshots copied from the portfolio repo and shrunk to JPEG (about 1.6 MB) | one source for the text, no new dependency in `package.json`, and the images are real screens of the app |
 | 2026-11-30 | A note check whose source already failed goes straight to a web search; Retry on the source page picks the source up again from the step that failed | saves YouTube quota |

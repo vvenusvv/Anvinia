@@ -156,6 +156,10 @@ You should see the Anvinia front page. On your own computer, **sign-in is skippe
 
 Click around! Nothing you do here affects anything real. Sections that need an outside account (like Gmail or Discord) will say **not connected**, and that is fine.
 
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-front-page-light.jpg" alt="What the Front page looks like (your demo data will differ)"><figcaption>What the Front page looks like (your demo data will differ)</figcaption></figure>
+</div>
+
 ### B10. Stop it
 
 Click the terminal window and press **Ctrl + C**. Anvinia stops. To start again later, open a terminal, type `cd anvinia`, then `npm run dev`.
@@ -332,6 +336,10 @@ To test it: open **Actions → Scheduler → Run workflow**, choose `briefing-dr
 
 Open your Anvinia address on your phone and sign in. Then follow **section 16** of the User Manual to add it to your Home Screen.
 
+<div class="figs">
+<figure class="phone"><img src="manual-images/iphone-front-page-light.jpg" alt="Anvinia on an iPhone"><figcaption>Anvinia on an iPhone</figcaption></figure>
+</div>
+
 🎉 **That is the end of Path 2's core.** Anvinia works. Part D adds the extras.
 
 ---
@@ -347,6 +355,10 @@ After adding any variable in Vercel, always press **Redeploy** (Deployments → 
 ---
 
 ### D1. Discord (get the briefing as a chat message)
+
+<div class="figs">
+<figure class="mock"><img src="manual-images/briefing-discord-light.jpg" alt="What the briefing looks like in Discord"><figcaption>What the briefing looks like in Discord</figcaption></figure>
+</div>
 
 1. In Discord, open (or make) a server for yourself.
 2. Choose **Server Settings → Integrations → Webhooks → New Webhook**.
@@ -375,6 +387,10 @@ Gemini is Google's AI. Anvinia uses it to pick news, write summaries, and make K
 ### D3. Obsidian (a copy of each briefing in your notes)
 
 Obsidian is a notes app. Anvinia stores briefings and summaries in a private GitHub repository, and Obsidian reads that same repository.
+
+<div class="figs">
+<figure class="mock"><img src="manual-images/briefing-obsidian-light.jpg" alt="A briefing file in Obsidian"><figcaption>A briefing file in Obsidian</figcaption></figure>
+</div>
 
 1. On GitHub, make a **new private repository** called, for example, `obsidian-vault`.
    - ⚠️ Tick **Add a README file** when you make it. Anvinia cannot save into a completely empty repository.
@@ -440,6 +456,10 @@ Sign in to Anvinia and open **Settings**. Fill in:
 - **Briefing time**
 - **News topics and feeds**
 - **Weekly trends day and time**
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-settings-light.jpg" alt="The Settings page"><figcaption>The Settings page</figcaption></figure>
+</div>
 
 Press **Save**.
 

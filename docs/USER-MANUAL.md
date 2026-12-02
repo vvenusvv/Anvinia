@@ -84,6 +84,10 @@ You then stay signed in on that device, so you will not need a code every day.
 ### On a phone
 At the **bottom of the screen** there is a row of buttons (the "tab bar"):
 
+<div class="figs">
+<figure class="phone"><img src="manual-images/iphone-front-page-light.jpg" alt="The Front page on an iPhone"><figcaption>The Front page on an iPhone</figcaption></figure>
+</div>
+
 **Front page · Projects · Notes · Finance · Habits · More**
 
 Tap **More** to find the rest: **Achievements, Health, Insights, Knowledge** and **Settings**.
@@ -96,6 +100,10 @@ Under the big word **Anvinia** at the top, there is a row of links. Click any of
 ## 4. The Front page
 
 This is the page you see first. It looks like the front page of a newspaper.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-front-page-light.jpg" alt="The Front page on a computer"><figcaption>The Front page on a computer</figcaption></figure>
+</div>
 
 From top to bottom, you will see:
 
@@ -116,6 +124,10 @@ You can tick tasks and habits right on this page.
 ## 5. Projects (your to-do lists)
 
 A **project** is a to-do list for one thing, such as "Science fair" or "Learn guitar". You can have **many projects open at once**.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-projects-light.jpg" alt="The Projects page"><figcaption>The Projects page</figcaption></figure>
+</div>
 
 ### Make a project
 1. Go to **Projects**.
@@ -145,6 +157,10 @@ Some tasks do not belong anywhere. Add them under **No project** and they are ke
 
 Goals are bigger than tasks. They are grouped into **This year**, **Later years** and **Long-term**.
 
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-achievements-light.jpg" alt="The Achievements page"><figcaption>The Achievements page</figcaption></figure>
+</div>
+
 There are two kinds:
 - **A simple tick.** For example "Get a driving licence". Tick it when you have done it.
 - **A count towards a target.** For example "Read 24 books". Press **+1** each time you finish a book (or **−1** if you made a mistake). When you reach the target, Anvinia **ticks the goal for you**.
@@ -161,6 +177,11 @@ Use **Delete** to remove a goal.
 ## 7. Notes
 
 Notes works like a very simple notebook.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-notes-light.jpg" alt="The Notes page"><figcaption>The Notes page</figcaption></figure>
+<figure class="phone"><img src="manual-images/iphone-notes-light.jpg" alt="Notes on an iPhone"><figcaption>Notes on an iPhone</figcaption></figure>
+</div>
 
 - **It saves by itself** while you type. There is no Save button to press.
 - **Pinned notes** stay at the very top.
@@ -182,6 +203,11 @@ Start a line with `[ ]` (an open square bracket, a space, a closing bracket) and
 ## 8. Finance (your money)
 
 Finance tracks **money in** (income) and **money out** (spending). Everything is shown **one month at a time**.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-finance-light.jpg" alt="The Finance page"><figcaption>The Finance page</figcaption></figure>
+<figure class="phone"><img src="manual-images/iphone-finance-light.jpg" alt="Finance on an iPhone"><figcaption>Finance on an iPhone</figcaption></figure>
+</div>
 
 - Use the **‹** and **›** arrows to go to the month before or after.
 - Press **This month** to jump back to now.
@@ -218,6 +244,11 @@ If you set up the iPhone Shortcut (see the Setup Manual, Part D), each Apple Pay
 
 A habit is something you want to do **every day**.
 
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-habits-light.jpg" alt="The Habits page"><figcaption>The Habits page</figcaption></figure>
+<figure class="phone"><img src="manual-images/iphone-habits-light.jpg" alt="Habits on an iPhone"><figcaption>Habits on an iPhone</figcaption></figure>
+</div>
+
 ### Add a habit
 1. Go to **Habits**.
 2. Pick an **emoji** (a little picture) for it.
@@ -239,6 +270,11 @@ Use **Archive**. It hides the habit but keeps its history.
 
 The Health page shows pictures of how you are doing.
 
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-health-light.jpg" alt="The Health page"><figcaption>The Health page</figcaption></figure>
+<figure class="phone"><img src="manual-images/iphone-health-light.jpg" alt="Health on an iPhone"><figcaption>Health on an iPhone</figcaption></figure>
+</div>
+
 - **Weight, last 12 months.** One dot per weigh-in, with a **trend line** that shows which way things are heading.
 - **Exercise, weekly minutes.** Also with a trend line.
 - **Last 14 days.** Steps, exercise minutes and active energy.
@@ -255,6 +291,10 @@ If a night is missed, run the "send a chosen day" Shortcut. It is safe to run tw
 
 Insights is your personal news page.
 
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-insights-light.jpg" alt="The Insights page"><figcaption>The Insights page</figcaption></figure>
+</div>
+
 - **Today's news.** Every day, Anvinia reads the news sources (RSS feeds) you chose, picks the best stories for your topics, and writes a short summary of each. This happens about an hour before your briefing.
 - **Weekly trends.** Once a week, Anvinia sends a short report about **AI and tech tools**: three to five trends and any new tools. It goes to Discord and your notes app.
 
@@ -265,6 +305,11 @@ Choose your topics and sources in **Settings**.
 ## 12. Knowledge (learn from videos, podcasts and notes)
 
 Knowledge helps you **remember what you watch, hear and read**.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-knowledge-source-light.jpg" alt="A Knowledge source with its summary"><figcaption>A Knowledge source with its summary</figcaption></figure>
+<figure class="phone"><img src="manual-images/iphone-knowledge-review-light.jpg" alt="Flashcard review on an iPhone"><figcaption>Flashcard review on an iPhone</figcaption></figure>
+</div>
 
 ### Step 1: Add something
 You can add:
@@ -311,6 +356,11 @@ Every morning, at the time you choose in **Settings**, Anvinia sends:
 - a message to **Discord**, and
 - a file to your **Obsidian** notes (one file per day).
 
+<div class="figs">
+<figure class="mock"><img src="manual-images/briefing-discord-light.jpg" alt="The briefing in Discord"><figcaption>The briefing in Discord</figcaption></figure>
+<figure class="mock"><img src="manual-images/briefing-obsidian-light.jpg" alt="The briefing saved in Obsidian"><figcaption>The briefing saved in Obsidian</figcaption></figure>
+</div>
+
 The briefing includes: weather, events, tasks (with their project), bills, repayments, news, unread Gmail (Primary tab), and flashcards due.
 
 It goes out on the **first check after your chosen time**, so it can arrive up to about 15 minutes late. It is only ever sent **once** per day.
@@ -322,6 +372,10 @@ In **Settings** there is a **Send today's briefing now** button, which is handy 
 ## 14. Settings
 
 Open **Settings** (on a phone: **More → Settings**).
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-settings-light.jpg" alt="The Settings page"><figcaption>The Settings page</figcaption></figure>
+</div>
 
 At the top you will see which connections are **connected** and which say **not connected** (Discord, Gemini, Gmail, Apple Calendar, Obsidian, the scheduler, Wallet and Health). A "not connected" part simply stays quiet. The rest of the app still works.
 
@@ -344,6 +398,10 @@ Press **Save** after changing anything.
 ## 15. Light and dark mode
 
 You can switch between **light**, **dark**, or **follow my device**.
+
+<div class="figs">
+<figure class="desk"><img src="manual-images/desktop-front-page-dark.jpg" alt="The Front page in dark mode"><figcaption>The Front page in dark mode</figcaption></figure>
+</div>
 
 - **On a computer:** use the switch at the top of the page, next to the Anvinia name.
 - **On a phone:** go to **Settings → Appearance**.
