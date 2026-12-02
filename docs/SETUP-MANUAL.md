@@ -283,7 +283,7 @@ Now press **Deploy** and wait a minute or two.
 3. Go to **Deployments**, choose the newest one, press the **⋯** menu, and press **Redeploy**.
 
 #### 2.8 Make the sign-in email show a code
-Anvinia asks you to type a **6-digit code**. Supabase's standard email shows a **link**. If your email only has a link and no code:
+Anvinia asks you to type a **code** from the email. Supabase's standard email shows a **link**. If your email only has a link and no code:
 1. In Supabase, go to **Authentication → Emails** (or **Email Templates**) and open the **Magic Link** template.
 2. Add the line `Your code is: {{ .Token }}` somewhere in the message body.
 3. Save.
@@ -291,7 +291,7 @@ Anvinia asks you to type a **6-digit code**. Supabase's standard email shows a *
 #### 2.9 Try signing in
 1. Open your Vercel address in your browser.
 2. Type your email (the one in `ALLOWED_EMAILS`) and press **Send code**.
-3. Type the 6-digit code from your email.
+3. Type the code from your email.
 
 ✅ You are looking at your own Anvinia, on the internet, with **no data in it yet**. That is correct: it is yours and it is empty.
 

@@ -66,7 +66,7 @@ There is **no password**. Instead, Anvinia emails you a short code each time you
 1. Open your Anvinia web address in your browser (for example `anvinia.vercel.app`, or whatever address you were given).
 2. Type your **email address**.
 3. Press **Send code**.
-4. Open your email. You will find a message with a **6-digit code**.
+4. Open your email. You will find a message with a **code** (a short number).
    - Not there after a minute? Look in your **spam** or **junk** folder.
 5. Type the code into Anvinia and press **Sign in**.
 

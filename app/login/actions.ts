@@ -9,7 +9,7 @@ export async function loginAction(prev: LoginState, form: FormData): Promise<Log
   return form.get("code") != null ? verifyCode(form) : sendCode(form);
 }
 
-/** Emails a 6-digit code (and a sign-in link) to an allowed address. */
+/** Emails a one-time code (and a sign-in link) to an allowed address. */
 async function sendCode(form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   // Same response either way so the page doesn't reveal which address is allowed.
