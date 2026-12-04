@@ -277,7 +277,7 @@ The Health page shows pictures of how you are doing.
 
 - **Weight, last 12 months.** One dot per weigh-in, with a **trend line** that shows which way things are heading.
 - **Exercise, weekly minutes.** Also with a trend line.
-- **Last 14 days.** Steps, exercise minutes and active energy.
+- **Last 14 days.** Steps, exercise minutes and total calories burned (resting plus active energy).
 - **Body.** Weight, body fat and BMI.
 
 **Where does the information come from?**

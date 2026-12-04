@@ -482,7 +482,7 @@ Then add the other fields for that recipe. All the exact details, with tables fo
 
 #### Health (steps, exercise, weight) every night
 1. Open the **Shortcuts** app → **Automation** → **+** → **Time of Day** → `23:30`, **Daily**, **Run Immediately**.
-2. Add six **Find Health Samples** actions: Steps, Exercise Minutes, Active Energy, Weight, Body Fat Percentage, Body Mass Index. Each with **Start Date is today**. Add up the first three with **Calculate Statistics → Sum**. For the last three, choose **Latest First, Limit 1**.
+2. Add seven **Find Health Samples** actions: Steps, Exercise Minutes, Active Energy, Resting Energy, Weight, Body Fat Percentage, Body Mass Index. Each with **Start Date is today**. For Steps, also add the filter **Source is** your iPhone (otherwise the iPhone and the Watch are both counted and the total comes out about double). Add up Steps, Exercise Minutes, Active Energy and Resting Energy with **Calculate Statistics → Sum**, then add the two energy sums together (**Calculate** → add) for the total calories. For the last three, choose **Latest First, Limit 1**.
 3. Add **Get Contents of URL**:
    - URL: `https://YOUR-ADDRESS/api/ingest/health`
    - Fields: `token`, `steps`, `exerciseMin`, `activeKcal`, `weightKg`, `bodyFatPct`, `bmi`
