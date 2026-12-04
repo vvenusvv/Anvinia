@@ -2,6 +2,12 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-04
+
+- **Health page: the calorie column is now called "Total kcal".** It was labelled "Active kcal" but, as you set it up, holds resting + active energy, so the name now says what it is. Nothing is lost: the stored values and the key the Shortcut sends (`activeKcal`) are unchanged.
+- **Why steps and calories looked too high, and how to fix it.** The Health Shortcut adds up every sample from every source, so steps recorded by both the iPhone and the Apple Watch were counted twice (about 1.9× the Health app's number). Since you don't wear the Watch every day, the recipe now reads steps from the **iPhone only**, and adds Resting Energy to Active Energy for the total. `shortcuts/README.md` §2 and the setup manual describe the rows. The server code is unchanged.
+- *Actions:* (1) In your Health Shortcut, add *Source is your iPhone* to the Steps row, add a Resting Energy row (Sum), and set `kcal` to active + resting (also in the by-hand catch-up Shortcut, 2b). (2) Re-run the by-hand Shortcut for the days you want corrected; sending a day again overwrites it. (3) Check Health → Resting Energy → Data Sources & Access and filter on a single source if more than one is listed.
+
 ## 2026-12-02
 
 - **Repository tidied for going public.** The README is now a short overview, feature list and deployment summary; the decision log moved to `docs/DECISIONS.md`. Removed the developer-only files (`.claude/` tool folder, the handoff notes, old plans and specs, the improvements list and outdated screenshots), and replaced the live address, GitHub username and vault name in the docs with placeholders (`your-app.vercel.app`, `your-username`, `your-vault`). The Obsidian steps in `docs/SETUP.md` are now generic. The app is unchanged. *Action: in cron-job.org, your Shortcuts and your GitHub Actions secret, keep using your own real address.*

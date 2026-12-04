@@ -77,9 +77,11 @@ Duplicates (the same purchase sent twice within the same minute) are ignored. Th
 
 ---
 
-## 2. Apple Health → Health page (steps, exercise minutes, active energy, weight, body fat, BMI)
+## 2. Apple Health → Health page (steps, exercise minutes, total kcal, weight, body fat, BMI)
 
-**Sources:** steps, exercise minutes and active energy come from the Apple Watch. For the smart scale, let its app (e.g. Mi Fitness) write weight, body fat and BMI to Apple Health.
+**Sources:** steps come from the **iPhone only**, so the days you don't wear the Apple Watch still count and the Watch's copy of the same steps isn't added on top. Exercise minutes and active energy only exist when the Watch is worn. For the smart scale, let its app (e.g. Mi Fitness) write weight, body fat and BMI to Apple Health.
+
+**Why one source:** the Health app shows one number per time slice by picking a source. *Find Health Samples → Calculate Statistics → Sum* adds every sample from every source, so with iPhone and Watch both recording, steps came out about 1.9× what Health shows. Check Health → Browse → Steps → Data Sources & Access to see yours.
 
 **Trigger:** Automation → **Time of Day** 23:30 daily → *Run Immediately*.
 
@@ -87,9 +89,11 @@ Duplicates (the same purchase sent twice within the same minute) are ignored. Th
 
 | Variable | Find Health Samples where… | Then |
 |---|---|---|
-| `steps` | Type *Steps*, Start Date *is today* | Calculate Statistics → Sum |
+| `steps` | Type *Steps*, Start Date *is today*, **Source is *your iPhone*** | Calculate Statistics → Sum |
 | `exercise` | Type *運動分鐘 (Exercise Minutes)*, Start Date *is today* | Calculate Statistics → Sum |
-| `kcal` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
+| `active` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
+| `resting` | Type *Resting Energy*, Start Date *is today*, Source *is your iPhone* (or whichever single source shows in Health) | Calculate Statistics → Sum |
+| `kcal` | **Calculate**: `active` + `resting` | (none) |
 | `weight` | Type *Weight*, Start Date *is today*, Latest First, Limit 1 | (none) |
 | `fat` | Type *Body Fat Percentage*, Start Date *is today*, Latest First, Limit 1 | (none) |
 | `bmi` | Type *Body Mass Index*, Start Date *is today*, Latest First, Limit 1 | (none) |
@@ -101,7 +105,7 @@ Last action, **Get Contents of URL** `https://your-app.vercel.app/api/ingest/hea
 | `token` | Text | your `INGEST_TOKEN` |
 | `steps` | Number | steps |
 | `exerciseMin` | Number | exercise |
-| `activeKcal` | Number | kcal |
+| `activeKcal` | Number | kcal (the total: resting + active; the key name is kept so old Shortcuts keep working) |
 | `weightKg` | Number | weight |
 | `bodyFatPct` | Number | fat |
 | `bmi` | Number | bmi |
