@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#e9eeff,#fff4ea);font-family:Inter,"WenQuanYi Zen Hei",sans-serif;position:relative;color:#1b1d2a}
+.title{position:absolute;top:80px;width:100%;text-align:center;font-size:104px;font-weight:800;letter-spacing:-3px;line-height:1.05}.title small{display:block;font-size:50px;font-weight:600;color:#5b6180;letter-spacing:3px;margin-top:14px}
+.node{position:absolute;left:150px;width:780px;height:280px;border-radius:64px;background:#fff;box-shadow:0 30px 60px rgba(60,70,140,.18);display:flex;align-items:center;padding:0 44px;gap:36px;opacity:0}
+.ic{width:150px;height:150px;border-radius:44px;display:flex;align-items:center;justify-content:center;font-size:84px;flex:none}
+.node h3{font-size:60px;font-weight:800;letter-spacing:-1px}.node p{font-size:38px;color:#5b6180;margin-top:6px;font-weight:600}
+#line{position:absolute;left:536px;width:8px;top:470px;height:1240px;background:#d6dbf5;border-radius:4px}
+#fill{position:absolute;left:536px;width:8px;top:470px;height:0;background:linear-gradient(#6a7bff,#ff7bac);border-radius:4px}
+#dot{position:absolute;left:518px;width:44px;height:44px;border-radius:50%;background:#fff;border:10px solid #ff5d8f;top:590px;box-shadow:0 0 0 14px rgba(255,93,143,.2)}
+#out{position:absolute;left:150px;top:1590px;width:780px;display:flex;gap:30px;opacity:0}
+.chip{flex:1;height:240px;border-radius:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:54px;font-weight:800;gap:8px;box-shadow:0 26px 50px rgba(60,70,140,.22)}.chip i{font-style:normal;font-size:70px}
+.num{font-family:Caladea,serif;font-weight:700;font-size:78px;color:#1b1d2a;letter-spacing:-1px}.pl{display:inline-block;background:#ffe3ec;color:#d6245f;font-weight:800;font-size:40px;padding:6px 20px;border-radius:30px;margin-left:12px;opacity:0}
+#foot{position:absolute;bottom:56px;width:100%;text-align:center;font-size:56px;font-weight:800;color:#1b1d2a;opacity:0}
+</style></head><body>
+<div class="title" id="t1">Tap once.<small>付款一拍</small></div>
+<div class="title" id="t2" style="opacity:0;top:60px;font-size:92px">The rest is<br><span style="color:#ff5d8f">automatic.</span><small style="font-size:46px">其餘全自動 · Auto-logged ✓</small></div>
+<div id="line"></div><div id="fill"></div><div id="dot"></div>
+<div class="node" id="n1" style="top:330px"><div class="ic" style="background:#111">💳</div><div><h3>Apple Pay</h3><p>Pacific Coffee · £3.80</p></div></div>
+<div class="node" id="n2" style="top:750px"><div class="ic" style="background:linear-gradient(135deg,#ff9a3c,#ff4f81)">⚡</div><div><h3>Shortcut</h3><p>Sends it, you pick “Dining”</p></div></div>
+<div class="node" id="n3" style="top:1170px"><div class="ic" style="background:#f4efe4;font-family:Caladea,serif;font-weight:700;font-size:100px;border-bottom:10px solid #9e2b25">A</div><div><h3>Anvinia ledger</h3><div class="num"><span id="v">£1,757.95</span><span class="pl" id="pl">+£3.80</span></div></div></div>
+<div id="out"><div class="chip" style="background:#5865f2"><i>💬</i>Discord</div><div class="chip" style="background:#7c3aed"><i>📓</i>Obsidian</div></div>
+
+<script src="common.js"></script><script>
+const nodes=['n1','n2','n3'];const at=[.4,1.5,3.1];
+const KF=[[.9,470],[2.0,890],[3.6,1310],[5.4,1710]]; // time -> dot centre y
+function dotY(t){if(t<=KF[0][0])return 470;for(let i=1;i<KF.length;i++){if(t<=KF[i][0]){const a=KF[i-1],b=KF[i];return lerp(a[1],b[1],eio(seg(t,a[0]+.15,b[0])))}}return 1710}
+function render(t){
+ S('t1',{opacity:1-seg(t,5.5,5.9),transform:`translateY(${-seg(t,5.5,5.9)*40}px)`});
+ S('t2',{opacity:seg(t,5.9,6.4),transform:`translateY(${(1-eo(seg(t,5.9,6.4)))*40}px)`});
+ nodes.forEach((n,i)=>{const p=seg(t,at[i],at[i]+.55);S(n,{opacity:clamp(p*3),transform:`translateY(${(1-eo(p))*90}px) scale(${lerp(.7,1,back(p))})`});});
+ const y=dotY(t);S('fill',{height:(y-470)+'px'});S('dot',{top:(y-22)+'px',opacity:t<.9||t>5.6?0:1});S('line',{opacity:seg(t,.4,.9)});
+ const u=eo(seg(t,4.0,4.8));$('v').textContent=money(lerp(SPENT0,SPENT0+ADD,u));
+ S('pl',{opacity:seg(t,3.9,4.2)*(1-seg(t,5.6,6)),transform:`scale(${lerp(.6,1,back(seg(t,3.9,4.3)))})`});
+ const o=seg(t,5.0,5.7);S('out',{opacity:o,transform:`translateY(${(1-eo(o))*80}px)`});
+ [2.0,3.6].forEach((a,i)=>{const hit=seg(t,a,a+.6);$(nodes[i+1]).style.boxShadow=`0 30px 60px rgba(60,70,140,.18), 0 0 0 ${Math.sin(hit*Math.PI)*18}px rgba(255,93,143,.28)`});
+}</script></body></html>

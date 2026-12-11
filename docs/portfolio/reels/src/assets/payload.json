@@ -1,0 +1,42 @@
+{
+ "embeds": [
+  {
+   "title": "☀️ Monday, 30 November 2026",
+   "url": "https://anvinia.vercel.app",
+   "description": "🧠 6 cards due — https://anvinia.vercel.app/knowledge/review\n🕐 07:31 GMT · London\n🌦️ **Light drizzle** · 9°C (8–12°C) · 🌧️ 94%",
+   "color": 10365733,
+   "fields": [
+    {
+     "name": "📅 Today",
+     "value": "`14:00` Design review",
+     "inline": false
+    },
+    {
+     "name": "⏰ Tasks",
+     "value": "• Return library books (overdue since 29 Nov)\n• Book dentist appointment\n• `11:00` Call mum\n• `09:00` Pick a colour palette (Website redesign)",
+     "inline": false
+    },
+    {
+     "name": "💰 Repayments this month",
+     "value": "Due to date: **£174.92** of £174.92\nStill to come: £0.00",
+     "inline": false
+    },
+    {
+     "name": "📧 Email",
+     "value": "**4** unread in Primary\n• **Northbank** — Your November statement is ready\n• **Kyoto Stay** — Reply to your booking enquiry\n• **Library Service** — 1 item is overdue",
+     "inline": false
+    },
+    {
+     "name": "✅ Habits",
+     "value": "☑️ 💧 Drink 2L water · 🔥12\n⬜ 🏃 Run 5k · 🔥9\n⬜ 📚 Read 20 pages · 🔥3\n⬜ 🗣️ Japanese practice · 🔥21",
+     "inline": false
+    }
+   ]
+  },
+  {
+   "title": "📰 News highlights",
+   "description": "Chip stocks lead a cautious rally in Asia as investors wait on central banks, while climate talks open with a push on adaptation funding.\n\n• [Chipmakers lift forecasts as AI demand stays strong](https://example.com/news/2026-11-30-0) — *Tech Wire*\n• [Asian stocks edge higher ahead of central bank decisions](https://example.com/news/2026-11-30-1) — *Markets Daily*\n• [Climate talks open with focus on adaptation funding](https://example.com/news/2026-11-30-2) — *World Desk*\n• [New battery design promises faster phone charging](https://example.com/news/2026-11-30-3) — *Tech Wire*",
+   "color": 10365733
+  }
+ ]
+}

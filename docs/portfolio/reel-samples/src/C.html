@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#f4efe4;color:#1c1a16;font-family:Caladea,Cambria,"WenQuanYi Zen Hei",serif;position:relative}
+#grain{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(#000 1px,transparent 1px);background-size:7px 7px}
+.abs{position:absolute;left:70px;right:70px}.rule{position:absolute;left:70px;height:0;border-top:3px solid #1c1a16;width:0}.rule.d{border-top:9px double #1c1a16}
+#mast{top:104px;text-align:center;font-weight:700;font-size:150px;letter-spacing:-2px;line-height:1;opacity:0}#sub{top:272px;text-align:center;font-style:italic;font-size:36px;color:#4a4539;opacity:0}
+#date{top:410px;font-style:italic;font-size:40px;color:#9e2b25;opacity:0}
+#h{top:470px;font-weight:700;font-size:168px;line-height:.98;letter-spacing:-3px;white-space:pre}#deck{top:830px;font-style:italic;font-size:54px;line-height:1.2;color:#3a362c;width:900px;white-space:pre}
+#sec{top:985px;font-weight:700;font-size:70px;opacity:0}#sec i{color:#9e2b25;font-weight:400;margin-right:10px}
+#lab{top:1085px;font-family:Inter,sans-serif;font-weight:700;font-size:30px;opacity:0}#big{top:1100px;font-weight:700;font-size:170px;letter-spacing:-3px;line-height:1;opacity:0}
+.row{display:flex;align-items:baseline;gap:14px;font-size:42px;opacity:0}.row u{flex:1;border-bottom:3px dotted #8a8372;transform:translateY(-8px)}.row b{font-weight:700}
+#new{top:1578px;font-size:42px;color:#1c1a16;font-weight:700}#stamp{position:absolute;right:80px;top:972px;border:10px solid #9e2b25;color:#9e2b25;font-family:Inter,sans-serif;font-weight:900;font-size:78px;letter-spacing:8px;padding:6px 26px;border-radius:10px;opacity:0;transform-origin:center}
+#cap{top:1700px;text-align:center;font-weight:700;font-size:70px;opacity:0;line-height:1.1}#cap small{display:block;font-size:42px;font-weight:400;margin-top:10px;letter-spacing:3px}#foot{top:1858px;text-align:center;font-family:Inter,sans-serif;font-size:26px;color:#5b5547;opacity:0;letter-spacing:2px}
+</style></head><body><div id="grain"></div>
+<div class="rule" id="r1" style="top:84px"></div><div class="abs" id="mast">Anvinia</div><div class="abs" id="sub">The daily paper of one life: money, habits, body and mind</div><div class="rule d" id="r2" style="top:340px"></div>
+<div class="abs" id="date">Monday 30 November · Extra</div>
+<div class="abs" id="h"></div><div class="abs" id="deck"></div>
+<div class="rule" id="r3" style="top:955px"></div>
+<div class="abs" id="sec"><i>2</i> Ledger</div><div class="abs" id="lab">Spent this month</div><div class="abs" id="big">£1,757.95</div>
+<div class="abs row" id="rw1" style="top:1310px"><span>Rent</span><u></u><b>£1,350.00</b></div>
+<div class="abs row" id="rw2" style="top:1372px"><span>Groceries</span><u></u><b>£95.80</b></div>
+<div class="abs row" id="rw3" style="top:1434px"><span>Utilities</span><u></u><b>£82.00</b></div>
+<div class="abs row" id="rw4" style="top:1496px"><span id="dl">Dining</span><u></u><b id="dv">£81.37</b></div>
+<div class="abs" id="new"></div><div id="stamp">LOGGED</div>
+<div class="rule" id="r4" style="top:1672px"></div><div class="abs" id="cap">Tap to pay.<small>付款一拍，自動記帳</small></div><div class="abs" id="foot">NEXT EDITION TOMORROW AT 07:30</div>
+<script src="common.js"></script><script>
+function render(t){
+ const w=p=>(p*940)+'px';
+ S('r1',{width:w(eo(seg(t,0,.7)))});S('r2',{width:w(eo(seg(t,.2,.9)))});
+ S('mast',{opacity:seg(t,.3,.7),transform:`translateY(${(1-eo(seg(t,.3,.9)))*40}px)`});S('sub',{opacity:seg(t,.6,1)});
+ S('date',{opacity:seg(t,1,1.3)});
+ $('h').textContent=type('Coffee logs\nitself.',seg(t,1.2,2.7));
+ $('deck').textContent=type('A tap at the terminal, and\nthe ledger already knows.',seg(t,2.7,3.6));
+ S('r3',{width:w(eo(seg(t,3.2,3.8)))});
+ const s=seg(t,3.5,3.9);S('sec',{opacity:s});S('lab',{opacity:s});S('big',{opacity:s});
+ ['rw1','rw2','rw3','rw4'].forEach((r,i)=>S(r,{opacity:seg(t,3.7+i*.12,4.0+i*.12)}));
+ const u=eo(seg(t,4.9,5.7));$('big').textContent=money(lerp(SPENT0,SPENT0+ADD,u));$('dv').textContent=money(lerp(DINING0,DINING0+ADD,u));
+ const hot=seg(t,4.9,5.1);['dl','dv'].forEach(i=>$(i).style.color=hot>0?'#9e2b25':'');
+ $('new').textContent=type('+ Pacific Coffee · Dining ........ £3.80',seg(t,4.0,4.8));
+ const st=seg(t,4.7,5.0),sh=Math.max(0,1-seg(t,4.95,5.25));
+ S('stamp',{opacity:st>0?1:0,transform:`rotate(-11deg) scale(${lerp(3,1,eo(st))}) translate(${Math.sin(t*90)*6*sh}px,${Math.cos(t*80)*5*sh}px)`});
+ S('r4',{width:w(eo(seg(t,6.0,6.5)))});
+ S('cap',{opacity:seg(t,6.2,6.7),transform:`translateY(${(1-eo(seg(t,6.2,6.7)))*30}px)`});S('foot',{opacity:seg(t,6.8,7.3)});
+ // slow press-in on the ledger
+ document.body.style.transform=`scale(${lerp(1,1.015,seg(t,0,8))})`;
+}</script></body></html>
