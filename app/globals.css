@@ -111,6 +111,10 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--ink-2); margin-bottom: 0.3rem; }
 
 .tabular { font-variant-numeric: tabular-nums; }
+/* Stat tiles: the figure is 30px when it fits; longer ones shrink to the tile's width
+   (--len = character count, ~0.62em per bold serif character), never below 16px, and wrap as a last resort. */
+.stat { container-type: inline-size; }
+.stat-value { font-size: clamp(1rem, calc(100cqi / (var(--len, 8) * 0.62)), 1.875rem); overflow-wrap: anywhere; }
 .muted { color: var(--ink-3); }
 .divide-hair > * + * { border-top: 1px solid var(--hairline); }
 

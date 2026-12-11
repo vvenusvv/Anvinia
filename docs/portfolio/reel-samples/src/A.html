@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0d0f14;font-family:Inter,"WenQuanYi Zen Hei",sans-serif;position:relative}
+#bg{position:absolute;inset:-200px;background:radial-gradient(circle at 30% 20%,#2a2f6b 0,transparent 45%),radial-gradient(circle at 80% 70%,#6b2a3c 0,transparent 45%),#0d0f14}
+.cap{position:absolute;left:0;width:100%;top:140px;text-align:center;color:#fff;opacity:0}
+.cap b{display:inline-block;font-size:128px;font-weight:800;letter-spacing:-3px;line-height:1.05;margin:0 14px}
+.cap .hl{color:#ffd166}.cap small{display:block;font-size:56px;font-weight:600;opacity:.85;margin-top:18px;letter-spacing:4px}
+#cam{position:absolute;left:160px;top:520px;width:760px;height:1560px;transform-origin:50% 40%}
+#tag{position:absolute;bottom:60px;width:100%;text-align:center;color:#fff;opacity:.55;font-size:34px;letter-spacing:6px}
+</style></head><body><div id="bg"></div>
+<div class="cap" id="c1"><b>Tap</b><b>to</b><b>pay.</b><small>付款一拍</small></div>
+<div class="cap" id="c2"><b>Pick</b><b class="hl">one.</b><small>選個分類</small></div>
+<div class="cap" id="c3"><b>It&nbsp;logs</b><b class="hl">itself.</b><small>自動記帳</small></div>
+<div id="cam"></div>
+<script src="common.js"></script><script>
+const ph=buildPhone($('cam'));
+function cap(id,t,a,b){const e=$(id);const i=seg(t,a,a+.35),o=seg(t,b-.3,b);const words=e.querySelectorAll('b');
+ e.style.opacity=clamp(i-o);words.forEach((w,k)=>{const p=back(seg(t,a+k*.12,a+k*.12+.4));w.style.transform=`translateY(${(1-p)*70}px) scale(${.7+.3*p})`;});
+ e.querySelector('small').style.transform=`translateY(${(1-eo(i))*30}px)`}
+function render(t){
+ S('bg',{transform:`translate(${Math.sin(t*.6)*40}px,${Math.cos(t*.5)*40}px)`});
+ cap('c1',t,.2,2.5);cap('c2',t,2.6,4.6);cap('c3',t,4.7,8.1);
+ const intro=back(seg(t,0,.7));
+ S('cam',{transform:`translateY(${(1-eo(seg(t,0,.7)))*300}px) scale(${lerp(.9,1,intro)})`});
+ ph.update(t);
+}</script></body></html>

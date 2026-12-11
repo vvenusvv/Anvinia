@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{ const b=await chromium.launch();
+ const ctx=await b.newContext({viewport:{width:390,height:791},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:'light'});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('theme','light')}catch(e){}});
+ const p=await ctx.newPage(); const m={};
+ await p.goto('http://localhost:3100/habits',{waitUntil:'networkidle'});
+ m.chips=await p.evaluate(()=>{const cur=[...document.querySelectorAll('*')].filter(e=>e.children.length===0&&/^current$/.test(e.textContent.trim()));return cur.map(e=>{const r=e.parentElement.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})});
+ await p.goto('http://localhost:3100/knowledge/review',{waitUntil:'networkidle'});
+ const card=await p.getByText('Tap to show the answer').boundingBox(); m.tap=card;
+ await p.getByText('Tap to show the answer').click(); await p.waitForTimeout(300);
+ m.knew=await p.getByRole('button',{name:/Knew it/}).boundingBox(); m.didnt=await p.getByRole('button',{name:/Didn/}).boundingBox();
+ fs.writeFileSync(__dirname+'/assets/meta2.json',JSON.stringify(m,null,1)); console.log(JSON.stringify(m));
+ await b.close(); })();

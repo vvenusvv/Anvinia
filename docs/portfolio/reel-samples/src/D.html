@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#120d0a;font-family:Inter,"WenQuanYi Zen Hei",sans-serif;position:relative;color:#fff}
+#bg{position:absolute;inset:-300px;background:radial-gradient(circle at 30% 30%,#7a4a2a 0,transparent 40%),radial-gradient(circle at 75% 60%,#2a4a7a 0,transparent 42%),#1a120d;filter:blur(30px)}
+#frame{position:absolute;left:90px;right:90px;top:470px;bottom:640px;border:6px dashed rgba(255,255,255,.55);border-radius:40px;display:flex;align-items:center;justify-content:flex-end;padding-bottom:70px;flex-direction:column;text-align:center;gap:20px}
+#frame h2{font-size:64px;font-weight:800;letter-spacing:1px}#frame p{font-size:40px;opacity:.8;line-height:1.35;padding:0 60px}
+#term{position:absolute;right:210px;top:520px;width:240px;height:420px;border-radius:36px;background:linear-gradient(#e9e5dc,#bdb7aa);transform:rotate(8deg);box-shadow:0 40px 80px rgba(0,0,0,.5)}#term:after{content:"";position:absolute;left:30px;right:30px;top:40px;height:140px;border-radius:14px;background:#1d2a22}
+#crd{position:absolute;left:150px;top:740px;width:340px;height:210px;border-radius:26px;background:linear-gradient(135deg,#3a4050,#12141a);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+#badge{position:absolute;left:100px;top:90px;background:#ffd166;color:#1a120d;font-weight:800;font-size:34px;padding:10px 24px;border-radius:30px;letter-spacing:2px}#rec{position:absolute;right:100px;top:100px;font-size:34px;font-weight:700}#rec i{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ff3b30;margin-right:10px}
+.cap{position:absolute;left:100px;right:100px;top:200px;opacity:0}.cap span{font-family:Caladea,"WenQuanYi Zen Hei",serif;font-style:italic;font-weight:700;font-size:112px;line-height:1.05;position:relative;display:inline-block;z-index:1}.cap span:before{content:"";position:absolute;left:-10px;right:-10px;bottom:6px;height:44%;background:#ffd166;z-index:-1;transform-origin:left;transform:scaleX(var(--hl,0));opacity:.9}
+.cap span.hl{color:#1a120d}.cap small{display:block;font-size:48px;margin-top:10px;opacity:.9;letter-spacing:3px}
+.glass{position:absolute;left:70px;right:70px;border-radius:56px;background:rgba(255,255,255,.18);backdrop-filter:blur(40px);border:2px solid rgba(255,255,255,.35);padding:38px 44px;opacity:0}
+#g1{top:1320px}#g2{top:1290px}.glass .h{display:flex;align-items:center;gap:18px;font-size:34px}.glass .h i{width:56px;height:56px;border-radius:14px;background:#f4efe4;color:#1c1a16;font-family:Caladea,serif;font-style:normal;font-weight:700;font-size:42px;display:flex;align-items:center;justify-content:center;border-bottom:5px solid #9e2b25}
+.glass .t{font-size:56px;font-weight:700;margin-top:18px}.glass .s{font-size:38px;opacity:.85;margin-top:6px}.big{font-family:Caladea,serif;font-size:130px;font-weight:700;letter-spacing:-2px;line-height:1.1}
+</style></head><body><div id="bg"></div>
+<div id="frame"><h2>YOUR FOOTAGE GOES HERE</h2><p>e.g. your real card tap at a terminal, filmed vertically<br>（這裡放你拍卡的實拍片段）</p></div>
+<div id="term"></div><div id="crd"></div>
+<div id="badge">PLACEHOLDER FOOTAGE</div><div id="rec"><i id="ri"></i><span id="tc">0:00</span></div>
+<div class="cap" id="c1"><span>I just tap.</span><small>付款一拍</small></div>
+<div class="cap" id="c2"><span>It sorts it.</span><small>自動分類</small></div>
+<div class="cap" id="c3"><span class="hl">It logs itself.</span><small>自動記帳</small></div>
+<div class="glass" id="g1"><div class="h"><i>A</i><b>Anvinia</b><span style="margin-left:auto;opacity:.7">now</span></div><div class="t">Pacific Coffee · £3.80</div><div class="s" id="s1">Saved to Dining ✓</div></div>
+<div class="glass" id="g2"><div class="h"><i>A</i><b>Ledger · this month</b></div><div class="big" id="num">£1,757.95</div><div class="s">+£3.80 · Dining</div></div>
+<script src="common.js"></script><script>
+function cap(id,t,a,b,hl){const e=$(id),i=seg(t,a,a+.3),o=seg(t,b-.25,b);e.style.opacity=clamp(i-o);e.style.transform=`translateY(${(1-eo(i))*30}px)`;e.querySelector('span').style.setProperty('--hl',eo(seg(t,a+.25,a+.8)))}
+function render(t){
+ S('bg',{transform:`translate(${Math.sin(t*.7)*60}px,${Math.cos(t*.6)*60}px)`});
+ const m=eio(seg(t,.4,1.5));S('crd',{transform:`translate(${m*330}px,${-m*250}px) rotate(${-m*8}deg)`,opacity:1-seg(t,1.8,2.2)});S('term',{opacity:1-seg(t,2.0,2.5)});
+ document.querySelectorAll('#frame h2,#frame p').forEach(e=>e.style.opacity=seg(t,2.2,2.6));
+ $('tc').textContent='0:0'+Math.floor(t);S('ri',{opacity:Math.sin(t*6)>0?1:.2});
+ cap('c1',t,.2,2.5);cap('c2',t,2.6,4.4);cap('c3',t,4.6,8.1);
+ const a=eo(seg(t,2.6,3.1))*(1-seg(t,4.4,4.8));S('g1',{opacity:a,transform:`translateY(${(1-eo(seg(t,2.6,3.1)))*200}px)`});
+ const b=eo(seg(t,4.6,5.1));S('g2',{opacity:b,transform:`translateY(${(1-b)*200}px)`});
+ $('num').textContent=money(lerp(SPENT0,SPENT0+ADD,eo(seg(t,5.2,6.0))));
+}</script></body></html>
