@@ -60,7 +60,7 @@ export default async function HealthPage() {
         <Card title="Last 14 days">
           {days.length ? (
             <table className="tabular w-full text-sm">
-              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Exercise</th><th>Active kcal</th></tr></thead>
+              <thead className="muted text-left text-xs"><tr><th className="py-1">Day</th><th>Steps</th><th>Exercise</th><th>Total kcal</th></tr></thead>
               <tbody>{days.map((d) => (
                 <tr key={d.date} className="border-t border-hairline">
                   <td className="py-1.5">{formatDay(d.date, s.locale)}</td><td>{d.steps ?? "—"}</td><td>{d.exerciseMin != null ? `${d.exerciseMin} min` : "—"}</td>

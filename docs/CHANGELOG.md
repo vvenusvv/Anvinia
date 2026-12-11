@@ -8,10 +8,25 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 - **Reel style samples.** `docs/portfolio/reel-samples/` has an 8-second sample of each animation style for the Instagram, Threads and Xiaohongshu reels (A real screen with big captions, B flat motion graphics, C newspaper look, C+A mix, D real-footage hybrid with a placeholder), plus `compare-all-5-side-by-side.mp4`. All show the same moment, an Apple Pay tap logging itself to the Ledger, so the styles are easy to compare. They are throwaway samples for choosing a style; the page sources are in `src/`. No change to the app. *Action: watch the comparison clip and tell me which style (or mix) to build the full reel in.*
 - **Portfolio material.** `docs/portfolio/` now holds `anvinia-portfolio-text.md` (new summary, features, automations, product decisions and screenshot captions for your portfolio page, written to match the app as it is now) and `anvinia-screenshots.zip` (every page in light and dark: desktop screen-sized, desktop full page, and iPhone size, taken from the demo data). No change to the app. *Action: give both files to the session that updates the portfolio page. Check the lines marked **[check]** in the text, since only you know why you built it and what's next. Animations come later.*
 - **Discord and Obsidian briefing mockups.** `docs/portfolio/briefing-mockups/` has the daily briefing drawn as a Discord message and as an Obsidian note, in light and dark, built from the app's real briefing output (the raw output is saved beside them). No change to the app. *Action: replace the two briefing images on your portfolio page; the Discord ones now carry the red accent.*
+## 2026-12-11
+
+- **Big figures no longer overlap on your phone.** The figure tiles at the top of Finance (Income, Expenditure, Net, Repayments) and on Health (steps, exercise, weight, body fat, BMI) used to run into the next tile once an amount passed about 10,000.00. Now a figure keeps its full size while it fits and shrinks just enough when it's longer, down to a small minimum. If even that isn't enough, it wraps onto a second line. Short amounts look exactly as before, and the desktop layout is unchanged. No action needed.
+
+## 2026-12-04
+
+- **Health page: the calorie column is now called "Total kcal".** It was labelled "Active kcal" but, as you set it up, holds resting + active energy, so the name now says what it is. Nothing is lost: the stored values and the key the Shortcut sends (`activeKcal`) are unchanged.
+- **Why steps and calories looked too high, and how to fix it.** The Health Shortcut adds up every sample from every source, so steps recorded by both the iPhone and the Apple Watch were counted twice (about 1.9× the Health app's number). Since you don't wear the Watch every day, the recipe now reads steps from the **iPhone only**, and adds Resting Energy to Active Energy for the total. `shortcuts/README.md` §2 and the setup manual describe the rows. The server code is unchanged.
+- *Actions:* (1) In your Health Shortcut, add *Source is your iPhone* to the Steps row, add a Resting Energy row (Sum), and set `kcal` to active + resting (also in the by-hand catch-up Shortcut, 2b). (2) Re-run the by-hand Shortcut for the days you want corrected; sending a day again overwrites it. (3) Check Health → Resting Energy → Data Sources & Access and filter on a single source if more than one is listed.
+
+## 2026-12-02
+
+- **Repository tidied for going public.** The README is now a short overview, feature list and deployment summary; the decision log moved to `docs/DECISIONS.md`. Removed the developer-only files (`.claude/` tool folder, the handoff notes, old plans and specs, the improvements list and outdated screenshots), and replaced the live address, GitHub username and vault name in the docs with placeholders (`your-app.vercel.app`, `your-username`, `your-vault`). The Obsidian steps in `docs/SETUP.md` are now generic. The app is unchanged. *Action: in cron-job.org, your Shortcuts and your GitHub Actions secret, keep using your own real address.*
+- **The sign-in page and manuals no longer say how many digits the code has.** The email code is longer than 6 digits, so the login page now just says "Enter the code sent to you" (the box that showed `123456` now shows `Code`), and both manuals say "the code from the email". Signing in itself is unchanged: the app already accepted codes of 6 to 10 digits. No action needed.
+- **Two plain-language manuals.** `docs/USER-MANUAL.md` explains every page of Anvinia step by step, and `docs/SETUP-MANUAL.md` takes a complete beginner from nothing to a working copy: first a safe try-out on their own computer with demo data, then the online setup (Supabase, Vercel, scheduler) and each optional connection (Discord, Gemini, Obsidian, Gmail, Apple Calendar, iPhone Shortcuts), with troubleshooting. Both are written for readers with no technical background. The older `docs/SETUP.md` stays as the short reference. Both manuals are also ready to print or share as PDFs in `docs/pdf/` (`USER-MANUAL.pdf`, `SETUP-MANUAL.pdf`), with screenshots of the real app. *To rebuild the PDFs after editing a manual: `node scripts/build-manual-pdfs.mjs` (needs pandoc and Playwright's Chromium).* No change to the app; no action needed.
 
 ## 2026-11-30
 
-- **Handoff notes.** `handoff-anvinia.md` at the top of the repo sums up the Knowledge module work and what's left (run the SQL, check 300 s functions, try real links), so a new chat can pick up from there. No change to the app.
+- **Handoff notes** were added for picking the work up in a new chat. No change to the app.
 - **Knowledge is built.** Share a YouTube or Apple Podcasts link (or a web page, pasted text, or a PDF or text file up to 4 MB) and Anvinia makes a transcript, a summary and key points in the background. Find them on the new **Knowledge** page, and the summary is saved to your vault under `90 Anvinia/Knowledge/`. Spotify links aren't supported, because Spotify doesn't give out its audio.
 - **Check your notes.** Open a note from `30 Knowledge/` on the Knowledge page and tap Check. Each claim comes back as right, wrong or couldn't verify, with the quote or link behind it, plus the points your note missed. It checks against the source named in the note's `source:` property, or else the first link in the note, and against a Google search when there's neither or the source can't be fetched. If the source itself failed earlier, the check goes straight to a web search; Retry on the source page picks the source up again from the step that failed. The note itself only gets a `checked:` date; the results stay in Anvinia.
 - **Flashcards.** Claims you got wrong and points you missed become flashcards, as do up to 8 claims you got right, and so can key points from a source. Review them daily on the Knowledge page (1, 3, 7, 21, 60 then 120 days apart, up to 15 new cards a day). The daily briefing shows "🧠 N cards due" when there are any.
@@ -32,7 +47,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 - **Discord messages now carry the red accent.** The daily briefing, its news highlights, the weekly trends summary and habit reminders all show the same deep red (#9E2B25) side bar as the app, instead of the old blue. The wording is unchanged. No action needed.
 - **New look: Anvinia is now laid out like a newspaper.** Warm paper, black ink rules, headings in Cambria (or its twin Caladea on iPhone and Mac) and a single deep-red accent, in light and dark. Home is now the **Front page**: the Anvinia nameplate, your headline "Eventually it will be good enough, and next time will be even better", a short summary of the day written from your own data (events, tasks, what's next, overdue, money going out, habits), weather, clock and the briefing status, then numbered columns for the Timetable, the Ledger (this month's spending by category and what comes out next) and Habits & body (check-ins, steps, weight and your goal of the year), the projects on your desk and the news. On a computer the blue sidebar is replaced by section links under the nameplate, with the light/dark switch beside it; on the phone the tab bar starts with Front page. Every other page uses the new headings, figures and buttons; nothing about your data changed. No action needed.
-- **Knowledge module planned (nothing changes in the app yet).** Agreed design: share a YouTube or Apple Podcasts link (or paste text, or upload a PDF) and get a transcript, summary and key points in Anvinia and Obsidian; tap Check on a note in `30 Knowledge/` to see which claims are right, wrong or missing, checked against the source or a Google search; daily flashcard review with a "🧠 cards due" line in the briefing. Design: `docs/superpowers/specs/2026-11-26-knowledge-design.md`; build plan: `docs/superpowers/plans/2026-11-26-knowledge.md`. No action needed until it's built.
+- **Knowledge module planned (nothing changes in the app yet).** Agreed design: share a YouTube or Apple Podcasts link (or paste text, or upload a PDF) and get a transcript, summary and key points in Anvinia and Obsidian; tap Check on a note in `30 Knowledge/` to see which claims are right, wrong or missing, checked against the source or a Google search; daily flashcard review with a "🧠 cards due" line in the briefing.. No action needed until it's built.
 
 ## 2026-11-25
 
@@ -72,8 +87,8 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 ## 2026-11-18
 
 - **Portfolio pack.** The demo data (`npm run db:seed`) now fills every module with made-up London/GBP data: two cards, foreign-currency spending, habit streaks, 14 days of health and body data, news and a sent briefing. Used to produce the portfolio screenshots and write-up (shared as a zip, not stored in the repo). Also fixed two out-of-date labels: the Settings scheduler row now says cron-job.org every 15 min, and the dashboard's "waiting" note says every 15 minutes.
-- **Obsidian vault is live on the Mac and iPhone**, synced through the private `obsidian-vault` repo with the Obsidian Git plugin. Folders: `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `90 Anvinia/Daily Briefings`, `Templates`, `Attachments`. Setup steps are in `docs/SETUP.md` §5. *Two GitHub tokens (Vercel's and the devices') expire in a year: renew them before then.*
-- **Briefings now save to Obsidian.** Each morning's briefing is also saved as a Markdown file in the private `obsidian-vault` repo, under `90 Anvinia/Daily Briefings/`. Next step: connect the vault to Obsidian on the Mac and iPhone.
+- **Obsidian vault is live on the Mac and iPhone**, synced through the private `your-vault` repo with the Obsidian Git plugin. Folders: `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `90 Anvinia/Daily Briefings`, `Templates`, `Attachments`. Setup steps are in `docs/SETUP.md` §5. *Two GitHub tokens (Vercel's and the devices') expire in a year: renew them before then.*
+- **Briefings now save to Obsidian.** Each morning's briefing is also saved as a Markdown file in the private `your-vault` repo, under `90 Anvinia/Daily Briefings/`. Next step: connect the vault to Obsidian on the Mac and iPhone.
 - **News arrives an hour before the briefing** (06:30 for a 07:30 briefing) instead of just after midnight, so it's fresher. Until then the dashboard shows no news for the day.
 - **Removed the hidden Claude news option.** Gemini is the only AI for news summaries now. No action needed.
 - **Database tidy-up.** Removed the leftovers of features already taken out: statement uploads, the fixed-cost flag and Apple Reminders sync. *Action: once Vercel shows the new deployment as Ready, run `docs/migrations/2026-11-18-cleanup.sql` in the Supabase SQL editor. This permanently deletes that unused data.*
@@ -89,7 +104,7 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-17
 
-- **Renamed to Anvinia**, moved to `anvinia.vercel.app` and the `vvenusvv/Anvinia` repo. New favicon and home-screen icons.
+- **Renamed to Anvinia**. New favicon and home-screen icons.
 - **Credit cards:** add cards with their own statement and payment-due days; link transactions, instalments and subscriptions to a card; see the current cycle and last statement totals. Card payments appear in the timetable and briefing.
 - **Editing:** transactions, instalments and subscriptions can be edited.
 - **Currency per item:** transactions, instalments and subscriptions each have a currency; totals convert to the Settings currency at the daily rate (open.er-api.com).
@@ -103,13 +118,13 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-11-16
 
-- **Redesign:** the dashboard became a "printed timetable" (yellow shell, ruled panels), with a recorded design system (`DESIGN.md`).
-- Added the ui-ux-pro-max and Impeccable design skills, and a list of suggested improvements (`docs/IMPROVEMENTS.md`).
+- **Redesign:** the dashboard became a "printed timetable" (yellow shell, ruled panels), with a recorded design system.
+- Added design skills and a list of suggested improvements.
 
 ## 2026-11-15
 
 - **Deployed** on Vercel (Tokyo) with Supabase; GitHub Actions scheduler turned on.
-- **Sign in with a 6-digit email code** (works in the home-screen app and any browser).
+- **Sign in with an email code** (works in the home-screen app and any browser).
 - News is fetched every morning.
 - Fixes for pages hanging in production: weather streams in with a fallback provider, and the database connection was made reliable. Added `/api/health` diagnostics and an error page.
 

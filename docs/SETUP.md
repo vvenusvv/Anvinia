@@ -31,7 +31,7 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 4. **Test it:** Actions → Scheduler → *Run workflow* → `briefing-dry` returns the briefing without sending it, and `briefing` sends it now.
 
 5. **Main trigger: cron-job.org.** GitHub delays or skips scheduled runs (in practice only 2–4 runs a day), so it is only the backup. At cron-job.org → *Create cronjob*:
-   - URL `https://anvinia.vercel.app/api/cron/tick`, every 15 minutes
+   - URL `https://your-app.vercel.app/api/cron/tick`, every 15 minutes
    - Advanced: method **POST**, header `Authorization` = `Bearer <CRON_SECRET>`, notify on failure
    - *Test run* should return `{"today":…}`. Each briefing and reminder is sent only once, whichever trigger runs first.
 
@@ -59,15 +59,15 @@ Roughly 30–45 minutes. Each integration is optional, and the Settings page sho
 
 *Mac*
 1. Terminal: `xcode-select --install` (installs Git).
-2. `git clone https://github.com/vvenusvv/obsidian-vault.git ~/Documents/obsidian-vault`. Username `vvenusvv`, password = the device token (saved in Keychain).
-3. `printf '.obsidian/workspace.json\n.obsidian/workspace-mobile.json\n.DS_Store\n.trash/\n' > ~/Documents/obsidian-vault/.gitignore`
-4. Obsidian → Open folder as vault → `Documents/obsidian-vault`. Create the folders `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `Templates`, `Attachments`, each with at least one note (Git doesn't sync empty folders).
+2. `git clone https://github.com/your-username/your-vault.git ~/Documents/your-vault`. Username `your-username`, password = the device token (saved in Keychain).
+3. `printf '.obsidian/workspace.json\n.obsidian/workspace-mobile.json\n.DS_Store\n.trash/\n' > ~/Documents/your-vault/.gitignore`
+4. Obsidian → Open folder as vault → `Documents/your-vault`. Create the folders `00 Inbox`, `01 Daily`, `10 Projects`, `30 Knowledge`, `40 Archive`, `Templates`, `Attachments`, each with at least one note (Git doesn't sync empty folders).
 5. Settings: new notes → `00 Inbox`, attachments → `Attachments`, Daily notes → `01 Daily`, Templates → `Templates`.
 6. Community plugins → **Git** (Vinzent) → auto commit-and-sync every 10 min, pull on startup. Run *Git: Commit-and-sync* once.
 
 *iPhone*
-1. Obsidian → new vault `obsidian-vault` with **iCloud off**.
-2. Community plugins → **Git**. Authentication: username `vvenusvv`, token = the device token.
+1. Obsidian → new vault `your-vault` with **iCloud off**.
+2. Community plugins → **Git**. Authentication: username `your-username`, token = the device token.
 3. Command palette → *Git: Clone an existing remote repo* → the repo URL → Vault Root → contains `.obsidian`: Yes. Restart Obsidian.
 4. Turn on pull on startup and a 10-minute auto commit-and-sync. (It syncs only while Obsidian is open.)
 
