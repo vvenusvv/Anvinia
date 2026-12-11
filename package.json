@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "health:import": "tsx scripts/import-health-xml.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.16",

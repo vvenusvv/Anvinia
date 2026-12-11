@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#f4efe4;color:#1c1a16;font-family:Caladea,Cambria,"WenQuanYi Zen Hei",serif;position:relative}
+#grain{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(#000 1px,transparent 1px);background-size:7px 7px}
+.rule{position:absolute;left:70px;height:0;border-top:3px solid #1c1a16;width:0}.rule.d{border-top:9px double #1c1a16}
+#mast{position:absolute;top:92px;width:100%;text-align:center;font-weight:700;font-size:92px;letter-spacing:-1px;line-height:1}
+.cap{position:absolute;left:0;width:100%;top:285px;text-align:center;opacity:0}.cap b{display:inline-block;font-size:118px;font-weight:700;letter-spacing:-2px;line-height:1.02;margin:0 12px}.cap em{color:#9e2b25;font-weight:700}.cap small{display:block;font-size:50px;margin-top:6px;letter-spacing:4px;color:#4a4539}
+#cam{position:absolute;left:236px;top:560px;width:760px;height:1560px;transform-origin:0 0;transform:scale(.8)}
+#stamp{position:absolute;right:70px;top:1500px;border:10px solid #9e2b25;color:#9e2b25;font-family:Inter,sans-serif;font-weight:900;font-size:70px;letter-spacing:8px;padding:6px 24px;border-radius:10px;opacity:0;background:rgba(244,239,228,.92)}
+#foot{position:absolute;bottom:34px;width:100%;text-align:center;font-style:italic;font-size:34px;color:#5b5547;opacity:0}
+</style></head><body><div id="grain"></div>
+<div class="rule" id="r1" style="top:70px"></div><div id="mast">Anvinia</div><div class="rule d" id="r2" style="top:210px"></div>
+<div class="cap" id="c1"><b>Tap</b><b>to</b><b>pay.</b><small>付款一拍</small></div>
+<div class="cap" id="c2"><b>Pick</b><b>a</b><b>category.</b><small>選個分類</small></div>
+<div class="cap" id="c3"><b>It&nbsp;logs</b><b><em>itself.</em></b><small>自動記帳</small></div>
+<div id="cam" data-scale="0.8"></div><div id="stamp">LOGGED</div><div id="foot">The daily paper of one life</div>
+<script src="common.js"></script><script>
+const ph=buildPhone($('cam'));
+function cap(id,t,a,b){const e=$(id),i=seg(t,a,a+.35),o=seg(t,b-.3,b);e.style.opacity=clamp(i-o);
+ e.querySelectorAll('b').forEach((w,k)=>{const p=back(seg(t,a+k*.12,a+k*.12+.4));w.style.transform=`translateY(${(1-p)*60}px)`});}
+function render(t){
+ S('r1',{width:eo(seg(t,0,.6))*940+'px'});S('r2',{width:eo(seg(t,.1,.7))*940+'px'});
+ cap('c1',t,.3,2.5);cap('c2',t,2.6,4.6);cap('c3',t,4.7,8.1);
+ const p=eo(seg(t,0,.8));S('cam',{transform:`translateY(${(1-p)*260}px) scale(.8)`,opacity:p});
+ ph.update(t,{wipe:true});
+ const st=seg(t,5.9,6.2);S('stamp',{opacity:st>0?1:0,transform:`rotate(-9deg) scale(${lerp(2.6,1,eo(st))})`});
+ S('foot',{opacity:seg(t,6.9,7.4)});
+}</script></body></html>

@@ -140,6 +140,28 @@ Sends the same six values as recipe 2, for a day you pick. If you just tap **Don
 
 8. **Show Notification** with *Contents of URL* (optional). The reply looks like `{"ok":true,"date":"2026-11-22","saved":["steps","activeKcal","exerciseMin"]}`.
 
+## 2c. Apple Health → your whole history at once (from a computer)
+
+Not a Shortcut: a one-off import of every past day from the Health app's export, run on a computer.
+
+1. On the iPhone: **Health → your picture (top right) → Export All Health Data → Export**, and send the zip to your computer (AirDrop works). A few years of Watch data can be several GB.
+2. Unzip it. You need `apple_health_export/export.xml`.
+3. In the Anvinia folder (after `npm install`), with `APP_URL` and `INGEST_TOKEN` set (in `.env.local` or the shell), look first:
+
+   ```sh
+   npm run health:import -- ~/Downloads/apple_health_export/export.xml --dry-run > days.tsv
+   ```
+
+   It prints one line per day (date, source, steps, exercise minutes, total kcal, weight, body fat, BMI) and sends nothing.
+4. Then send it: the same command without `--dry-run`. Add `--from 2024-01-01` and/or `--to 2024-12-31` for only some days, `--no-body` to leave weight, body fat and BMI out, or `--url https://…` instead of `APP_URL`.
+
+How each day is worked out:
+- **One device per day.** Steps, exercise minutes and active + resting energy all come from whichever device recorded more steps that day, the Watch or the iPhone. A day you wore the Watch takes the Watch; a day without it (or with it on for only an hour) takes the iPhone. If the chosen device has no figure for something (the iPhone records no exercise minutes), the other device's figure is used. Other apps' activity is left out, and the script lists them.
+- **Total kcal** is active + resting, as in recipe 2.
+- **Weight, body fat and BMI** are the day's latest reading from any source (e.g. your scale's app).
+- **The day** is the local date the record started on, in the time zone you were in.
+- It sends the same fields as recipe 2 to `/api/ingest/health`, 400 days per request. A day sent again is overwritten, and fields with no data that day are left as they are, so re-running is safe. The nightly Shortcut still reads steps from the iPhone only, so a Watch day imported here can show more steps than it would have from the Shortcut.
+
 ## 3. Share to Anvinia Knowledge (Share Sheet)
 
 Share a YouTube video, an Apple Podcasts episode, a web page or a piece of text to Anvinia, and it makes a transcript, summary and key points in the background. Spotify links aren't supported. Files (PDF or text, up to 4 MB) are uploaded from the Knowledge page, not from here.
