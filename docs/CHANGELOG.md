@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-11
+
+- **Big figures no longer overlap on your phone.** The figure tiles at the top of Finance (Income, Expenditure, Net, Repayments) and on Health (steps, exercise, weight, body fat, BMI) used to run into the next tile once an amount passed about 10,000.00. Now a figure keeps its full size while it fits and shrinks just enough when it's longer, down to a small minimum. If even that isn't enough, it wraps onto a second line. Short amounts look exactly as before, and the desktop layout is unchanged. No action needed.
+
 ## 2026-12-04
 
 - **Health page: the calorie column is now called "Total kcal".** It was labelled "Active kcal" but, as you set it up, holds resting + active energy, so the name now says what it is. Nothing is lost: the stored values and the key the Shortcut sends (`activeKcal`) are unchanged.

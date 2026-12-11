@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /** A newspaper section: 2px ink rule, a numbered serif title, one action on the right. */
 export function Card({ title, icon, action, children, className = "", href }: {
@@ -38,10 +38,12 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 export function Stat({ label, value, tone, hint }: { label: string; value: ReactNode; tone?: "income" | "expense"; hint?: ReactNode }) {
   const color = tone === "income" ? "text-income" : tone === "expense" ? "text-expense" : "";
+  // Long figures (e.g. HK$12,345.67 in a half-width phone tile) shrink to fit; see .stat-value.
+  const len = typeof value === "string" || typeof value === "number" ? String(value).length : undefined;
   return (
-    <div className="border-t border-ink pt-2">
+    <div className="stat border-t border-ink pt-2">
       <div className="text-xs font-bold">{label}</div>
-      <div className={`tabular font-serif text-3xl leading-tight font-bold ${color}`}>{value}</div>
+      <div className={`stat-value tabular font-serif leading-tight font-bold ${color}`} style={len ? ({ "--len": len } as CSSProperties) : undefined}>{value}</div>
       {hint && <div className="muted mt-0.5 text-xs">{hint}</div>}
     </div>
   );
