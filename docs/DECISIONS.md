@@ -4,6 +4,7 @@ Why things are the way they are, newest decisions mixed in by date.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-11 | Stat tile figures size themselves to the tile width and character count (CSS container units, 16–30px), wrapping as a last resort | a fixed 30px figure overflowed half-width phone tiles past ~10,000.00; shrinking every figure would have made short amounts smaller for no reason |
 | 2026-12-04 | Health Shortcut reads steps from the iPhone only; the calorie column is "Total kcal" (resting + active) but keeps the `activeKcal` column and API key | the Watch isn't worn daily and summing all sources counted steps twice (~1.9×); renaming the column would need a migration and break the existing Shortcut for no gain |
 | 2026-12-02 | README cut to overview, features and deployment; decision log moved here; developer-only files and personal addresses removed before making the repo public | a public repo should be short to read and carry no personal details; history was scanned and held no secrets |
 | 2026-11-17 | Vercel + Supabase Postgres; Gmail read-only | owner's call |

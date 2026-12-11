@@ -7,7 +7,7 @@ A private, single-user personal dashboard laid out like a newspaper. It gathers 
 - **Front page:** a summary of your day with weather, a timetable of events, tasks and bills, spending, habits and news
 - **Projects and Achievements:** checklists with due dates, and yearly goals you tick or count towards
 - **Notes:** plain-text notes that save as you type, with pinned notes, search and checklists
-- **Finance:** income and spending by month and category, subscriptions, instalments, credit cards, multiple currencies, and Apple Pay purchases logged by an iOS Shortcut
+- **Finance:** income and spending by month and category, subscriptions, instalments, credit cards, multiple currencies, and Apple Pay purchases logged by an iOS Shortcut; large totals shrink to fit on a phone instead of overlapping
 - **Habits:** daily check-ins, streaks and Discord reminders
 - **Health:** weight, exercise, steps, total calories (resting + active) and body trends from Apple Health, via an iOS Shortcut (steps are read from the iPhone only, to avoid double counting with the Watch)
 - **Insights:** daily news from your RSS feeds, summarised by Gemini, plus a weekly AI and tech-tools summary
