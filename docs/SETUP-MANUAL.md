@@ -490,6 +490,8 @@ Then add the other fields for that recipe. All the exact details, with tables fo
 
 ⚠️ Health data is locked when your phone is locked. If your phone is locked at 23:30 the numbers may be missing. Pick a time when you usually still use your phone.
 
+💡 **Want your past days too?** The Shortcut only sends one day at a time. To fill in years of history at once, export your data from the Health app and run the importer on a computer: see `shortcuts/README.md` §2c.
+
 #### Apple Pay purchases → Finance
 1. **Shortcuts → Automation → + → Transaction** (*When I tap any card*). Choose your cards, then **Run Immediately**.
 2. Add **Get Contents of URL**: `https://YOUR-ADDRESS/api/ingest/transaction`, with `token`, `amount`, `merchant` and `name` from **Shortcut Input**.

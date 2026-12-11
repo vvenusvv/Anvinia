@@ -2,6 +2,11 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-11
+
+- **Import your whole Health history in one go.** Export your data from the iPhone's Health app, unzip it on your computer and run `npm run health:import -- path/to/export.xml`. Every past day gets steps, exercise minutes, total kcal (active + resting), weight, body fat and BMI on the Health page. Each day's activity comes from one device, whichever recorded more steps (the Watch on days you wore it, the iPhone otherwise), so nothing is counted twice. Add `--dry-run` to see the days first without sending anything, and `--from` / `--to` to limit the dates. Big exports are fine (about 12 seconds per GB in testing). A day sent again is overwritten, so it's safe to re-run. Steps are in `shortcuts/README.md` §2c.
+- *Action:* none needed for the app. To use it, set `APP_URL` and `INGEST_TOKEN` in `.env.local` on your computer, then do a dry run first.
+
 ## 2026-12-04
 
 - **Health page: the calorie column is now called "Total kcal".** It was labelled "Active kcal" but, as you set it up, holds resting + active energy, so the name now says what it is. Nothing is lost: the stored values and the key the Shortcut sends (`activeKcal`) are unchanged.
