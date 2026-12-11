@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-11
+
+- **Import your whole Health history in one go.** Export your data from the iPhone's Health app, unzip it on your computer and run `npm run health:import -- path/to/export.xml`. Every past day gets steps, exercise minutes, total kcal (active + resting), weight, body fat and BMI on the Health page. Each day's activity comes from one device, whichever recorded more steps (the Watch on days you wore it, the iPhone otherwise), so nothing is counted twice. Add `--dry-run` to see the days first without sending anything, and `--from` / `--to` to limit the dates. Big exports are fine (about 12 seconds per GB in testing). A day sent again is overwritten, so it's safe to re-run. Steps are in `shortcuts/README.md` §2c.
+- *Action:* none needed for the app. To use it, set `APP_URL` and `INGEST_TOKEN` in `.env.local` on your computer, then do a dry run first.
 ## 2026-11-30 (portfolio)
 
 - **Reels ready to post.** `docs/portfolio/reels/` has the Anvinia reels in two versions: Instagram and Threads (English on top, Traditional Chinese below) and Xiaohongshu (Simplified Chinese on top, English below). Each has a 41-second full reel (logo intro, nine shots, end card on "Anvinia"), four short clips (spending, habits, health, knowledge) and cover images (full and 3:4 for the profile grid). They use light mode and the app's real screens from the demo data, with the captions you confirmed. No change to the app. *Actions: add trending audio inside each app (the videos are silent); post the 9:16 cover or pick a frame in the app.*
