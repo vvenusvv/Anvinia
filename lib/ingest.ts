@@ -36,7 +36,15 @@ const HealthDay = z.object({
   weightKg: optionalDecimal, bmi: optionalDecimal,
   bodyFatPct: optionalDecimal.transform((v) => (v != null && v > 0 && v <= 1 ? v * 100 : v)), // Shortcuts may send 0.213 for 21.3 %
 });
+/** Per-device figures from the nightly Shortcut; the route keeps the device with more steps (see pickSource). */
+const deviceFields = {
+  watchSteps: optionalInt, iphoneSteps: optionalInt,
+  watchExerciseMin: optionalInt, iphoneExerciseMin: optionalInt,
+  watchActiveKcal: optionalInt, iphoneActiveKcal: optionalInt,
+  watchRestingKcal: optionalInt, iphoneRestingKcal: optionalInt,
+};
 export const HealthBody = HealthDay.extend({
+  ...deviceFields,
   date: isoDate.optional(),
   days: z.array(HealthDay.extend({ date: isoDate })).max(400).optional(), // one-off catch-up of past days
 });

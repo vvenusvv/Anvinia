@@ -482,10 +482,11 @@ Then add the other fields for that recipe. All the exact details, with tables fo
 
 #### Health (steps, exercise, weight) every night
 1. Open the **Shortcuts** app → **Automation** → **+** → **Time of Day** → `23:30`, **Daily**, **Run Immediately**.
-2. Add seven **Find Health Samples** actions: Steps, Exercise Minutes, Active Energy, Resting Energy, Weight, Body Fat Percentage, Body Mass Index. Each with **Start Date is today**. For Steps, also add the filter **Source is** your iPhone (otherwise the iPhone and the Watch are both counted and the total comes out about double). Add up Steps, Exercise Minutes, Active Energy and Resting Energy with **Calculate Statistics → Sum**, then add the two energy sums together (**Calculate** → add) for the total calories. For the last three, choose **Latest First, Limit 1**.
+2. Add **Find Health Samples** actions, each with **Start Date is today**. For Steps, Exercise Minutes, Active Energy and Resting Energy add **two** each: one with the filter **Source is** your Apple Watch and one with **Source is** your iPhone (the names listed in Health → Browse → Steps → Data Sources & Access; the iPhone's may be an emoji). Add up each of those eight with **Calculate Statistics → Sum**. Then one each for Weight, Body Fat Percentage and Body Mass Index with **Latest First, Limit 1**.
 3. Add **Get Contents of URL**:
    - URL: `https://YOUR-ADDRESS/api/ingest/health`
-   - Fields: `token`, `steps`, `exerciseMin`, `activeKcal`, `weightKg`, `bodyFatPct`, `bmi`
+   - Fields: `token`, `watchSteps`, `iphoneSteps`, `watchExerciseMin`, `iphoneExerciseMin`, `watchActiveKcal`, `iphoneActiveKcal`, `watchRestingKcal`, `iphoneRestingKcal`, `weightKg`, `bodyFatPct`, `bmi`
+   - Anvinia keeps whichever device recorded more steps that day (the Watch when you wore it, the iPhone when you didn't), so nothing is counted twice, and adds active + resting energy for the total calories.
 4. For weight, body fat and BMI, connect your smart scale's app to Apple Health.
 
 ⚠️ Health data is locked when your phone is locked. If your phone is locked at 23:30 the numbers may be missing. Pick a time when you usually still use your phone.

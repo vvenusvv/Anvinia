@@ -181,3 +181,32 @@ export function batches<T>(rows: T[], size = 400): T[][] {
   for (let i = 0; i < rows.length; i += size) out.push(rows.slice(i, i + size));
   return out;
 }
+
+type DeviceBody = Partial<Record<`${Source}${"Steps" | "ExerciseMin" | "ActiveKcal" | "RestingKcal"}`, number | null>>;
+
+/**
+ * Picks one device's day from the nightly Shortcut's per-device figures, with the importer's rule.
+ * Returns null when no per-device figure was sent (an older Shortcut), so the plain fields are used.
+ */
+export function pickFromDevices(b: DeviceBody): { source: Source; steps: number | null; exerciseMin: number | null; activeKcal: number | null } | null {
+  const sums: Record<Source, Sums> = { watch: {}, iphone: {} };
+  const keys: [Metric, string][] = [["steps", "Steps"], ["exerciseMin", "ExerciseMin"], ["activeKcal", "ActiveKcal"], ["restingKcal", "RestingKcal"]];
+  let any = false;
+  for (const src of ["watch", "iphone"] as const) {
+    for (const [metric, suffix] of keys) {
+      const v = b[`${src}${suffix}` as keyof DeviceBody];
+      if (v != null) { sums[src][metric] = v; any = true; }
+    }
+  }
+  if (!any) return null;
+  const src = pickSource(sums);
+  const other: Source = src === "watch" ? "iphone" : "watch";
+  const get = (m: Metric) => sums[src][m] ?? sums[other][m];
+  const active = get("activeKcal"), resting = get("restingKcal");
+  return {
+    source: src,
+    steps: round(get("steps")),
+    exerciseMin: round(get("exerciseMin")),
+    activeKcal: active == null && resting == null ? null : Math.round((active ?? 0) + (resting ?? 0)),
+  };
+}

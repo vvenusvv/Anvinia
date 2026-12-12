@@ -79,36 +79,52 @@ Duplicates (the same purchase sent twice within the same minute) are ignored. Th
 
 ## 2. Apple Health → Health page (steps, exercise minutes, total kcal, weight, body fat, BMI)
 
-**Sources:** steps come from the **iPhone only**, so the days you don't wear the Apple Watch still count and the Watch's copy of the same steps isn't added on top. Exercise minutes and active energy only exist when the Watch is worn. For the smart scale, let its app (e.g. Mi Fitness) write weight, body fat and BMI to Apple Health.
+**Sources:** each night the Shortcut sends the Watch's and the iPhone's numbers side by side, and the app keeps one device for the day: **whichever recorded more steps**, the same rule as the history importer (§2c). A day you wore the Watch takes the Watch; a day without it (or with it on for only an hour) takes the iPhone. If the chosen device has no figure for something, the other device's figure is used. For the smart scale, let its app (e.g. Mi Fitness) write weight, body fat and BMI to Apple Health.
 
-**Why one source:** the Health app shows one number per time slice by picking a source. *Find Health Samples → Calculate Statistics → Sum* adds every sample from every source, so with iPhone and Watch both recording, steps came out about 1.9× what Health shows. Check Health → Browse → Steps → Data Sources & Access to see yours.
+**Why not add everything up:** the Health app shows one number per time slice by picking a source. *Find Health Samples → Calculate Statistics → Sum* adds every sample from every source, so with iPhone and Watch both recording, steps came out about 1.9× what Health shows. Filtering each find to one source avoids that.
+
+**Your two source names.** In the Health app, open Browse → Steps → Data Sources & Access. The Watch is listed by its name (e.g. *Alex's Apple Watch*) and the iPhone by the phone's name, which can be an emoji such as 🧝. Those are the two names you pick in the **Source** filter below.
 
 **Trigger:** Automation → **Time of Day** 23:30 daily → *Run Immediately*.
 
-**Actions** (each "Find Health Samples" is followed by the step shown, then **Set Variable**):
+**Actions.** Each row is one **Find Health Samples** action with *Start Date is today*, plus the filter shown, then the step shown, then **Set Variable** with the name in the first column. To add the Source filter: tap **Add Filter**, change the new filter's first word to **Source**, tap the value and pick the device from the list.
 
 | Variable | Find Health Samples where… | Then |
 |---|---|---|
-| `steps` | Type *Steps*, Start Date *is today*, **Source is *your iPhone*** | Calculate Statistics → Sum |
-| `exercise` | Type *運動分鐘 (Exercise Minutes)*, Start Date *is today* | Calculate Statistics → Sum |
-| `active` | Type *Active Energy*, Start Date *is today* | Calculate Statistics → Sum |
-| `resting` | Type *Resting Energy*, Start Date *is today*, Source *is your iPhone* (or whichever single source shows in Health) | Calculate Statistics → Sum |
-| `kcal` | **Calculate**: `active` + `resting` | (none) |
-| `weight` | Type *Weight*, Start Date *is today*, Latest First, Limit 1 | (none) |
-| `fat` | Type *Body Fat Percentage*, Start Date *is today*, Latest First, Limit 1 | (none) |
-| `bmi` | Type *Body Mass Index*, Start Date *is today*, Latest First, Limit 1 | (none) |
+| `watchSteps` | Type *Steps*, **Source is *your Watch*** | Calculate Statistics → Sum |
+| `iphoneSteps` | Type *Steps*, **Source is *your iPhone*** | Calculate Statistics → Sum |
+| `watchExercise` | Type *運動分鐘 (Exercise Minutes)*, Source is *your Watch* | Calculate Statistics → Sum |
+| `iphoneExercise` | Type *運動分鐘 (Exercise Minutes)*, Source is *your iPhone* | Calculate Statistics → Sum |
+| `watchActive` | Type *Active Energy*, Source is *your Watch* | Calculate Statistics → Sum |
+| `iphoneActive` | Type *Active Energy*, Source is *your iPhone* | Calculate Statistics → Sum |
+| `watchResting` | Type *Resting Energy*, Source is *your Watch* | Calculate Statistics → Sum |
+| `iphoneResting` | Type *Resting Energy*, Source is *your iPhone* | Calculate Statistics → Sum |
+| `weight` | Type *Weight*, Latest First, Limit 1 | (none) |
+| `fat` | Type *Body Fat Percentage*, Latest First, Limit 1 | (none) |
+| `bmi` | Type *Body Mass Index*, Latest First, Limit 1 | (none) |
+
+Quickest way to build it: make the Watch row, then long-press it → **Duplicate**, and change only the Source on the copy. No **Calculate** step for total kcal any more: the app adds active + resting for the chosen device itself.
 
 Last action, **Get Contents of URL** `https://your-app.vercel.app/api/ingest/health`, POST, JSON body:
 
 | Key | Type | Value |
 |---|---|---|
 | `token` | Text | your `INGEST_TOKEN` |
-| `steps` | Number | steps |
-| `exerciseMin` | Number | exercise |
-| `activeKcal` | Number | kcal (the total: resting + active; the key name is kept so old Shortcuts keep working) |
+| `watchSteps` | Number | watchSteps |
+| `iphoneSteps` | Number | iphoneSteps |
+| `watchExerciseMin` | Number | watchExercise |
+| `iphoneExerciseMin` | Number | iphoneExercise |
+| `watchActiveKcal` | Number | watchActive |
+| `iphoneActiveKcal` | Number | iphoneActive |
+| `watchRestingKcal` | Number | watchResting |
+| `iphoneRestingKcal` | Number | iphoneResting |
 | `weightKg` | Number | weight |
 | `bodyFatPct` | Number | fat |
 | `bmi` | Number | bmi |
+
+The reply says which device was kept, e.g. `{"ok":true,"date":"2026-12-12","source":"watch","saved":["steps","activeKcal","exerciseMin"]}`. Add **Show Notification** with *Contents of URL* if you want to see it.
+
+**Older single-source Shortcut.** Sending plain `steps`, `exerciseMin` and `activeKcal` (the total: resting + active) still works and is saved as sent. If a request has both kinds, the per-device fields win.
 
 Notes:
 - Numbers may be sent as text; units like "kg" or "%" are stripped. Body fat as 0.213 or 21.3 both mean 21.3 %.
@@ -123,7 +139,7 @@ Notes:
 
 ## 2b. Apple Health → send a chosen day (by hand)
 
-Sends the same six values as recipe 2, for a day you pick. If you just tap **Done**, it sends yesterday. Sending a day again overwrites it, so it's safe to re-run.
+Sends the same values as recipe 2, for a day you pick. If you just tap **Done**, it sends yesterday. Sending a day again overwrites it, so it's safe to re-run.
 
 **Actions:**
 1. **Adjust Date**: subtract 1 day from *Current Date* → Set Variable `yesterday`.
@@ -131,14 +147,14 @@ Sends the same six values as recipe 2, for a day you pick. If you just tap **Don
 3. **Format Date**: *Provided Input*, Date Format *Custom* `yyyy-MM-dd`, Time Format *None* → Set Variable `day`.
 4. **Date**: type `day` then ` 00:00` → Set Variable `start`.
 5. **Date**: type `day` then ` 23:59:59` → Set Variable `end`.
-6. The six **Find Health Samples** rows from recipe 2, with **Start Date *is between* `start` and `end`** instead of *is today*.
+6. The eleven **Find Health Samples** rows from recipe 2 (with the same Source filters), with **Start Date *is between* `start` and `end`** instead of *is today*.
 7. **Get Contents of URL**: the same as recipe 2, plus one more key:
 
    | Key | Type | Value |
    |---|---|---|
    | `date` | Text | `day` |
 
-8. **Show Notification** with *Contents of URL* (optional). The reply looks like `{"ok":true,"date":"2026-11-22","saved":["steps","activeKcal","exerciseMin"]}`.
+8. **Show Notification** with *Contents of URL* (optional). The reply looks like `{"ok":true,"date":"2026-11-22","source":"iphone","saved":["steps","activeKcal","exerciseMin"]}`.
 
 ## 2c. Apple Health → your whole history at once (from a computer)
 
@@ -160,7 +176,7 @@ How each day is worked out:
 - **Total kcal** is active + resting, as in recipe 2.
 - **Weight, body fat and BMI** are the day's latest reading from any source (e.g. your scale's app).
 - **The day** is the local date the record started on, in the time zone you were in.
-- It sends the same fields as recipe 2 to `/api/ingest/health`, 400 days per request. A day sent again is overwritten, and fields with no data that day are left as they are, so re-running is safe. The nightly Shortcut still reads steps from the iPhone only, so a Watch day imported here can show more steps than it would have from the Shortcut.
+- It sends the same fields as recipe 2 to `/api/ingest/health`, 400 days per request. A day sent again is overwritten, and fields with no data that day are left as they are, so re-running is safe. The nightly Shortcut (recipe 2) uses the same one-device rule, so imported days and new days match.
 
 ## 3. Share to Anvinia Knowledge (Share Sheet)
 

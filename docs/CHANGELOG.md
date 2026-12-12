@@ -4,6 +4,8 @@ What changed, newest first. Each entry says what you can now do (or what was fix
 
 ## 2026-12-12
 
+- **The nightly Health Shortcut now lets the app pick the device.** Instead of reading steps from the iPhone only, the Shortcut can send the Watch's and the iPhone's steps, exercise minutes, active energy and resting energy side by side. Anvinia keeps whichever device recorded more steps that day, exactly like the history importer, so a Watch day counts the Watch's steps and a day without it counts the iPhone's, with nothing added twice. The reply says which one it kept (`"source":"watch"` or `"iphone"`). Your current Shortcut keeps working unchanged until you switch.
+- *Action:* edit the Health Shortcut (and the by-hand one, 2b) as in `shortcuts/README.md` §2: four pairs of Find Health Samples filtered by Source (Watch / iPhone), and the new field names in Get Contents of URL. No database change.
 - **Health importer: exercise minutes your iPhone records on its own are no longer dropped.** Newer iPhones write exercise minutes without saying which device they came from, only the phone's name. The importer now looks up which device that name belongs to from its other records, so those minutes count as the iPhone's. In the dry run on your real export (2,278 days, 2020-09-08 to 2026-12-12; 754 days from the Watch and 1,524 from the iPhone), 115 minutes on late-October days are now kept; only 2 records from the Fitness app are still left out. No action needed beyond the import itself.
 
 ## 2026-12-11
