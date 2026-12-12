@@ -2,6 +2,10 @@
 
 What changed, newest first. Each entry says what you can now do (or what was fixed) and any step you need to take.
 
+## 2026-12-12
+
+- **Health importer: exercise minutes your iPhone records on its own are no longer dropped.** Newer iPhones write exercise minutes without saying which device they came from, only the phone's name. The importer now looks up which device that name belongs to from its other records, so those minutes count as the iPhone's. In the dry run on your real export (2,278 days, 2020-09-08 to 2026-12-12; 754 days from the Watch and 1,524 from the iPhone), 115 minutes on late-October days are now kept; only 2 records from the Fitness app are still left out. No action needed beyond the import itself.
+
 ## 2026-12-11
 
 - **Import your whole Health history in one go.** Export your data from the iPhone's Health app, unzip it on your computer and run `npm run health:import -- path/to/export.xml`. Every past day gets steps, exercise minutes, total kcal (active + resting), weight, body fat and BMI on the Health page. Each day's activity comes from one device, whichever recorded more steps (the Watch on days you wore it, the iPhone otherwise), so nothing is counted twice. Add `--dry-run` to see the days first without sending anything, and `--from` / `--to` to limit the dates. Big exports are fine (about 12 seconds per GB in testing). A day sent again is overwritten, so it's safe to re-run. Steps are in `shortcuts/README.md` §2c.
