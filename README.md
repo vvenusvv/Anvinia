@@ -9,7 +9,7 @@ A private, single-user personal dashboard laid out like a newspaper. It gathers 
 - **Notes:** plain-text notes that save as you type, with pinned notes, search and checklists
 - **Finance:** income and spending by month and category, subscriptions, instalments, credit cards, multiple currencies, and Apple Pay purchases logged by an iOS Shortcut; large totals shrink to fit on a phone instead of overlapping
 - **Habits:** daily check-ins, streaks and Discord reminders
-- **Health:** weight, exercise, steps, total calories (resting + active) and body trends from Apple Health, via an iOS Shortcut (steps are read from the iPhone only, to avoid double counting with the Watch), plus a one-off importer for your whole history from a Health export (`npm run health:import`)
+- **Health:** weight, exercise, steps, total calories (resting + active) and body trends from Apple Health, via an iOS Shortcut that sends the Watch's and iPhone's figures and lets the app keep whichever device recorded more steps that day (no double counting), plus a one-off importer for your whole history from a Health export (`npm run health:import`)
 - **Insights:** daily news from your RSS feeds, summarised by Gemini, plus a weekly AI and tech-tools summary
 - **Knowledge:** turn YouTube, Apple Podcasts, web pages and files into transcripts and summaries, check your notes against their sources, and review flashcards
 - **Daily briefing:** weather, events, tasks, bills, news and unread Gmail, sent to Discord and saved to an Obsidian vault

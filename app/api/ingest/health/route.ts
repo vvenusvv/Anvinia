@@ -3,6 +3,7 @@ import { checkBearer, unauthorized } from "@/lib/auth/token";
 import { HealthBody, readJson } from "@/lib/ingest";
 import { getSettings } from "@/lib/settings";
 import { todayIn } from "@/lib/dates";
+import { pickFromDevices } from "@/lib/modules/health/apple-export";
 
 /** Weight, fat and BMI only exist on days the scale was used; zero means "no reading". */
 const reading = (v: number | null, digits: number) => (v ? v.toFixed(digits) : null);
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: parsed.error.flatten() }, { status: 400 });
   const b = parsed.data;
   const db = await getDb();
-  const saveDay = async (date: string, d: typeof b) => {
+  const saveDay = async (date: string, d: Pick<typeof b, "steps" | "activeKcal" | "exerciseMin" | "weightKg" | "bodyFatPct" | "bmi">) => {
     const all = {
       steps: d.steps, activeKcal: d.activeKcal, exerciseMin: d.exerciseMin,
       weightKg: reading(d.weightKg, 2), bodyFatPct: reading(d.bodyFatPct, 1), bmi: reading(d.bmi, 1),
@@ -31,5 +32,9 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, days: b.days.length });
   }
   const date = b.date ?? todayIn((await getSettings()).timezone);
-  return Response.json({ ok: true, date, saved: await saveDay(date, b) });
+  // Watch and iPhone figures sent side by side: keep the device with more steps, as the export importer does.
+  const picked = pickFromDevices(b);
+  if (!picked) return Response.json({ ok: true, date, saved: await saveDay(date, b) });
+  const { source, ...day } = picked;
+  return Response.json({ ok: true, date, source, saved: await saveDay(date, { ...b, ...day }) });
 }
