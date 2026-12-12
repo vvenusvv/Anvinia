@@ -81,6 +81,21 @@ describe("one source per day", () => {
   });
 });
 
+describe("records with no device", () => {
+  it("go to the device their source name was seen with; unknown names are left out", () => {
+    const t = load([
+      // the newest iPhones write exercise minutes with no device, under the phone's own name
+      rec("AppleExerciseTime", 1, "2026-10-31 12:00:00 +0800", { unit: "min", source: "🧝🏻‍♀️", device: "" }),
+      rec("AppleExerciseTime", 1, "2026-10-31 12:01:00 +0800", { unit: "min", source: "🧝🏻‍♀️", device: "" }),
+      rec("StepCount", 3000, "2026-10-31 12:00:00 +0800", { source: "🧝🏻‍♀️", device: PHONE }),
+      rec("ActiveEnergyBurned", 40, "2026-10-31 12:00:00 +0800", { unit: "kcal", source: "Fitness", device: "" }),
+    ]);
+    expect(t.days()[0]).toMatchObject({ source: "iphone", steps: 3000, exerciseMin: 2, activeKcal: null });
+    expect([...t.skippedSources]).toEqual([["Fitness", 1]]);
+    expect(t.days()[0].exerciseMin).toBe(2); // calling days() again doesn't add them twice
+  });
+});
+
 describe("weight, body fat and BMI", () => {
   const scale = (type: string, v: number, start: string, unit: string) => rec(type, v, start, { unit, source: "Mi Fitness", device: "" });
   const t = load([

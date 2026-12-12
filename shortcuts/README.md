@@ -156,7 +156,7 @@ Not a Shortcut: a one-off import of every past day from the Health app's export,
 4. Then send it: the same command without `--dry-run`. Add `--from 2024-01-01` and/or `--to 2024-12-31` for only some days, `--no-body` to leave weight, body fat and BMI out, or `--url https://…` instead of `APP_URL`.
 
 How each day is worked out:
-- **One device per day.** Steps, exercise minutes and active + resting energy all come from whichever device recorded more steps that day, the Watch or the iPhone. A day you wore the Watch takes the Watch; a day without it (or with it on for only an hour) takes the iPhone. If the chosen device has no figure for something (the iPhone records no exercise minutes), the other device's figure is used. Other apps' activity is left out, and the script lists them.
+- **One device per day.** Steps, exercise minutes and active + resting energy all come from whichever device recorded more steps that day, the Watch or the iPhone. A day you wore the Watch takes the Watch; a day without it (or with it on for only an hour) takes the iPhone. If the chosen device has no figure for something (the iPhone records no exercise minutes), the other device's figure is used. Other apps' activity is left out, and the script lists them. A record with no device (newer iPhones write exercise minutes that way, under the phone's name) counts for the device that name was seen with elsewhere in the export.
 - **Total kcal** is active + resting, as in recipe 2.
 - **Weight, body fat and BMI** are the day's latest reading from any source (e.g. your scale's app).
 - **The day** is the local date the record started on, in the time zone you were in.

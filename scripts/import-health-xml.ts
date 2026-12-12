@@ -54,12 +54,12 @@ for await (const line of createInterface({ input: stream, crlfDelay: Infinity })
   }
 }
 process.stderr.write(`\rRead ${(size / 1e9).toFixed(2)} GB in ${Math.round((Date.now() - started) / 1000)} s, ${totals.records.toLocaleString()} records used.\n`);
+
+const days = totals.days({ from: opt.from, to: opt.to, body: !opt["no-body"] });
 if (totals.skippedSources.size) {
   const list = [...totals.skippedSources].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} (${c.toLocaleString()})`).join(", ");
   console.error(`Activity from other apps left out: ${list}`);
 }
-
-const days = totals.days({ from: opt.from, to: opt.to, body: !opt["no-body"] });
 if (!days.length) { console.error("No days found in that range."); process.exit(0); }
 const watchDays = days.filter((d) => d.source === "watch").length;
 console.error(`${days.length} days, ${days[0].date} to ${days.at(-1)!.date}: ${watchDays} from the Watch, ${days.filter((d) => d.source === "iphone").length} from the iPhone.`);

@@ -79,8 +79,27 @@ type Reading = { at: number; value: number };
 export class HealthExportTotals {
   private sums = new Map<string, Record<Source, Sums>>();
   private body = new Map<string, Partial<Record<BodyMetric, Reading>>>();
+  private nameSource = new Map<string, Source>(); // source names seen with a Watch or iPhone device
+  private unplaced = new Map<string, [number, number]>(); // "name\ndate\nmetric" -> [sum, records], for records with no device
   records = 0;
-  skippedSources = new Map<string, number>(); // apps whose activity records were left out, with counts
+  skippedSources = new Map<string, number>(); // apps whose activity records were left out, with record counts
+
+  private addSum(date: string, src: Source, metric: Metric, v: number) {
+    let day = this.sums.get(date);
+    if (!day) this.sums.set(date, (day = { watch: {}, iphone: {} }));
+    day[src][metric] = (day[src][metric] ?? 0) + v;
+  }
+
+  /** Places device-less records under the device their source name was seen with; the rest count as other apps. */
+  private place() {
+    for (const [key, [v, n]] of this.unplaced) {
+      const [name, date, metric] = key.split("\n") as [string, string, Metric];
+      const src = this.nameSource.get(name);
+      if (src) this.addSum(date, src, metric, v);
+      else this.skippedSources.set(name, (this.skippedSources.get(name) ?? 0) + n);
+    }
+    this.unplaced.clear();
+  }
 
   add(a: Record<string, string>) {
     const type = a.type, value = Number(a.value);
@@ -89,15 +108,17 @@ export class HealthExportTotals {
     const v = convert(type, a.unit ?? "", value);
     const metric = SUMMED[type];
     if (metric) {
+      const name = a.sourceName || "unknown";
       const src = sourceOf(a);
-      if (!src) {
-        const name = a.sourceName || "unknown";
-        this.skippedSources.set(name, (this.skippedSources.get(name) ?? 0) + 1);
-        return;
+      if (src) {
+        if (a.device) this.nameSource.set(name, src);
+        this.addSum(date, src, metric, v);
+      } else {
+        // No device and a name like "🧝" (the phone's own name): keep it until the name's device is known from its other records.
+        const key = `${name}\n${date}\n${metric}`;
+        const [sum, n] = this.unplaced.get(key) ?? [0, 0];
+        this.unplaced.set(key, [sum + v, n + 1]);
       }
-      let day = this.sums.get(date);
-      if (!day) this.sums.set(date, (day = { watch: {}, iphone: {} }));
-      day[src][metric] = (day[src][metric] ?? 0) + v;
       this.records++;
       return;
     }
@@ -115,6 +136,7 @@ export class HealthExportTotals {
 
   /** One row per day, oldest first. `from`/`to` are inclusive yyyy-mm-dd bounds. */
   days(opts: { from?: string; to?: string; body?: boolean } = {}): HealthImportDay[] {
+    this.place();
     const body = opts.body ?? true;
     const dates = new Set([...this.sums.keys(), ...(body ? this.body.keys() : [])]);
     const out: HealthImportDay[] = [];
